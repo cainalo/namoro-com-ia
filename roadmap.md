@@ -1,6 +1,6 @@
 # Roadmap do Morados
 
-Atualizado em 18 de novembro de 2026. A auditoria e a direção inicial da transformação estão em [docs/TRANSFORMACAO_MORADOS.md](docs/TRANSFORMACAO_MORADOS.md).
+Atualizado em 29 de novembro de 2026. A auditoria e a direção inicial da transformação estão em [docs/TRANSFORMACAO_MORADOS.md](docs/TRANSFORMACAO_MORADOS.md).
 
 ## Transformação do produto
 
@@ -33,7 +33,9 @@ Atualizado em 18 de novembro de 2026. A auditoria e a direção inicial da trans
 - [ ] Validar cadastro, pareamento e recuperação de estado com duas contas.
 - [ ] Revisar exclusão segura de conta, perfil, publicações e mídia.
 - [ ] Testar sincronização online de cada jogo, individualmente, com duas contas e dois aparelhos.
-- [ ] Implementar chamadas reais com WebRTC, sinalização, TURN e notificações push; a tela atual ainda não representa uma chamada conectada entre aparelhos.
+- [x] Implementar no código a negociação de chamadas de áudio/vídeo com `RTCPeerConnection`, sinalização privada por Supabase Realtime e obtenção de servidores ICE por Edge Function autenticada.
+- [ ] Validar chamadas reais entre duas contas e aparelhos (convite, resposta, recusa, encerramento, permissões, reconexão e redes restritivas); confirmar a aplicação da migration `20261117120000_private_couple_call_signaling.sql`, as políticas Realtime e a configuração TURN no projeto de produção.
+- [ ] Implementar notificações push para chamadas recebidas quando a conversa não estiver aberta ou o aplicativo estiver em segundo plano/fechado.
 - [ ] Adicionar testes E2E para os fluxos críticos.
 - [ ] Validar acessibilidade, desempenho e comportamento em telas pequenas, tablets e desktop.
 - [ ] Testar a versão Android em dispositivo físico antes de declarar uma entrega validada em aparelho.
@@ -43,4 +45,4 @@ Atualizado em 18 de novembro de 2026. A auditoria e a direção inicial da trans
 - [x] Aplicativo React/TypeScript com Supabase próprio e empacotamento Capacitor Android.
 - [x] Navegação principal e módulos Feed, Conversa, Memórias, Planos, Casa, Perfil e Jogos.
 - [x] Catálogo com 14 jogos e fluxo de entrada individual.
-- [x] APK Android build 358 (versão 1.4.4), com assinatura verificada no workflow.
+- [x] APK Android build 379 (versão 1.4.4), com assinatura verificada no workflow; release publicada em 22 de novembro de 2026.
