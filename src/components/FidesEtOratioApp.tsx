@@ -258,7 +258,7 @@ const STUDIES: Study[] = [
       { heading: "Formar a consciência", body: "A formação da consciência é tarefa para toda a vida. A Palavra de Deus, a oração, o exame de consciência, os dons do Espírito Santo, os conselhos prudentes e o ensinamento da Igreja ajudam a discernir o bem e a decidir com responsabilidade." },
     ],
     source: "https://www.vatican.va/archive/cathechism_po/index_new/p3s1cap1_1699-1876_po.html",
-  },,
+  },
   {
     id: "confirmation", title: "A Confirmação e o dom do Espírito", category: "Os sete sacramentos",
     duration: "11 min", reference: "Catecismo, 1285–1321", summary: "O Batismo é confirmado e a vida no Espírito é fortalecida para o testemunho cristão.",
