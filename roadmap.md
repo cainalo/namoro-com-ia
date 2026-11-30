@@ -20,11 +20,12 @@ Atualizado em 30 de novembro de 2026.
 ## Validação antes da publicação
 
 - [ ] Executar `bun run lint`.
-- [ ] Executar `bun run test`.
-- [ ] Executar `bun run build`.
-- [ ] Executar `bun run build:android-web` e `bun run cap:sync`.
+- [x] Executar `bun run test` — GitHub Actions, PR #49.
+- [x] Executar `bun run build` — GitHub Actions, PR #49.
+- [x] Executar `bun run build:android-web` — GitHub Actions, PR #49.
+- [ ] Executar `bun run cap:sync` e validar o APK Android nativo.
 - [ ] Validar cadastro individual, confirmação de e-mail, login e recuperação de senha no Supabase.
-- [ ] Confirmar o deploy da migration `20261130120000_create_fides_user_progress.sql` na branch principal.
+- [ ] Confirmar o deploy da migration `20261130120000_create_fides_user_progress.sql` na branch `prod` (workflow Supabase).
 - [ ] Testar isolamento RLS com dois usuários independentes.
 - [ ] Testar sincronização do progresso em dois dispositivos e fallback offline.
 - [ ] Revisar as fórmulas de oração e as referências doutrinais antes de ampliar a biblioteca.
