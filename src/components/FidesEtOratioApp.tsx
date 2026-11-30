@@ -274,13 +274,16 @@ function FidesMark({ size = 38 }: { size?: number }) {
 export function FidesEtOratioApp() {
   const [session, setSession] = useState<Session | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
+  const [passwordRecovery, setPasswordRecovery] = useState(false);
 
   useEffect(() => {
     let active = true;
     let receivedEvent = false;
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
       receivedEvent = true;
       if (active) {
+        if (event === "PASSWORD_RECOVERY") setPasswordRecovery(true);
+        if (event === "SIGNED_OUT") setPasswordRecovery(false);
         setSession(nextSession);
         setAuthChecked(true);
       }
@@ -308,7 +311,64 @@ export function FidesEtOratioApp() {
   }
 
   if (!session) return <FidesAuth onAuthenticated={setSession} />;
+  if (passwordRecovery) return <FidesPasswordRecovery onComplete={() => setPasswordRecovery(false)} />;
   return <FidesWorkspace key={session.user.id} session={session} onSignOut={() => setSession(null)} />;
+}
+
+function FidesPasswordRecovery({ onComplete }: { onComplete: () => void }) {
+  const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    setError("");
+    setNotice("");
+    if (password.length < 8) {
+      setError("A nova senha precisa ter pelo menos 8 caracteres.");
+      return;
+    }
+    if (password !== confirmation) {
+      setError("As senhas não coincidem.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const { error: updateError } = await supabase.auth.updateUser({ password });
+      if (updateError) throw updateError;
+      setNotice("Senha atualizada. Você já pode continuar seus estudos e orações.");
+      onComplete();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Não foi possível atualizar a senha.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="fides-recovery">
+      <div className="fides-recovery-card">
+        <FidesMark size={48} />
+        <span className="fides-overline">SEGURANÇA DA CONTA</span>
+        <h1>Crie uma nova senha.</h1>
+        <p>Escolha uma senha de pelo menos oito caracteres para voltar à sua conta.</p>
+        <form className="fides-auth-form" onSubmit={submit}>
+          <label>NOVA SENHA
+            <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" minLength={8} required />
+          </label>
+          <label>CONFIRMAR NOVA SENHA
+            <input type="password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} autoComplete="new-password" minLength={8} required />
+          </label>
+          {error && <p className="fides-feedback is-error" role="alert">{error}</p>}
+          {notice && <p className="fides-feedback is-notice" role="status">{notice}</p>}
+          <button className="fides-primary-button" disabled={busy} type="submit">{busy ? "Atualizando…" : "Salvar nova senha"}<ArrowRight size={17} /></button>
+        </form>
+      </div>
+    </main>
+  );
 }
 
 function FidesAuth({ onAuthenticated }: { onAuthenticated: (session: Session | null) => void }) {
