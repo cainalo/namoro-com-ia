@@ -87,11 +87,6 @@ export function FidesLiturgy({ onOpenBible }: { onOpenBible: (reference: string)
 
   return (
     <section className="fides-liturgy">
-      <div className="fides-page-intro">
-        <span className="fides-overline">CALENDÁRIO LITÚRGICO</span>
-        <h1>Liturgia diária.</h1>
-        <p>A celebração do dia e as referências da Palavra proclamada na Igreja no Brasil.</p>
-      </div>
 
       <article className="fides-liturgy-daily">
         <div className="fides-liturgy-daily-mark"><CalendarDays size={22} /></div>
@@ -134,21 +129,10 @@ export function FidesLiturgy({ onOpenBible }: { onOpenBible: (reference: string)
         </div>
       </article>
 
-      <div className="fides-liturgy-offline-note">
-        <strong>Leitura bíblica integrada</strong>
-        <p>
-          As referências acima abrem a passagem correspondente na Bíblia do aplicativo. A tradução
-          histórica de Matos Soares incluída offline não é o Lecionário oficial da CNBB; para o texto
-          litúrgico aprovado, consulte a publicação da Conferência.
-        </p>
-      </div>
-      <div className="fides-liturgy-source">
-        <span className="fides-overline">FONTE</span>
-        <a href={CNBB_LITURGY} target="_blank" rel="noreferrer">
-          Liturgia diária — Conferência Nacional dos Bispos do Brasil <ExternalLink size={14} />
-        </a>
-        <p>O calendário identifica a celebração e as leituras; não substitui os livros litúrgicos oficiais.</p>
-      </div>
+      <a className="fides-liturgy-source" href={CNBB_LITURGY} target="_blank" rel="noreferrer">
+        Fonte das leituras: Conferência Nacional dos Bispos do Brasil <ExternalLink size={14} />
+      </a>
+      <p className="fides-liturgy-status">A Bíblia offline contém uma tradução histórica, não o Lecionário oficial da CNBB.</p>
     </section>
   );
 }
