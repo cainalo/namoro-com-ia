@@ -5,6 +5,7 @@ export type NativeAuthMode = "signin" | "signup";
 export interface NativeAuthCredentials {
   cancelled: boolean;
   email?: string;
+  name?: string;
   partnerEmail?: string;
   password?: string;
 }
@@ -23,9 +24,11 @@ export interface NativeTextInputOptions {
   maxLength?: number;
   singleLine?: boolean;
   allowEmpty?: boolean;
+  inputType?: "text" | "email" | "password";
 }
 
 interface NativeAuthPlugin {
+  showPersonalCredentialsDialog(options: { mode: NativeAuthMode }): Promise<NativeAuthCredentials>;
   showCredentialsDialog(options: { mode: NativeAuthMode }): Promise<NativeAuthCredentials>;
   showTextInputDialog(options: NativeTextInputOptions): Promise<NativeTextInputResult>;
 }

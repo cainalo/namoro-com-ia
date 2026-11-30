@@ -1005,3 +1005,54 @@
 .fides-recovery-card > p { margin: 0; color: var(--fides-muted); font-size: 13px; line-height: 1.7; }
 .fides-recovery-card .fides-auth-form { margin-top: 7px; }
 .fides-recovery-return { width: 100%; }
+
+
+/* Android: the page is a launcher for native EditText dialogs, not an HTML form. */
+.fides-native-entry {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 0 0 19px;
+  border: 1px solid #d9e0d3;
+  border-radius: 10px;
+  background: #f5f5ec;
+  padding: 13px;
+}
+.fides-native-entry-mark {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border-radius: 9px;
+  background: #e3e9dd;
+  color: #315f54;
+}
+.fides-native-entry p {
+  margin: 0;
+  color: #647168;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.fides-native-auth-submit { width: 100%; }
+.fides-forgot:disabled { opacity: .55; cursor: wait; }
+
+.fides-search-native {
+  appearance: none;
+  border-top: 0;
+  border-right: 0;
+  border-left: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  font: 13px "IBM Plex Sans", sans-serif;
+  cursor: pointer;
+}
+.fides-search-native > span {
+  overflow: hidden;
+  flex: 1;
+  color: var(--fides-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fides-search-native[data-empty="true"] > span { color: #999a8e; }

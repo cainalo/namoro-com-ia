@@ -5,6 +5,8 @@ import {
   MoonStar, Search, ShieldCheck, UserRound, X, Eye, EyeOff,
 } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
+import { Capacitor } from "@capacitor/core";
+import { NativeAuth } from "@/lib/native-auth";
 import { supabase } from "@/integrations/supabase/client";
 import "@/styles/fides-et-oratio.css";
 
@@ -316,6 +318,87 @@ export function FidesEtOratioApp() {
 }
 
 function FidesPasswordRecovery({ onComplete }: { onComplete: () => void }) {
+  return Capacitor.isNativePlatform()
+    ? <FidesNativePasswordRecovery onComplete={onComplete} />
+    : <FidesWebPasswordRecovery onComplete={onComplete} />;
+}
+
+function FidesNativePasswordRecovery({ onComplete }: { onComplete: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [saved, setSaved] = useState(false);
+
+  async function changePassword() {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const first = await NativeAuth.showTextInputDialog({
+        title: "Nova senha",
+        description: "Digite uma senha com pelo menos oito caracteres.",
+        hint: "Nova senha",
+        confirmText: "Continuar",
+        maxLength: 128,
+        singleLine: true,
+        allowEmpty: false,
+        inputType: "password",
+      });
+      if (first.cancelled) return;
+      const password = first.text ?? "";
+      if (password.length < 8) {
+        setError("A nova senha precisa ter pelo menos oito caracteres.");
+        return;
+      }
+
+      const second = await NativeAuth.showTextInputDialog({
+        title: "Confirmar senha",
+        description: "Digite novamente a nova senha.",
+        hint: "Confirme a nova senha",
+        confirmText: "Salvar senha",
+        maxLength: 128,
+        singleLine: true,
+        allowEmpty: false,
+        inputType: "password",
+      });
+      if (second.cancelled) return;
+      if (password !== (second.text ?? "")) {
+        setError("As senhas não coincidem. Tente novamente.");
+        return;
+      }
+
+      const { error: updateError } = await supabase.auth.updateUser({ password });
+      if (updateError) throw updateError;
+      setNotice("Senha atualizada. Você já pode continuar seus estudos e momentos de oração.");
+      setSaved(true);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Não foi possível atualizar a senha.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="fides-recovery">
+      <div className="fides-recovery-card">
+        <FidesMark size={48} />
+        <span className="fides-overline">SEGURANÇA DA CONTA</span>
+        <h1>Crie uma nova senha.</h1>
+        <p>Os campos serão abertos em janelas seguras do Android, sem usar o teclado da página.</p>
+        {error && <p className="fides-feedback is-error" role="alert">{error}</p>}
+        {notice && <p className="fides-feedback is-notice" role="status">{notice}</p>}
+        {!saved
+          ? <button className="fides-primary-button" type="button" disabled={busy} onClick={() => void changePassword()}>
+              {busy ? "Aguarde…" : "Definir nova senha"}<ArrowRight size={17} />
+            </button>
+          : <button className="fides-primary-button fides-recovery-return" type="button" onClick={onComplete}>Voltar ao aplicativo<ArrowRight size={17} /></button>}
+      </div>
+    </main>
+  );
+}
+
+function FidesWebPasswordRecovery({ onComplete }: { onComplete: () => void }) {
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [busy, setBusy] = useState(false);
@@ -373,6 +456,150 @@ function FidesPasswordRecovery({ onComplete }: { onComplete: () => void }) {
 }
 
 function FidesAuth({ onAuthenticated }: { onAuthenticated: (session: Session | null) => void }) {
+  return Capacitor.isNativePlatform()
+    ? <FidesNativeAuth onAuthenticated={onAuthenticated} />
+    : <FidesWebAuth onAuthenticated={onAuthenticated} />;
+}
+
+function FidesNativeAuth({ onAuthenticated }: { onAuthenticated: (session: Session | null) => void }) {
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  function clearMessages() {
+    setError("");
+    setNotice("");
+  }
+
+  async function openCredentials() {
+    if (busy) return;
+    setBusy(true);
+    clearMessages();
+    try {
+      // Android usa EditText nativos. Nenhum input HTML é criado nesta tela.
+      const credentials = await NativeAuth.showPersonalCredentialsDialog({ mode });
+      if (credentials.cancelled) return;
+
+      const email = (credentials.email ?? "").trim().toLowerCase();
+      const password = credentials.password ?? "";
+      if (!email || !password) {
+        setError("Informe seu e-mail e sua senha para continuar.");
+        return;
+      }
+
+      if (mode === "signin") {
+        const { data, error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+        if (signInError) throw signInError;
+        onAuthenticated(data.session);
+      } else {
+        if (password.length < 8) {
+          setError("A senha precisa ter pelo menos oito caracteres.");
+          return;
+        }
+        const { data, error: signUpError } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { full_name: credentials.name?.trim() || undefined },
+            emailRedirectTo: window.location.origin,
+          },
+        });
+        if (signUpError) throw signUpError;
+        if (data.session) onAuthenticated(data.session);
+        else setNotice("Cadastro iniciado. Verifique seu e-mail para confirmar o endereço e depois entre na sua conta.");
+      }
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "";
+      if (/invalid login credentials/i.test(message)) setError("E-mail ou senha incorretos.");
+      else if (/already registered|user already exists/i.test(message)) setError("Este e-mail já possui uma conta. Entre nela.");
+      else if (/email not confirmed/i.test(message)) setError("Confirme seu e-mail antes de entrar.");
+      else if (/password should be at least/i.test(message)) setError("A senha precisa ter pelo menos oito caracteres.");
+      else if (/network|fetch/i.test(message)) setError("Não foi possível conectar. Verifique sua internet e tente novamente.");
+      else setError(message || "Não foi possível concluir o acesso. Tente novamente.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function requestPasswordReset() {
+    if (busy) return;
+    setBusy(true);
+    clearMessages();
+    try {
+      const result = await NativeAuth.showTextInputDialog({
+        title: "Recuperar acesso",
+        description: "Digite o e-mail cadastrado para receber as instruções de recuperação.",
+        hint: "Seu e-mail",
+        confirmText: "Enviar instruções",
+        maxLength: 254,
+        singleLine: true,
+        allowEmpty: false,
+        inputType: "email",
+      });
+      if (result.cancelled) return;
+      const email = (result.text ?? "").trim().toLowerCase();
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin,
+      });
+      if (resetError) throw resetError;
+      setNotice("Se houver uma conta associada a esse e-mail, você receberá as instruções para redefinir a senha.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Não foi possível enviar as instruções.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="fides-auth">
+      <section className="fides-auth-visual">
+        <div className="fides-brand"><FidesMark size={46} /><span>Fides <i>et</i> Oratio</span></div>
+        <div className="fides-auth-copy">
+          <span className="fides-overline">FORMAÇÃO · ORAÇÃO · VIDA CRISTÃ</span>
+          <h1>Conhecer a fé.<br /><em>Aprender a rezar.</em></h1>
+          <p>Um espaço pessoal para aprofundar a fé católica, conhecer o ensinamento da Igreja e cultivar uma vida de oração.</p>
+        </div>
+        <div className="fides-auth-symbol" aria-hidden="true">
+          <div className="fides-window"><div className="fides-window-cross" /><div className="fides-window-book" /></div>
+          <span>“Senhor, ensinai-nos a orar.”</span>
+          <small>Lc 11, 1</small>
+        </div>
+        <div className="fides-auth-footer"><ShieldCheck size={15} /> SUA JORNADA, SUA CONTA</div>
+      </section>
+      <section className="fides-auth-panel">
+        <div className="fides-auth-panel-brand"><FidesMark size={32} /><span>Fides <i>et</i> Oratio</span></div>
+        <div className="fides-auth-heading">
+          <span className="fides-overline">{mode === "signin" ? "BEM-VINDO DE VOLTA" : "UMA CONTA PESSOAL"}</span>
+          <h2>{mode === "signin" ? "Volte ao essencial." : "Comece sua jornada."}</h2>
+          <p>{mode === "signin" ? "Entre para continuar seus estudos e momentos de oração." : "Crie seu acesso individual com seu e-mail e uma senha."}</p>
+        </div>
+
+        <div className="fides-native-entry" aria-label="Campos nativos do Android">
+          <span className="fides-native-entry-mark"><ShieldCheck size={20} /></span>
+          <p>Seu e-mail e sua senha serão digitados em campos nativos do Android, fora do formulário da página.</p>
+        </div>
+
+        {error && <p className="fides-feedback is-error" role="alert">{error}</p>}
+        {notice && <p className="fides-feedback is-notice" role="status">{notice}</p>}
+
+        <button className="fides-primary-button fides-native-auth-submit" type="button" disabled={busy} onClick={() => void openCredentials()}>
+          {busy ? "Aguardando…" : mode === "signin" ? "Entrar" : "Criar minha conta"}<ArrowRight size={17} />
+        </button>
+
+        <div className="fides-auth-switch">
+          {mode === "signin"
+            ? <><span>Primeira vez?</span><button type="button" onClick={() => { setMode("signup"); clearMessages(); }}>Criar conta</button></>
+            : <><span>Já tem uma conta?</span><button type="button" onClick={() => { setMode("signin"); clearMessages(); }}>Entrar</button></>}
+        </div>
+        {mode === "signin" && <button className="fides-forgot" type="button" disabled={busy} onClick={() => void requestPasswordReset()}>Esqueci minha senha</button>}
+        <p className="fides-auth-footnote">Uma conta individual. Seus estudos e orações acompanham você neste dispositivo.</p>
+      </section>
+    </main>
+  );
+}
+
+function FidesWebAuth({ onAuthenticated }: { onAuthenticated: (session: Session | null) => void }) {
   const [mode, setMode] = useState<"signin" | "signup" | "reset">("signin");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -466,6 +693,57 @@ function FidesAuth({ onAuthenticated }: { onAuthenticated: (session: Session | n
         <p className="fides-auth-footnote">Uma conta individual. Seus estudos e orações acompanham você neste dispositivo.</p>
       </section>
     </main>
+  );
+}
+
+function FidesSearchField({
+  value,
+  onChange,
+  placeholder,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+}) {
+  if (Capacitor.isNativePlatform()) {
+    async function openNativeSearch() {
+      try {
+        const result = await NativeAuth.showTextInputDialog({
+          title: "Buscar",
+          description: placeholder,
+          hint: placeholder,
+          initialValue: value,
+          confirmText: "Aplicar",
+          maxLength: 120,
+          singleLine: true,
+          allowEmpty: true,
+          inputType: "text",
+        });
+        if (!result.cancelled) onChange(result.text ?? "");
+      } catch (cause) {
+        console.error("Não foi possível abrir a busca nativa.", cause);
+      }
+    }
+
+    return (
+      <button
+        type="button"
+        className="fides-search fides-search-native"
+        onClick={() => void openNativeSearch()}
+        aria-label={placeholder}
+        data-empty={!value ? "true" : "false"}
+      >
+        <Search size={17} />
+        <span>{value || placeholder}</span>
+      </button>
+    );
+  }
+
+  return (
+    <label className="fides-search">
+      <Search size={17} />
+      <input value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} />
+    </label>
   );
 }
 
@@ -655,7 +933,7 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
           {!reading && area === "study" && (
             <section className="fides-library">
               <div className="fides-page-intro"><span className="fides-overline">APRENDER PARA CRER MELHOR</span><h1>Estudar a fé.</h1><p>Conteúdos organizados a partir do Catecismo e das fontes oficiais da Igreja.</p></div>
-              <div className="fides-library-tools"><label className="fides-search"><Search size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar um tema ou assunto…" /></label><div className="fides-filter-row">{CATEGORIES.map((category) => <button key={category} className={studyCategory === category ? "is-selected" : ""} onClick={() => setStudyCategory(category)}>{category}</button>)}</div></div>
+              <div className="fides-library-tools"><FidesSearchField value={search} onChange={setSearch} placeholder="Buscar um tema ou assunto…" /><div className="fides-filter-row">{CATEGORIES.map((category) => <button key={category} className={studyCategory === category ? "is-selected" : ""} onClick={() => setStudyCategory(category)}>{category}</button>)}</div></div>
               <div className="fides-study-list">{visibleStudies.map((study, index) => <article className="fides-study-row" key={study.id}><span className="fides-study-row-index">{String(index + 1).padStart(2, "0")}</span><div className="fides-study-row-main"><span>{study.category}</span><h2>{study.title}</h2><p>{study.summary}</p><small>{study.reference} · {study.duration}</small></div><div className="fides-study-row-actions">{progress.completedStudies.includes(study.id) && <span className="fides-done-label"><Check size={13} /> Estudado</span>}<button onClick={() => setReading({ kind: "study", id: study.id })} aria-label={"Abrir " + study.title}><ArrowRight size={19} /></button></div></article>)}</div>
               {visibleStudies.length === 0 && <p className="fides-empty">Nenhum estudo encontrado com esses filtros.</p>}
             </section>
@@ -664,7 +942,7 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
           {!reading && area === "prayers" && (
             <section className="fides-library">
               <div className="fides-page-intro fides-prayers-intro"><span className="fides-overline">UM TEMPO COM DEUS</span><h1>Aprender a rezar.</h1><p>Orações tradicionais da Igreja para acompanhar sua vida espiritual.</p></div>
-              <div className="fides-library-tools"><label className="fides-search"><Search size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar uma oração…" /></label><div className="fides-filter-row">{PRAYER_CATEGORIES.map((category) => <button key={category} className={prayerCategory === category ? "is-selected" : ""} onClick={() => setPrayerCategory(category)}>{category}</button>)}</div></div>
+              <div className="fides-library-tools"><FidesSearchField value={search} onChange={setSearch} placeholder="Buscar uma oração…" /><div className="fides-filter-row">{PRAYER_CATEGORIES.map((category) => <button key={category} className={prayerCategory === category ? "is-selected" : ""} onClick={() => setPrayerCategory(category)}>{category}</button>)}</div></div>
               <div className="fides-prayer-list">{visiblePrayers.map((prayer) => <button className="fides-prayer-row" key={prayer.id} onClick={() => setReading({ kind: "prayer", id: prayer.id })}><span className="fides-prayer-row-icon"><MoonStar size={19} /></span><span className="fides-prayer-row-main"><small>{prayer.category}</small><strong>{prayer.title}</strong><span>{prayer.summary}</span></span><span className="fides-prayer-row-end">{progress.completedPrayers.includes(prayer.id) && <Check size={16} />}<ChevronRight size={18} /></span></button>)}</div>
               {visiblePrayers.length === 0 && <p className="fides-empty">Nenhuma oração encontrada com esses filtros.</p>}
             </section>
