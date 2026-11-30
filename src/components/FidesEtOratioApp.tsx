@@ -28,6 +28,12 @@ type Study = {
   sections: { heading: string; body: string }[];
   reflection: string;
   source: string;
+  question?: {
+    prompt: string;
+    options: string[];
+    correctIndex: number;
+    explanation: string;
+  };
 };
 
 type Prayer = {
@@ -57,6 +63,12 @@ const STUDIES: Study[] = [
       { heading: "A Revelação é transmitida", body: "O que Cristo confiou aos Apóstolos foi transmitido à Igreja. A Sagrada Escritura e a Sagrada Tradição estão intimamente unidas e comunicam o único depósito da Palavra de Deus, confiado à Igreja." },
     ],
     reflection: "O que muda na minha relação com Deus quando compreendo que é Ele quem toma a iniciativa de se aproximar de mim?",
+    question: {
+      prompt: "Segundo a fé católica, em quem a Revelação divina alcança sua plenitude?",
+      options: ["Na soma de todas as experiências religiosas", "Em Jesus Cristo", "Em uma nova revelação pública depois dos Apóstolos"],
+      correctIndex: 1,
+      explanation: "Jesus Cristo é o Mediador e a plenitude da Revelação. A Igreja aprofunda ao longo do tempo a compreensão do único depósito da fé recebido dos Apóstolos.",
+    },
     source: CATECHISM_HOME,
   },
   {
@@ -72,6 +84,12 @@ const STUDIES: Study[] = [
       { heading: "A fé atravessa provações", body: "A fé pode ser provada pelo sofrimento, pelo mal e por perguntas difíceis. O Catecismo apresenta Abraão e Maria como testemunhas que confiaram em Deus mesmo quando não viam claramente o caminho." },
     ],
     reflection: "Qual aspecto da fé ainda preciso compreender melhor para confiar mais plenamente em Deus?",
+    question: {
+      prompt: "O que caracteriza a obediência da fé?",
+      options: ["Entregar-se livremente a Deus e acolher sua Revelação", "Apenas aceitar costumes sem compreender seu sentido", "Confiar somente nos próprios sentimentos"],
+      correctIndex: 0,
+      explanation: "A fé é uma resposta livre da pessoa a Deus, que se revela. Ela envolve a inteligência e a vontade e é vivida dentro da fé da Igreja.",
+    },
     source: "https://www.vatican.va/archive/cathechism_po/index_new/p1s1c3_142-184_po.html",
   },
   {
@@ -87,6 +105,12 @@ const STUDIES: Study[] = [
       { heading: "Ler a Bíblia na Igreja", body: "A leitura católica da Sagrada Escritura considera a unidade de toda a Escritura, a Tradição viva da Igreja e a analogia da fé. O estudo bíblico é, portanto, unido à oração e à vida da Igreja." },
     ],
     reflection: "Como posso aproximar minha leitura da Bíblia da fé que a Igreja recebeu e transmite?",
+    question: {
+      prompt: "Como a Sagrada Escritura e a Sagrada Tradição se relacionam?",
+      options: ["São caminhos concorrentes", "A Tradição torna a Escritura desnecessária", "Procedem da mesma fonte divina e comunicam o único depósito da Palavra de Deus"],
+      correctIndex: 2,
+      explanation: "Escritura e Tradição estão intimamente ligadas. O Magistério serve à Palavra de Deus e a interpreta autenticamente, sem estar acima dela.",
+    },
     source: CATECHISM_HOME,
   },
   {
@@ -102,6 +126,12 @@ const STUDIES: Study[] = [
       { heading: "Povo de Deus e templo do Espírito", body: "A Igreja é Povo de Deus, Corpo de Cristo e templo do Espírito Santo. Essas imagens revelam dimensões complementares de seu mistério e de sua missão no mundo." },
     ],
     reflection: "O que significa, concretamente, pertencer à Igreja e participar de sua missão?",
+    question: {
+      prompt: "Quais imagens bíblicas expressam dimensões complementares do mistério da Igreja?",
+      options: ["Povo de Deus, Corpo de Cristo e templo do Espírito Santo", "Somente uma organização social", "Apenas um edifício destinado ao culto"],
+      correctIndex: 0,
+      explanation: "O Catecismo apresenta a Igreja como Povo de Deus, Corpo de Cristo e templo do Espírito Santo. Nenhuma dessas imagens, isoladamente, esgota seu mistério.",
+    },
     source: CATECHISM_HOME,
   },
   {
@@ -117,6 +147,12 @@ const STUDIES: Study[] = [
       { heading: "Celebrados na Igreja", body: "Os sacramentos pertencem à Igreja: são por ela e para ela, pois manifestam e comunicam o mistério da comunhão com Deus e com os irmãos." },
     ],
     reflection: "Qual sacramento desejo estudar com mais profundidade? Por quê?",
+    question: {
+      prompt: "Quantos sacramentos a Igreja Católica reconhece?",
+      options: ["Cinco", "Sete", "Nove"],
+      correctIndex: 1,
+      explanation: "A Igreja celebra sete sacramentos: Batismo, Confirmação, Eucaristia, Penitência e Reconciliação, Unção dos Enfermos, Ordem e Matrimônio.",
+    },
     source: CATECHISM_HOME,
   },
   {
@@ -132,6 +168,12 @@ const STUDIES: Study[] = [
       { heading: "A oração de Jesus", body: "Jesus ensina a rezar e convida os discípulos a dirigir-se a Deus como Pai. O Pai-Nosso, oração do Senhor, ocupa lugar central na vida da Igreja e reúne os pedidos fundamentais da oração cristã." },
     ],
     reflection: "Tenho reservado um momento de silêncio para estar diante de Deus, sem pressa?",
+    question: {
+      prompt: "Como o Catecismo descreve a oração cristã?",
+      options: ["Uma técnica para controlar os acontecimentos", "Uma relação viva e pessoal dos filhos de Deus com o Pai, por Cristo, no Espírito Santo", "Somente a repetição de fórmulas"],
+      correctIndex: 1,
+      explanation: "A oração cristã é relação e comunhão com o Deus vivo. As fórmulas tradicionais ajudam a rezar, mas não substituem a entrega do coração.",
+    },
     source: "https://www.vatican.va/archive/cathechism_po/index_new/p4-intr_2558-2565_po.html",
   },
   {
@@ -147,7 +189,182 @@ const STUDIES: Study[] = [
       { heading: "Modelo de fé", body: "Maria é modelo de fé e caridade para a Igreja. A devoção mariana autêntica não diminui a adoração devida somente a Deus; conduz os fiéis a conhecer, amar e seguir mais plenamente Cristo." },
     ],
     reflection: "Como o exemplo de Maria pode ajudar-me a escutar e acolher a Palavra de Deus?",
+    question: {
+      prompt: "Para onde deve conduzir a devoção mariana autêntica?",
+      options: ["À adoração de Maria como se fosse Deus", "A separar Maria da missão de Cristo", "A conhecer, amar e seguir mais plenamente Jesus Cristo"],
+      correctIndex: 2,
+      explanation: "A adoração é devida somente a Deus. A verdadeira devoção a Maria reconhece sua missão singular e conduz os fiéis ao Filho.",
+    },
     source: CATECHISM_HOME,
+  },
+
+  {
+    id: "trinity",
+    title: "O mistério da Santíssima Trindade",
+    category: "Doutrina católica",
+    duration: "8 min",
+    reference: "Catecismo, 232–267",
+    summary: "Um só Deus em três Pessoas: Pai, Filho e Espírito Santo. O centro da fé e da vida cristã.",
+    sections: [
+      { heading: "Um só Deus, três Pessoas", body: "A fé cristã confessa um único Deus em três Pessoas realmente distintas: o Pai, o Filho e o Espírito Santo. Não são três deuses, nem três partes de Deus. Cada Pessoa é plenamente Deus, e a divindade é una." },
+      { heading: "O mistério central da fé", body: "A Santíssima Trindade é o mistério central da fé e da vida cristã. Ela não é uma ideia abstrata: revela quem Deus é em sua vida íntima e ilumina todos os outros mistérios da fé." },
+      { heading: "Chamados à comunhão", body: "Pelo Batismo, somos batizados em nome do Pai, do Filho e do Espírito Santo e chamados a participar da vida divina. A oração e a vida sacramental nos educam a viver essa relação com o Deus uno e trino." },
+    ],
+    reflection: "Quando faço o Sinal da Cruz, lembro que sou chamado a viver em comunhão com o Pai, o Filho e o Espírito Santo?",
+    question: {
+      prompt: "O que a Igreja confessa sobre a Santíssima Trindade?",
+      options: ["Três deuses que trabalham juntos", "Um só Deus em três Pessoas distintas", "Um Deus que apenas muda de aparência"],
+      correctIndex: 1,
+      explanation: "A fé católica não divide a divindade nem confunde as Pessoas: o Pai, o Filho e o Espírito Santo são o único Deus.",
+    },
+    source: "https://www.vatican.va/archive/cathechism_po/index_new/p1s2c1_198-421_po.html",
+  },
+  {
+    id: "jesus-christ",
+    title: "Jesus Cristo, verdadeiro Deus e verdadeiro homem",
+    category: "Doutrina católica",
+    duration: "9 min",
+    reference: "Catecismo, 422–483",
+    summary: "O Filho eterno do Pai assumiu a nossa humanidade para nos salvar e nos reconciliar com Deus.",
+    sections: [
+      { heading: "O nome de Jesus", body: "O nome Jesus significa que Deus salva. Cristo é o Ungido, o Messias esperado. A fé da Igreja confessa que Jesus não é apenas um mestre religioso: é o Filho eterno de Deus que veio ao encontro da humanidade." },
+      { heading: "O mistério da Encarnação", body: "O Filho de Deus assumiu uma verdadeira natureza humana sem deixar de ser Deus. Jesus Cristo é verdadeiro Deus e verdadeiro homem: uma só Pessoa divina em duas naturezas, divina e humana, sem confusão nem separação." },
+      { heading: "Para nossa salvação", body: "A Encarnação está ligada à missão salvadora de Cristo. Por sua vida, ensinamento, paixão, morte e ressurreição, Jesus realiza a obra da redenção e abre à humanidade o caminho da comunhão com o Pai." },
+    ],
+    reflection: "O que significa para minha vida saber que Deus assumiu verdadeiramente a nossa humanidade em Jesus?",
+    question: {
+      prompt: "Como a Igreja ensina que devemos confessar Jesus Cristo?",
+      options: ["Como um homem que recebeu poderes divinos", "Como duas pessoas separadas, uma divina e outra humana", "Como uma só Pessoa divina, verdadeiro Deus e verdadeiro homem"],
+      correctIndex: 2,
+      explanation: "Jesus Cristo é uma só Pessoa, o Filho de Deus, que possui a natureza divina e a natureza humana. A humanidade de Cristo é real e completa.",
+    },
+    source: "https://www.vatican.va/archive/cathechism_po/index_new/p1s2cap2_422-682_po.html",
+  },
+  {
+    id: "holy-spirit",
+    title: "O Espírito Santo e sua missão",
+    category: "Doutrina católica",
+    duration: "8 min",
+    reference: "Catecismo, 683–747",
+    summary: "O Espírito Santo é a terceira Pessoa da Trindade e conduz a Igreja à vida em Cristo.",
+    sections: [
+      { heading: "Não é uma força impessoal", body: "O Espírito Santo é uma Pessoa divina, e não uma energia ou força anônima. Com o Pai e o Filho, é adorado e glorificado. Sua missão torna presente na Igreja a obra de Cristo." },
+      { heading: "O Espírito suscita a fé", body: "É pelo Espírito Santo que podemos confessar Jesus como Senhor. Ele precede e desperta a fé, conduz os fiéis à verdade e os une a Cristo. Na vida sacramental, comunica a graça de Deus." },
+      { heading: "Dons para a vida cristã", body: "O Espírito Santo concede seus dons e produz frutos na vida dos fiéis. Ele fortalece a caridade, sustenta a missão da Igreja e ajuda cada batizado a crescer na santidade e no testemunho cristão." },
+    ],
+    reflection: "Em que aspecto da minha vida preciso pedir a luz e a força do Espírito Santo?",
+    question: {
+      prompt: "Qual é a missão do Espírito Santo na vida cristã?",
+      options: ["Substituir Jesus Cristo", "Conduzir os fiéis a Cristo, suscitar a fé e comunicar a graça", "Atuar apenas no momento do Batismo"],
+      correctIndex: 1,
+      explanation: "O Espírito Santo age na Igreja e no coração dos fiéis, conduzindo-os a Cristo e tornando possível a vida nova recebida de Deus.",
+    },
+    source: "https://www.vatican.va/archive/cathechism_po/index_new/p1s2cap3_683-1065_po.html",
+  },
+  {
+    id: "baptism",
+    title: "O Batismo: nascimento para a vida nova",
+    category: "Liturgia e sacramentos",
+    duration: "8 min",
+    reference: "Catecismo, 1213–1284",
+    summary: "Pelo Batismo, nascemos para a vida nova em Cristo e somos incorporados à Igreja.",
+    sections: [
+      { heading: "Porta da vida cristã", body: "O Batismo é o fundamento de toda a vida cristã, a porta que dá acesso aos outros sacramentos. Por ele somos libertados do pecado, regenerados como filhos de Deus e incorporados à Igreja, Corpo de Cristo." },
+      { heading: "Água e Palavra", body: "O sinal essencial do Batismo é a lavagem com água, por imersão ou infusão, acompanhada da invocação do Pai, do Filho e do Espírito Santo. O sinal visível comunica a graça que significa: o novo nascimento em Cristo." },
+      { heading: "Uma marca permanente", body: "O Batismo imprime na alma um caráter espiritual indelével; por isso, não pode ser repetido. A graça batismal chama o cristão a viver como filho de Deus, membro de Cristo e templo do Espírito Santo." },
+    ],
+    reflection: "Como posso viver hoje a dignidade e a responsabilidade que recebi no meu Batismo?",
+    question: {
+      prompt: "Qual é um dos efeitos fundamentais do Batismo?",
+      options: ["A incorporação à Igreja e o nascimento para a vida nova em Cristo", "A garantia de que a pessoa nunca mais será tentada", "A substituição de todos os demais sacramentos"],
+      correctIndex: 0,
+      explanation: "O Batismo perdoa os pecados, dá nascimento à vida nova e incorpora o batizado à Igreja. A vida cristã continua a exigir conversão e crescimento na graça.",
+    },
+    source: "https://www.vatican.va/archive/cathechism_po/index_new/p2s2cap1_1210-1419_po.html",
+  },
+  {
+    id: "eucharist",
+    title: "A Eucaristia: fonte e ápice da vida cristã",
+    category: "Liturgia e sacramentos",
+    duration: "10 min",
+    reference: "Catecismo, 1322–1419",
+    summary: "Na Eucaristia, Cristo torna presente sacramentalmente seu sacrifício e se dá como alimento.",
+    sections: [
+      { heading: "Centro da vida da Igreja", body: "A Eucaristia completa a iniciação cristã e é fonte e ápice de toda a vida cristã. Nela está contido o próprio Cristo, nossa Páscoa. A Igreja celebra o memorial de sua morte e ressurreição, conforme o mandamento do Senhor." },
+      { heading: "Sacrifício e memorial", body: "A Missa não é uma simples recordação simbólica da Última Ceia. É o memorial sacramental do único sacrifício de Cristo, tornado presente na liturgia da Igreja. A assembleia participa da ação de graças e da oferta de Cristo ao Pai." },
+      { heading: "Presença real de Cristo", body: "Pela consagração, ocorre a transubstanciação: o pão e o vinho tornam-se o Corpo e o Sangue de Cristo, permanecendo as aparências do pão e do vinho. Cristo está presente de modo verdadeiro, real e substancial na Eucaristia." },
+    ],
+    reflection: "Como minha participação na Missa pode expressar mais profundamente fé, reverência e união com Cristo?",
+    question: {
+      prompt: "O que a Igreja ensina sobre a presença de Cristo na Eucaristia?",
+      options: ["É apenas uma lembrança simbólica da Última Ceia", "Cristo está presente de modo verdadeiro, real e substancial", "A presença depende somente do sentimento de cada pessoa"],
+      correctIndex: 1,
+      explanation: "A doutrina da transubstanciação afirma que, pela consagração, o pão e o vinho se tornam o Corpo e o Sangue de Cristo. Essa presença é real e substancial.",
+    },
+    source: "https://www.vatican.va/archive/cathechism_po/index_new/p2s2cap1_1210-1419_po.html",
+  },
+  {
+    id: "reconciliation",
+    title: "A Reconciliação e o perdão dos pecados",
+    category: "Liturgia e sacramentos",
+    duration: "9 min",
+    reference: "Catecismo, 1420–1498",
+    summary: "Cristo confiou à Igreja o ministério da reconciliação para que os batizados possam retornar à comunhão com Deus.",
+    sections: [
+      { heading: "Cristo, médico das almas", body: "A vida nova recebida no Batismo pode ser enfraquecida e até perdida pelo pecado. Cristo, médico das almas e dos corpos, quis que a Igreja continuasse sua obra de cura e salvação por meio do sacramento da Penitência e da Reconciliação." },
+      { heading: "Conversão e verdade", body: "O sacramento é chamado de conversão, penitência, confissão, perdão e reconciliação. O penitente é chamado ao arrependimento sincero, à confissão dos pecados e ao propósito de reparar o mal e mudar de vida, com a ajuda da graça." },
+      { heading: "Perdão e comunhão", body: "Pela absolvição sacramental, Deus concede o perdão e a paz. A reconciliação com Deus está ligada à reconciliação com a Igreja, ferida pelo pecado. O sacramento não é apenas um desabafo: é uma ação de Cristo confiada ao ministério da Igreja." },
+    ],
+    reflection: "Há algo de que preciso me arrepender, reparar ou apresentar a Deus no sacramento da Reconciliação?",
+    question: {
+      prompt: "Quais são os atos fundamentais do penitente no sacramento da Reconciliação?",
+      options: ["Arrependimento, confissão dos pecados e satisfação ou reparação", "Somente uma oração pessoal, sem confissão", "Apenas cumprir uma penitência, sem arrependimento"],
+      correctIndex: 0,
+      explanation: "O Catecismo apresenta os atos do penitente — contrição, confissão e satisfação — unidos à absolvição sacramental do sacerdote.",
+    },
+    source: "https://www.vatican.va/archive/cathechism_po/index_new/p2s2cap1_1420-1532_po.html",
+  },
+  {
+    id: "beatitudes",
+    title: "As Bem-aventuranças: o caminho da felicidade",
+    category: "Vida em Cristo",
+    duration: "8 min",
+    reference: "Catecismo, 1716–1729",
+    summary: "Jesus revela a verdadeira felicidade e apresenta o rosto de uma vida transformada pelo Reino de Deus.",
+    sections: [
+      { heading: "O coração da pregação de Jesus", body: "As Bem-aventuranças estão no coração da pregação de Jesus. Elas não são apenas conselhos para uma vida tranquila: anunciam a felicidade do Reino e revelam a vocação dos discípulos, chamados a participar da vida de Cristo." },
+      { heading: "Uma lógica diferente", body: "Pobres em espírito, mansos, misericordiosos, puros de coração e construtores da paz: Jesus proclama felizes aqueles que acolhem a ação de Deus e ordenam a vida segundo o Reino. Essa promessa sustenta a esperança mesmo nas tribulações." },
+      { heading: "A felicidade em Deus", body: "O desejo de felicidade foi colocado por Deus no coração humano. As Bem-aventuranças purificam esse desejo e mostram que a felicidade plena não se encontra no poder, na riqueza ou na glória humana, mas em Deus, nosso fim último." },
+    ],
+    reflection: "Qual Bem-aventurança mais desafia minhas escolhas concretas neste momento da vida?",
+    question: {
+      prompt: "O que as Bem-aventuranças revelam, segundo o Catecismo?",
+      options: ["Uma promessa de ausência de sofrimento", "O rosto de Cristo e as atitudes características da vida cristã", "Uma lista de regras apenas para os primeiros discípulos"],
+      correctIndex: 1,
+      explanation: "As Bem-aventuranças retratam o rosto de Jesus, exprimem sua caridade e definem atitudes próprias da vida cristã, sustentando a esperança.",
+    },
+    source: "https://www.vatican.va/archive/cathechism_po/index_new/p3s1cap1_1699-1876_po.html",
+  },
+  {
+    id: "conscience",
+    title: "A consciência moral e sua formação",
+    category: "Vida em Cristo",
+    duration: "9 min",
+    reference: "Catecismo, 1776–1802",
+    summary: "A consciência é um juízo da razão que chama a pessoa a fazer o bem e evitar o mal; precisa ser formada continuamente.",
+    sections: [
+      { heading: "O juízo da consciência", body: "A consciência moral é um juízo da razão pelo qual a pessoa reconhece a qualidade moral de um ato concreto. Ela chama a fazer o bem e evitar o mal e permite assumir a responsabilidade pelas próprias escolhas." },
+      { heading: "Não basta seguir qualquer opinião", body: "A dignidade humana exige uma consciência reta e verdadeira. A pessoa deve obedecer ao juízo certo de sua consciência, mas também tem o dever de procurar a verdade e corrigir os erros que podem nascer da ignorância, de influências negativas ou de uma formação insuficiente." },
+      { heading: "Formar a consciência", body: "A formação da consciência é tarefa para toda a vida. A Palavra de Deus, a oração, o exame de consciência, os dons do Espírito Santo, os conselhos prudentes e o ensinamento da Igreja ajudam a discernir o bem e a decidir com responsabilidade." },
+    ],
+    reflection: "Que meios concretos posso cultivar para formar minha consciência à luz da Palavra de Deus e do ensinamento da Igreja?",
+    question: {
+      prompt: "O que é a consciência moral, segundo o Catecismo?",
+      options: ["Um sentimento que sempre indica automaticamente o que é certo", "Um juízo da razão sobre a qualidade moral de um ato concreto", "Uma opinião pessoal que não precisa ser formada"],
+      correctIndex: 1,
+      explanation: "A consciência moral é um juízo da razão. Por isso, deve ser respeitada e também formada continuamente à luz da verdade e do bem.",
+    },
+    source: "https://www.vatican.va/archive/cathechism_po/index_new/p3s1cap1_1699-1876_po.html",
   },
 ];
 
@@ -202,6 +419,65 @@ const PRAYERS: Prayer[] = [
     source: "https://www.cnbb.org.br/3751-2/",
     sourceLabel: "Conferência Nacional dos Bispos do Brasil — Angelus",
   },
+
+  {
+    id: "come-holy-spirit",
+    title: "Vinde, Espírito Santo",
+    category: "Orações ao Espírito Santo",
+    duration: "2 min",
+    summary: "Invocação para pedir a presença, a luz e a consolação do Espírito Santo.",
+    text: [
+      "Vinde, Espírito Santo, enchei os corações dos vossos fiéis e acendei neles o fogo do vosso amor.",
+      "Enviai o vosso Espírito, e tudo será criado, e renovareis a face da terra.",
+      "Oremos: Ó Deus, que instruístes os corações dos vossos fiéis com a luz do Espírito Santo, fazei que apreciemos retamente todas as coisas segundo o mesmo Espírito e gozemos sempre da sua consolação. Por Cristo, Senhor nosso. Amém.",
+    ],
+    note: "A oração pode ser rezada antes da leitura da Sagrada Escritura, de um estudo ou de uma decisão importante, pedindo docilidade ao Espírito Santo.",
+    source: "https://www.vatican.va/archive/cathechism_po/index_new/p1s2cap3_683-1065_po.html",
+    sourceLabel: "Catecismo da Igreja Católica — o Espírito Santo",
+  },
+  {
+    id: "act-of-contrition",
+    title: "Ato de Contrição",
+    category: "Reconciliação",
+    duration: "1 min",
+    summary: "Uma oração de arrependimento e confiança na misericórdia de Deus.",
+    text: [
+      "Meu Deus, porque sois infinitamente bom e vos amo de todo o coração, pesa-me de vos ter ofendido; e, com o auxílio da vossa divina graça, proponho firmemente emendar-me e nunca mais vos tornar a ofender. Peço e espero o perdão das minhas culpas pela vossa infinita misericórdia. Amém.",
+    ],
+    note: "Há fórmulas tradicionais diferentes do Ato de Contrição. Esta é uma forma de oração penitencial; no sacramento da Reconciliação, o arrependimento está unido à confissão dos pecados e à absolvição sacramental.",
+    source: "https://www.vatican.va/archive/cathechism_po/index_new/p2s2cap1_1420-1532_po.html",
+    sourceLabel: "Catecismo da Igreja Católica — Penitência e Reconciliação",
+  },
+  {
+    id: "anima-christi",
+    title: "Alma de Cristo",
+    category: "Orações tradicionais",
+    duration: "2 min",
+    summary: "Uma antiga oração de súplica a Jesus, especialmente rezada após a Comunhão.",
+    text: [
+      "Alma de Cristo, santificai-me. Corpo de Cristo, salvai-me. Sangue de Cristo, inebriai-me. Água do lado de Cristo, lavai-me.",
+      "Paixão de Cristo, confortai-me. Ó bom Jesus, ouvi-me. Dentro das vossas chagas, escondei-me. Não permitais que me separe de vós.",
+      "Do espírito maligno defendei-me. Na hora da morte, chamai-me. E mandai-me ir para vós, para que com os vossos santos vos louve, por todos os séculos dos séculos. Amém.",
+    ],
+    note: "É uma oração tradicional da espiritualidade cristã, frequentemente rezada em ação de graças depois da Comunhão.",
+  },
+  {
+    id: "regina-caeli",
+    title: "Regina Caeli",
+    category: "Orações marianas",
+    duration: "2 min",
+    summary: "Antífona pascal de alegria pela Ressurreição de Jesus.",
+    text: [
+      "Rainha do Céu, alegrai-vos, aleluia.",
+      "Porque Aquele que merecestes trazer em vosso seio, aleluia.",
+      "Ressuscitou como disse, aleluia.",
+      "Rogai a Deus por nós, aleluia.",
+      "Exultai e alegrai-vos, ó Virgem Maria, aleluia.",
+      "Porque o Senhor ressuscitou verdadeiramente, aleluia.",
+      "Oremos: Ó Deus, que enchestes o mundo de alegria pela Ressurreição do vosso Filho, nosso Senhor Jesus Cristo, concedei-nos, por sua Mãe, a Virgem Maria, alcançar as alegrias da vida eterna. Por Cristo, nosso Senhor. Amém.",
+    ],
+    note: "É rezada no Tempo Pascal e substitui o Angelus nesse período. A tradução pode apresentar pequenas variações conforme o livro litúrgico utilizado.",
+  },
 ];
 
 const AREAS: { id: Area; label: string; icon: typeof Home }[] = [
@@ -213,6 +489,25 @@ const AREAS: { id: Area; label: string; icon: typeof Home }[] = [
 
 const CATEGORIES = ["Todas", ...Array.from(new Set(STUDIES.map((item) => item.category)))];
 const PRAYER_CATEGORIES = ["Todas", ...Array.from(new Set(PRAYERS.map((item) => item.category)))];
+
+function normalizeSearchText(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("pt-BR");
+}
+
+function getPrayerOfTheDay(date = new Date()): Prayer {
+  const dailyPrayers = PRAYERS.filter((prayer) =>
+    prayer.duration === "1 min" || prayer.duration === "2 min" || prayer.duration === "3 min"
+  );
+  const dayNumber = Math.floor(
+    (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 1))
+      / 86_400_000
+  );
+  return dailyPrayers[dayNumber % dailyPrayers.length] ?? PRAYERS[0];
+}
+
 
 type ProgressRecord = {
   completed_studies: string[];
@@ -757,6 +1052,9 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
   const [menuOpen, setMenuOpen] = useState(false);
   const [progress, setProgress] = useState<Progress>({ completedStudies: [], completedPrayers: [], favorites: [] });
   const [progressLoaded, setProgressLoaded] = useState(false);
+  const [studyAnswers, setStudyAnswers] = useState<Record<string, number>>({});
+  const dailyPrayer = useMemo(() => getPrayerOfTheDay(), []);
+
 
   useEffect(() => {
     let active = true;
@@ -813,21 +1111,35 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
     return () => window.clearTimeout(saveTimer);
   }, [progress, progressLoaded, userId]);
 
-  const normalizedSearch = search.trim().toLocaleLowerCase("pt-BR");
-  const visibleStudies = useMemo(() => STUDIES.filter((item) =>
-    (studyCategory === "Todas" || item.category === studyCategory) &&
-    (!normalizedSearch || (item.title + " " + item.summary + " " + item.category).toLocaleLowerCase("pt-BR").includes(normalizedSearch))
-  ), [studyCategory, normalizedSearch]);
-  const visiblePrayers = useMemo(() => PRAYERS.filter((item) =>
-    (prayerCategory === "Todas" || item.category === prayerCategory) &&
-    (!normalizedSearch || (item.title + " " + item.summary + " " + item.category).toLocaleLowerCase("pt-BR").includes(normalizedSearch))
-  ), [prayerCategory, normalizedSearch]);
+  const normalizedSearch = normalizeSearchText(search.trim());
+  const visibleStudies = useMemo(() => STUDIES.filter((item) => {
+    const searchableText = normalizeSearchText([
+      item.title, item.category, item.duration, item.reference, item.summary, item.reflection,
+      ...item.sections.flatMap((section) => [section.heading, section.body]),
+      item.question?.prompt ?? "",
+      ...(item.question?.options ?? []),
+      item.question?.explanation ?? "",
+    ].join(" "));
+    return (studyCategory === "Todas" || item.category === studyCategory)
+      && (!normalizedSearch || searchableText.includes(normalizedSearch));
+  }), [studyCategory, normalizedSearch]);
+  const visiblePrayers = useMemo(() => PRAYERS.filter((item) => {
+    const searchableText = normalizeSearchText([
+      item.title, item.category, item.duration, item.summary, item.note ?? "", item.sourceLabel ?? "",
+      ...item.text,
+    ].join(" "));
+    return (prayerCategory === "Todas" || item.category === prayerCategory)
+      && (!normalizedSearch || searchableText.includes(normalizedSearch));
+  }), [prayerCategory, normalizedSearch]);
 
   const currentStudy = reading?.kind === "study" ? STUDIES.find((item) => item.id === reading.id) : null;
   const currentPrayer = reading?.kind === "prayer" ? PRAYERS.find((item) => item.id === reading.id) : null;
   const completedCount = progress.completedStudies.length;
   const favoriteCount = progress.favorites.length;
   const displayName = typeof session.user.user_metadata?.full_name === "string" ? session.user.user_metadata.full_name.split(" ")[0] : "";
+  const nextStudy = STUDIES.find((study) => !progress.completedStudies.includes(study.id)) ?? STUDIES[0];
+  const quickStudies = STUDIES.filter((study) => study.id !== nextStudy.id).slice(0, 3);
+
 
   function toggleFavorite(id: string) {
     setProgress((current) => ({
@@ -899,6 +1211,52 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
                 <div className="fides-reflection"><span>PARA MEDITAR</span><p>{currentStudy.reflection}</p></div>
                 <div className="fides-source"><span>PARA APROFUNDAR</span><p>Leia os parágrafos indicados diretamente no Catecismo da Igreja Católica.</p><a href={currentStudy.source} target="_blank" rel="noreferrer">Consultar fonte oficial da Santa Sé <ArrowUpRightIcon /></a></div>
               </div>
+              {currentStudy.question && (
+                <section className="fides-knowledge-check" aria-labelledby="fides-knowledge-check-title">
+                  <div className="fides-knowledge-check-heading">
+                    <span>REVISÃO DA LEITURA</span>
+                    <h2 id="fides-knowledge-check-title">Confira o que você compreendeu.</h2>
+                    <p>{currentStudy.question.prompt}</p>
+                  </div>
+                  <div className="fides-knowledge-options">
+                    {currentStudy.question.options.map((option, index) => {
+                      const selected = studyAnswers[currentStudy.id] === index;
+                      const hasAnswered = studyAnswers[currentStudy.id] !== undefined;
+                      const isCorrect = index === currentStudy.question?.correctIndex;
+                      return (
+                        <button
+                          key={option}
+                          type="button"
+                          className={[
+                            "fides-knowledge-option",
+                            selected ? "is-selected" : "",
+                            hasAnswered && selected && isCorrect ? "is-correct" : "",
+                            hasAnswered && selected && !isCorrect ? "is-incorrect" : "",
+                          ].filter(Boolean).join(" ")}
+                          aria-pressed={selected}
+                          onClick={() => setStudyAnswers((current) => ({ ...current, [currentStudy.id]: index }))}
+                        >
+                          <span className="fides-knowledge-option-letter">{String.fromCharCode(65 + index)}</span>
+                          <span>{option}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {studyAnswers[currentStudy.id] !== undefined && (
+                    <div
+                      className={studyAnswers[currentStudy.id] === currentStudy.question.correctIndex ? "fides-knowledge-feedback is-correct" : "fides-knowledge-feedback is-review"}
+                      role="status"
+                      aria-live="polite"
+                    >
+                      <strong>{studyAnswers[currentStudy.id] === currentStudy.question.correctIndex ? "Resposta correta." : "Vamos rever esse ponto."}</strong>
+                      <p>{currentStudy.question.explanation}</p>
+                      {studyAnswers[currentStudy.id] !== currentStudy.question.correctIndex && (
+                        <span>Resposta indicada: {currentStudy.question.options[currentStudy.question.correctIndex]}</span>
+                      )}
+                    </div>
+                  )}
+                </section>
+              )}
               <div className="fides-reader-footer"><span>{readingIsCompleted ? "Estudo concluído" : "Você já terminou esta leitura?"}</span><button className={readingIsCompleted ? "fides-complete-button is-complete" : "fides-complete-button"} onClick={() => toggleCompleted("study", currentStudy.id)}>{readingIsCompleted ? <Check size={17} /> : <BookMarked size={17} />}{readingIsCompleted ? "Concluído" : "Marcar como estudado"}</button></div>
             </article>
           )}
@@ -922,11 +1280,11 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
                 <div className="fides-welcome-art" aria-hidden="true"><div className="fides-art-halo" /><div className="fides-art-cross"><span /><i /></div><div className="fides-art-book"><span /><span /></div><small>FÉ · VERDADE · VIDA</small></div>
               </div>
               <div className="fides-today-grid">
-                <div className="fides-feature-study"><div className="fides-card-topline"><span>ESTUDO EM DESTAQUE</span><span><GraduationCap size={15} /> {STUDIES[0].duration}</span></div><span className="fides-feature-kicker">FUNDAMENTOS DA FÉ</span><h2>{STUDIES[0].title}</h2><p>{STUDIES[0].summary}</p><button onClick={() => setReading({ kind: "study", id: STUDIES[0].id })}>Abrir estudo <ChevronRight size={16} /></button><div className="fides-feature-index">01</div></div>
-                <div className="fides-prayer-of-day"><div className="fides-card-topline"><span>MOMENTO DE ORAÇÃO</span><MoonStar size={16} /></div><div className="fides-prayer-day-mark"><Cross size={20} /></div><h2>O Pai-Nosso</h2><p>A oração que o próprio Senhor ensinou e que ocupa lugar central na vida cristã.</p><button onClick={() => setReading({ kind: "prayer", id: "our-father" })}>Rezar agora <ArrowRight size={16} /></button></div>
+                <div className="fides-feature-study"><div className="fides-card-topline"><span>{progress.completedStudies.length ? "PRÓXIMO ESTUDO" : "COMECE SUA FORMAÇÃO"}</span><span><GraduationCap size={15} /> {nextStudy.duration}</span></div><span className="fides-feature-kicker">{nextStudy.category.toLocaleUpperCase("pt-BR")}</span><h2>{nextStudy.title}</h2><p>{nextStudy.summary}</p><button onClick={() => setReading({ kind: "study", id: nextStudy.id })}>{progress.completedStudies.includes(nextStudy.id) ? "Revisitar estudo" : "Abrir próximo estudo"} <ChevronRight size={16} /></button><div className="fides-feature-index">{String(STUDIES.findIndex((study) => study.id === nextStudy.id) + 1).padStart(2, "0")}</div></div>
+                <div className="fides-prayer-of-day"><div className="fides-card-topline"><span>ORAÇÃO DO DIA</span><MoonStar size={16} /></div><div className="fides-prayer-day-mark"><Cross size={20} /></div><h2>{dailyPrayer.title}</h2><p>{dailyPrayer.summary}</p><button onClick={() => setReading({ kind: "prayer", id: dailyPrayer.id })}>Rezar agora <ArrowRight size={16} /></button></div>
               </div>
               <div className="fides-section-heading"><div><span className="fides-overline">CONTINUE SUA FORMAÇÃO</span><h2>Outros caminhos de estudo</h2></div><button onClick={() => navigate("study")}>Ver todos <ArrowRight size={15} /></button></div>
-              <div className="fides-quick-studies">{STUDIES.slice(1, 4).map((study, index) => <button className="fides-quick-study" key={study.id} onClick={() => setReading({ kind: "study", id: study.id })}><span className="fides-quick-index">0{index + 2}</span><span className="fides-quick-copy"><small>{study.category}</small><strong>{study.title}</strong><span>{study.reference}</span></span><ChevronRight size={18} /></button>)}</div>
+              <div className="fides-quick-studies">{quickStudies.map((study, index) => <button className="fides-quick-study" key={study.id} onClick={() => setReading({ kind: "study", id: study.id })}><span className="fides-quick-index">{String(STUDIES.findIndex((item) => item.id === study.id) + 1).padStart(2, "0")}</span><span className="fides-quick-copy"><small>{study.category}</small><strong>{study.title}</strong><span>{study.reference}</span></span><ChevronRight size={18} /></button>)}</div>
             </section>
           )}
 
