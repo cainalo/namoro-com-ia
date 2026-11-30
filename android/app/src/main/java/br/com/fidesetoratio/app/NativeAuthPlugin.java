@@ -442,7 +442,7 @@ public class NativeAuthPlugin extends Plugin {
                         | InputType.TYPE_TEXT_VARIATION_PASSWORD
                         | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
                 );
-                editor.setAutofillHints(View.AUTOFILL_HINT_NEW_PASSWORD);
+                editor.setAutofillHints(View.AUTOFILL_HINT_PASSWORD);
             } else {
                 editor.setInputType(
                     InputType.TYPE_CLASS_TEXT
