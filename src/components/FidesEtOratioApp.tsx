@@ -31,6 +31,7 @@ type Study = {
   summary: string;
   sections: { heading: string; body: string }[];
   source: string;
+  video?: { id: string; title: string; source: string; note: string };
 };
 
 type Prayer = {
@@ -216,6 +217,7 @@ const STUDIES: Study[] = [
       { heading: "Presença real de Cristo", body: "Pela consagração, ocorre a transubstanciação: o pão e o vinho tornam-se o Corpo e o Sangue de Cristo, permanecendo as aparências do pão e do vinho. Cristo está presente de modo verdadeiro, real e substancial na Eucaristia." },
     ],
     source: "https://www.vatican.va/archive/cathechism_po/index_new/p2s2cap1_1210-1419_po.html",
+    video: { id: "NW9U0ADe-BY", title: "Como comungar bem", source: "Doutrina Católica · trecho de homilia do Pe. Paulo Ricardo", note: "Material complementar; a formação doutrinal deve permanecer ancorada no Catecismo e na doutrina eucarística da Igreja." },
   },
   {
     id: "reconciliation",
@@ -299,7 +301,8 @@ const STUDIES: Study[] = [
     id: "neocatechumenal-way", title: "Palavra, Liturgia e Comunidade", category: "Caminho Neocatecumenal",
     duration: "12 min", reference: "Estatuto do Caminho Neocatecumenal, art. 8; CIC, 1074–1075", summary: "Uma leitura eclesial dos três elementos que estruturam o itinerário de iniciação cristã do Caminho.",
     sections: [{ heading: "Um itinerário de iniciação cristã", body: "O Caminho Neocatecumenal apresenta-se como um itinerário de formação católica pós-batismal, realizado em pequenas comunidades e acompanhado pela Igreja local. Não é um movimento autônomo separado da paróquia, mas um serviço de itinerário catequético em comunhão com os pastores." },{ heading: "Palavra de Deus", body: "A escuta da Escritura ocupa lugar estruturante: a Palavra é proclamada, acolhida e relacionada com a história concreta da pessoa. A interpretação católica deve permanecer em comunhão com a Tradição e com o Magistério, evitando transformar a experiência individual em critério absoluto." },{ heading: "Liturgia e comunidade", body: "A celebração litúrgica e a vida comunitária acompanham o caminho de amadurecimento da fé. O Estatuto aprovado pela Santa Sé descreve a síntese catequética do itinerário articulada em Palavra de Deus, Liturgia e Comunidade, com a finalidade de conduzir gradualmente à intimidade com Cristo." },{ heading: "Fontes e discernimento", body: "Para conhecer o Caminho com precisão, é importante distinguir o Estatuto aprovado, os pronunciamentos pontifícios e os Diretórios catequéticos próprios. Este texto é uma síntese editorial e não reproduz as catequeses ou os livros internos do Caminho. A bibliografia oficial deve ser lida em sua versão autorizada e no contexto da Igreja local." }],
-    source: "https://www.vatican.va/roman_curia/pontifical_councils/laity/documents/rc_pc_laity_doc_20020701_cammino-neocatecumenale_po.html"
+    source: "https://www.vatican.va/roman_curia/pontifical_councils/laity/documents/rc_pc_laity_doc_20020701_cammino-neocatecumenale_po.html",
+    video: { id: "300dxWXRnXo", title: "Kiko Argüello no encontro dos 60 anos do Caminho Neocatecumenal", source: "Arquidiocese de Madri", note: "Registro de um encontro eucarístico, não substitui o Estatuto aprovado nem as fontes oficiais do Magistério." }
   },
   {
     id: "biblical-vocabulary", title: "Vocabulário de teologia bíblica", category: "Sagrada Escritura",
@@ -1170,6 +1173,14 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
               <button className="fides-back-link" onClick={() => setReading(null)}><ArrowLeft size={16} /> Voltar à biblioteca</button>
               <div className="fides-reader-header"><span className="fides-overline">{currentStudy.category}</span><div className="fides-reader-title-row"><h1>{currentStudy.title}</h1><button className={readingIsFavorite ? "fides-icon-button is-saved" : "fides-icon-button"} onClick={toggleReadingFavorite} aria-label={readingIsFavorite ? "Remover dos salvos" : "Salvar estudo"}>{readingIsFavorite ? <BookmarkCheck size={20} /> : <Bookmark size={20} />}</button></div><div className="fides-reader-meta"><span><BookOpen size={14} /> {currentStudy.reference}</span></div><p className="fides-reader-summary">{currentStudy.summary}</p></div>
               <div className="fides-reader-body">{currentStudy.sections.map((section) => <section key={section.heading}><div><h2>{section.heading}</h2><p>{section.body}</p></div></section>)}
+                {currentStudy.video && <section className="fides-study-video">
+                  <span className="fides-overline">VÍDEO PARA APROFUNDAR · CONTEÚDO EXTERNO</span>
+                  <h2>{currentStudy.video.title}</h2>
+                  <p>{currentStudy.video.source}. {currentStudy.video.note}</p>
+                  <div className="fides-video-frame"><iframe src={"https://www.youtube-nocookie.com/embed/" + currentStudy.video.id + "?rel=0"} title={currentStudy.video.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div>
+                  <small>O player exige conexão com a internet; o texto deste estudo continua disponível offline.</small>
+                  <a href={"https://www.youtube.com/watch?v=" + currentStudy.video.id} target="_blank" rel="noreferrer">Abrir o vídeo no YouTube <ArrowUpRightIcon /></a>
+                </section>}
                 <div className="fides-source"><span>FONTE PARA CONSULTA</span><p>Consulte a edição oficial do Catecismo da Igreja Católica e aprofunde o tema a partir do texto da própria Igreja.</p><a href={currentStudy.source} target="_blank" rel="noreferrer">Abrir o Catecismo no site do Vaticano <ArrowUpRightIcon /></a></div>
               </div>
             </article>
