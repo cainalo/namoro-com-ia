@@ -11,7 +11,7 @@ const router = getNativeRouter();
 const rootElement = document.getElementById("root");
 
 if (!rootElement) {
-  throw new Error("O ponto de montagem do Morados não foi encontrado.");
+  throw new Error("O ponto de montagem do Fides et Oratio não foi encontrado.");
 }
 
 createRoot(rootElement).render(
