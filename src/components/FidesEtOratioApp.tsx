@@ -10,6 +10,9 @@ import { NativeAuth } from "@/lib/native-auth";
 import { FidesBibleLibrary } from "@/components/FidesBibleLibrary";
 import { FidesLiturgy } from "@/components/FidesLiturgy";
 import { FidesUpdateNotice } from "@/components/FidesUpdateNotice";
+import { FidesDailyCarousel } from "@/components/FidesDailyCarousel";
+import { FidesRosaryGuide } from "@/components/FidesRosaryGuide";
+import { FidesConscienceGuide } from "@/components/FidesConscienceGuide";
 import { supabase } from "@/integrations/supabase/client";
 import "@/styles/fides-et-oratio.css";
 
@@ -40,6 +43,7 @@ type Prayer = {
   note?: string;
   source?: string;
   sourceLabel?: string;
+  latinText?: string[];
 };
 
 const CATECHISM_HOME = "https://www.vatican.va/archive/cathechism_po/index_new/prima-pagina-cic_po.html";
@@ -254,16 +258,64 @@ const STUDIES: Study[] = [
       { heading: "Formar a consciência", body: "A formação da consciência é tarefa para toda a vida. A Palavra de Deus, a oração, o exame de consciência, os dons do Espírito Santo, os conselhos prudentes e o ensinamento da Igreja ajudam a discernir o bem e a decidir com responsabilidade." },
     ],
     source: "https://www.vatican.va/archive/cathechism_po/index_new/p3s1cap1_1699-1876_po.html",
+  },,
+  {
+    id: "confirmation", title: "A Confirmação e o dom do Espírito", category: "Os sete sacramentos",
+    duration: "11 min", reference: "Catecismo, 1285–1321", summary: "O Batismo é confirmado e a vida no Espírito é fortalecida para o testemunho cristão.",
+    sections: [{ heading: "A plenitude da graça batismal", body: "A Confirmação está unida ao Batismo e à Eucaristia: com esses sacramentos forma a iniciação cristã. Não é uma despedida da catequese, mas um dom que fortalece o batizado para viver e testemunhar a fé em comunhão com a Igreja." },{ heading: "O dom do Espírito Santo", body: "A imposição das mãos, a unção com o santo crisma e as palavras sacramentais exprimem a comunicação do dom do Espírito. O sacramento imprime caráter, enraíza mais profundamente a filiação divina e vincula o cristão mais firmemente à Igreja." },{ heading: "Uma missão recebida", body: "A graça da Confirmação capacita para confessar Cristo com firmeza e participar da missão apostólica. O testemunho não nasce da autossuficiência, mas da ação do Espírito, que distribui seus dons para o bem da Igreja." }],
+    source: "https://www.vatican.va/archive/cathechism_po/index_new/p2s2cap1_1210-1419_po.html"
   },
+  {
+    id: "anointing", title: "A Unção dos Enfermos", category: "Os sete sacramentos",
+    duration: "9 min", reference: "Catecismo, 1499–1532", summary: "Cristo se aproxima de quem sofre e a Igreja o acompanha com oração, unção e esperança.",
+    sections: [{ heading: "A compaixão de Cristo", body: "Jesus aproximou-se dos enfermos, acolheu seus sofrimentos e manifestou a proximidade do Reino. A Igreja continua essa solicitude no sacramento da Unção dos Enfermos, destinado não apenas aos últimos instantes, mas aos fiéis que começam a estar em perigo por doença ou velhice." },{ heading: "Conforto e união com a Páscoa", body: "A celebração inclui a oração da fé, a imposição das mãos e a unção com o óleo próprio. A graça do sacramento fortalece, dá paz e coragem, une o enfermo à Paixão de Cristo e, quando Deus dispõe, pode trazer também a recuperação da saúde." },{ heading: "Não é abandono", body: "A Unção manifesta que o sofrimento não coloca a pessoa fora da comunhão eclesial. A comunidade é chamada a acompanhar os enfermos com presença, oração, caridade e os demais auxílios pastorais." }],
+    source: "https://www.vatican.va/archive/cathechism_po/index_new/p2s2cap2_1420-1532_po.html"
+  },
+  {
+    id: "holy-orders", title: "O sacramento da Ordem", category: "Os sete sacramentos",
+    duration: "11 min", reference: "Catecismo, 1536–1600", summary: "Pelo ministério ordenado, Cristo continua a servir e conduzir a Igreja.",
+    sections: [{ heading: "Um serviço sacramental", body: "O sacramento da Ordem é o sacramento graças ao qual a missão confiada por Cristo aos Apóstolos continua a ser exercida na Igreja. Compreende os graus do episcopado, presbiterado e diaconado, cada qual segundo sua participação própria no ministério." },{ heading: "A serviço do sacerdócio de Cristo", body: "O ministério ordenado não substitui o sacerdócio comum dos batizados nem é uma promoção social. Sua razão é servir o povo de Deus, especialmente na pregação da Palavra, na celebração dos sacramentos e na condução pastoral." },{ heading: "Vocação e disciplina", body: "A vocação ao ministério exige discernimento e formação. Na Igreja latina, os presbíteros são ordinariamente escolhidos entre homens que assumem livremente o celibato; a disciplina dos diáconos permanentes e das Igrejas orientais possui particularidades próprias." }],
+    source: "https://www.vatican.va/archive/cathechism_po/index_new/p2s2cap3_1536-1666_po.html"
+  },
+  {
+    id: "marriage", title: "O sacramento do Matrimônio", category: "Os sete sacramentos",
+    duration: "10 min", reference: "Catecismo, 1601–1666", summary: "A aliança conjugal é elevada por Cristo a sinal de sua união com a Igreja.",
+    sections: [{ heading: "Aliança e comunhão de vida", body: "O Matrimônio é uma aliança pela qual homem e mulher constituem entre si uma comunhão de toda a vida, ordenada ao bem dos cônjuges e à geração e educação dos filhos. Entre batizados, Cristo elevou essa aliança à dignidade de sacramento." },{ heading: "Sinal do amor de Cristo", body: "A união matrimonial cristã torna-se sinal da aliança de Cristo com a Igreja. A graça sacramental sustenta a fidelidade, a doação recíproca, a unidade e a abertura à vida, sem apagar a liberdade e a responsabilidade dos esposos." },{ heading: "Santidade no cotidiano", body: "A vida familiar é lugar de santificação: diálogo, perdão, educação dos filhos, trabalho e serviço mútuo tornam visível o amor. A indissolubilidade não é apenas um ideal humano, mas expressão da fidelidade de Deus." }],
+    source: "https://www.vatican.va/archive/cathechism_po/index_new/p2s2cap3_1536-1666_po.html"
+  },
+  {
+    id: "ten-commandments", title: "Os Dez Mandamentos", category: "Vida moral",
+    duration: "12 min", reference: "Catecismo, 2052–2557", summary: "A Lei de Deus educa a liberdade e orienta a aliança para o amor a Deus e ao próximo.",
+    sections: [{ heading: "A Lei no contexto da aliança", body: "Os mandamentos não são uma lista arbitrária de proibições. No Êxodo, a libertação precede a entrega da Lei: Deus primeiro liberta Israel e depois lhe ensina a viver como povo da aliança. A obediência é resposta à graça recebida." },{ heading: "Amar a Deus e ao próximo", body: "Jesus resume a Lei no amor a Deus com todo o coração, alma e entendimento, e no amor ao próximo como a si mesmo. Os três primeiros mandamentos ordenam a relação com Deus; os demais protegem a dignidade do próximo e os bens fundamentais da vida humana." },{ heading: "A Lei interpretada por Cristo", body: "No Sermão da Montanha, Jesus leva os mandamentos à sua profundidade: não basta evitar o gesto exterior, é necessário converter o coração. A moral cristã não se reduz ao mínimo legal; é uma resposta livre ao amor de Deus." },{ heading: "Os dez enunciados", body: "1. Amar a Deus sobre todas as coisas. 2. Não tomar seu santo nome em vão. 3. Guardar domingos e festas. 4. Honrar pai e mãe. 5. Não matar. 6. Não pecar contra a castidade. 7. Não furtar. 8. Não levantar falso testemunho. 9. Não desejar a mulher ou o marido do próximo. 10. Não cobiçar as coisas alheias. A formulação catequética pode variar entre tradições; a Igreja os explica à luz da Escritura e da tradição moral." }],
+    source: "https://www.vatican.va/archive/cathechism_po/index_new/p3s2cap1_2052-2082_po.html"
+  },
+  {
+    id: "capital-vices", title: "Os vícios capitais e as virtudes", category: "Vida moral",
+    duration: "12 min", reference: "Catecismo, 1803–1845; 1866", summary: "A tradição espiritual identifica tendências que alimentam outros pecados e contrapõe-lhes a vida virtuosa.",
+    sections: [{ heading: "Vício e liberdade", body: "O vício é uma disposição desordenada, adquirida pela repetição de atos, que obscurece o juízo e inclina ao mal. A tradição chama de capitais certos vícios porque eles podem gerar outros pecados: soberba, avareza, inveja, ira, impureza, gula e preguiça ou acídia." },{ heading: "O caminho das virtudes", body: "A vida moral cresce por meio das virtudes humanas — prudência, justiça, fortaleza e temperança — e das virtudes teologais — fé, esperança e caridade. Elas não são técnicas de autossuficiência: a graça de Deus cura e eleva a liberdade." },{ heading: "Conversão concreta", body: "A tradição espiritual propõe reconhecer a raiz do comportamento, pedir a graça contrária e praticar atos concretos de caridade. A mansidão enfrenta a ira; a generosidade combate a avareza; a humildade combate a soberba; a temperança ordena os apetites; a diligência responde à acídia. Essas correspondências são instrumentos de discernimento, não fórmulas automáticas." }],
+    source: "https://www.vatican.va/archive/cathechism_po/index_new/p3s1c1_1699-1876_po.html"
+  },
+  {
+    id: "neocatechumenal-way", title: "Palavra, Liturgia e Comunidade", category: "Caminho Neocatecumenal",
+    duration: "12 min", reference: "Estatuto do Caminho Neocatecumenal, art. 8; CIC, 1074–1075", summary: "Uma leitura eclesial dos três elementos que estruturam o itinerário de iniciação cristã do Caminho.",
+    sections: [{ heading: "Um itinerário de iniciação cristã", body: "O Caminho Neocatecumenal apresenta-se como um itinerário de formação católica pós-batismal, realizado em pequenas comunidades e acompanhado pela Igreja local. Não é um movimento autônomo separado da paróquia, mas um serviço de itinerário catequético em comunhão com os pastores." },{ heading: "Palavra de Deus", body: "A escuta da Escritura ocupa lugar estruturante: a Palavra é proclamada, acolhida e relacionada com a história concreta da pessoa. A interpretação católica deve permanecer em comunhão com a Tradição e com o Magistério, evitando transformar a experiência individual em critério absoluto." },{ heading: "Liturgia e comunidade", body: "A celebração litúrgica e a vida comunitária acompanham o caminho de amadurecimento da fé. O Estatuto aprovado pela Santa Sé descreve a síntese catequética do itinerário articulada em Palavra de Deus, Liturgia e Comunidade, com a finalidade de conduzir gradualmente à intimidade com Cristo." },{ heading: "Fontes e discernimento", body: "Para conhecer o Caminho com precisão, é importante distinguir o Estatuto aprovado, os pronunciamentos pontifícios e os Diretórios catequéticos próprios. Este texto é uma síntese editorial e não reproduz as catequeses ou os livros internos do Caminho. A bibliografia oficial deve ser lida em sua versão autorizada e no contexto da Igreja local." }],
+    source: "https://www.vatican.va/roman_curia/pontifical_councils/laity/documents/rc_pc_laity_doc_20020701_cammino-neocatecumenale_po.html"
+  },
+  {
+    id: "biblical-vocabulary", title: "Vocabulário de teologia bíblica", category: "Sagrada Escritura",
+    duration: "14 min", reference: "CIC, 50–141; 422–682; 1066–1209", summary: "Termos fundamentais para acompanhar a unidade da história da salvação e a linguagem da Escritura.",
+    sections: [{ heading: "Aliança", body: "Na Bíblia, aliança designa uma relação estabelecida por iniciativa de Deus, com promessas e compromissos. A aliança com Abraão, a aliança do Sinai e a nova aliança em Cristo não são episódios desconexos: revelam a fidelidade de Deus e encontram sua plenitude na Páscoa." },{ heading: "Querigma", body: "Do grego kerygma, significa proclamação ou anúncio. No uso cristão, indica o anúncio fundamental de Jesus Cristo morto e ressuscitado, que convoca à conversão, à fé e à vida nova. Não é sinônimo de toda a catequese, mas seu núcleo proclamativo." },{ heading: "Conversão", body: "A conversão bíblica envolve mudança de direção, retorno a Deus e transformação da existência. O termo grego metanoia indica mudança profunda de mentalidade e orientação. A conversão cristã é obra da graça, acolhida por uma resposta livre." },{ heading: "Memorial", body: "Na linguagem litúrgica bíblica, memorial não é mera lembrança psicológica de algo ausente. A celebração faz memória da ação salvadora de Deus e introduz a assembleia na ação de graças e na realidade da aliança. A Eucaristia é o memorial sacramental da Páscoa de Cristo." },{ heading: "Comunhão", body: "Comunhão traduz a participação numa vida compartilhada. No Novo Testamento, koinonia pode designar a participação em Cristo, a união no Espírito e a partilha concreta entre os fiéis. A comunhão eclesial possui dimensão sacramental, doutrinal e fraterna." },{ heading: "Bibliografia para aprofundar", body: "A organização conceitual dialoga com repertórios de teologia bíblica como o Vocabulário de Teologia Bíblica, de Xavier Léon-Dufour. As definições deste texto foram redigidas de forma independente e não reproduzem verbetes da obra. Para aprofundamento, consulte a edição bibliográfica e compare cada termo com os textos bíblicos e o Catecismo." }],
+    source: "https://www.vatican.va/archive/cathechism_po/index_new/prima-pagina-cic_po.html"
+  }
 ];
 
 const PRAYERS: Prayer[] = [
-  { id: "sign-of-cross", title: "Sinal da Cruz", category: "Orações essenciais", duration: "1 min", summary: "Começar e concluir a oração invocando a Santíssima Trindade.", text: ["Em nome do Pai, e do Filho, e do Espírito Santo. Amém."] },
-  { id: "our-father", title: "Pai-Nosso", category: "Orações essenciais", duration: "1 min", summary: "A oração que Jesus ensinou aos seus discípulos.", text: ["Pai nosso, que estais nos céus, santificado seja o vosso nome; venha a nós o vosso Reino; seja feita a vossa vontade, assim na terra como no céu.", "O pão nosso de cada dia nos dai hoje; perdoai-nos as nossas ofensas, assim como nós perdoamos a quem nos tem ofendido; e não nos deixeis cair em tentação, mas livrai-nos do mal. Amém."] },
-  { id: "hail-mary", title: "Ave-Maria", category: "Orações marianas", duration: "1 min", summary: "Oração que saúda a Virgem Maria e pede sua intercessão.", text: ["Ave Maria, cheia de graça, o Senhor é convosco; bendita sois vós entre as mulheres, e bendito é o fruto do vosso ventre, Jesus.", "Santa Maria, Mãe de Deus, rogai por nós, pecadores, agora e na hora de nossa morte. Amém."] },
-  { id: "glory-be", title: "Glória ao Pai", category: "Orações essenciais", duration: "1 min", summary: "Doxologia de louvor à Santíssima Trindade.", text: ["Glória ao Pai, e ao Filho e ao Espírito Santo.", "Como era no princípio, agora e sempre. Amém."] },
+  { id: "sign-of-cross", title: "Sinal da Cruz", category: "Orações essenciais", duration: "1 min", summary: "Começar e concluir a oração invocando a Santíssima Trindade.", text: ["Em nome do Pai, e do Filho, e do Espírito Santo. Amém."], latinText: ["In nomine Patris, et Filii, et Spiritus Sancti. Amen."] },
+  { id: "our-father", title: "Pai-Nosso", category: "Orações essenciais", duration: "1 min", summary: "A oração que Jesus ensinou aos seus discípulos.", text: ["Pai nosso, que estais nos céus, santificado seja o vosso nome; venha a nós o vosso Reino; seja feita a vossa vontade, assim na terra como no céu.", "O pão nosso de cada dia nos dai hoje; perdoai-nos as nossas ofensas, assim como nós perdoamos a quem nos tem ofendido; e não nos deixeis cair em tentação, mas livrai-nos do mal. Amém."], latinText: ["Pater noster, qui es in caelis, sanctificetur nomen tuum; adveniat regnum tuum; fiat voluntas tua, sicut in caelo, et in terra. Panem nostrum quotidianum da nobis hodie; et dimitte nobis debita nostra, sicut et nos dimittimus debitoribus nostris; et ne nos inducas in tentationem, sed libera nos a malo. Amen."] },
+  { id: "hail-mary", title: "Ave-Maria", category: "Orações marianas", duration: "1 min", summary: "Oração que saúda a Virgem Maria e pede sua intercessão.", text: ["Ave Maria, cheia de graça, o Senhor é convosco; bendita sois vós entre as mulheres, e bendito é o fruto do vosso ventre, Jesus.", "Santa Maria, Mãe de Deus, rogai por nós, pecadores, agora e na hora de nossa morte. Amém."], latinText: ["Ave, Maria, gratia plena, Dominus tecum. Benedicta tu in mulieribus, et benedictus fructus ventris tui, Iesus.", "Sancta Maria, Mater Dei, ora pro nobis peccatoribus, nunc et in hora mortis nostrae. Amen."] },
+  { id: "glory-be", title: "Glória ao Pai", category: "Orações essenciais", duration: "1 min", summary: "Doxologia de louvor à Santíssima Trindade.", text: ["Glória ao Pai, e ao Filho e ao Espírito Santo.", "Como era no princípio, agora e sempre. Amém."], latinText: ["Gloria Patri, et Filio, et Spiritui Sancto.", "Sicut erat in principio, et nunc, et semper, et in saecula saeculorum. Amen."] },
   { id: "apostles-creed", title: "Símbolo dos Apóstolos", category: "Profissão de fé", duration: "2 min", summary: "A profissão de fé batismal usada tradicionalmente na oração da Igreja.", text: ["Creio em Deus Pai todo-poderoso, criador do céu e da terra; e em Jesus Cristo, seu único Filho, nosso Senhor; que foi concebido pelo poder do Espírito Santo; nasceu da Virgem Maria; padeceu sob Pôncio Pilatos, foi crucificado, morto e sepultado; desceu à mansão dos mortos; ressuscitou ao terceiro dia; subiu aos céus; está sentado à direita de Deus Pai todo-poderoso, donde há de vir a julgar os vivos e os mortos.", "Creio no Espírito Santo; na Santa Igreja Católica; na comunhão dos santos; na remissão dos pecados; na ressurreição da carne; na vida eterna. Amém."] },
-  { id: "hail-holy-queen", title: "Salve-Rainha", category: "Orações marianas", duration: "2 min", summary: "Antífona mariana que pede a intercessão da Mãe de misericórdia.", text: ["Salve, Rainha, Mãe de misericórdia, vida, doçura e esperança nossa, salve!", "A vós bradamos, os degredados filhos de Eva. A vós suspiramos, gemendo e chorando neste vale de lágrimas.", "Eia, pois, advogada nossa, esses vossos olhos misericordiosos a nós volvei; e depois deste desterro mostrai-nos Jesus, bendito fruto do vosso ventre.", "Ó clemente, ó piedosa, ó doce sempre Virgem Maria.", "Rogai por nós, Santa Mãe de Deus, para que sejamos dignos das promessas de Cristo. Amém."] },
+  { id: "hail-holy-queen", title: "Salve-Rainha", category: "Orações marianas", duration: "2 min", summary: "Antífona mariana que pede a intercessão da Mãe de misericórdia.", text: ["Salve, Rainha, Mãe de misericórdia, vida, doçura e esperança nossa, salve!", "A vós bradamos, os degredados filhos de Eva. A vós suspiramos, gemendo e chorando neste vale de lágrimas.", "Eia, pois, advogada nossa, esses vossos olhos misericordiosos a nós volvei; e depois deste desterro mostrai-nos Jesus, bendito fruto do vosso ventre.", "Ó clemente, ó piedosa, ó doce sempre Virgem Maria.", "Rogai por nós, Santa Mãe de Deus, para que sejamos dignos das promessas de Cristo. Amém."], latinText: ["Salve, Regina, mater misericordiae; vita, dulcedo et spes nostra, salve. Ad te clamamus, exsules filii Hevae. Ad te suspiramus, gementes et flentes in hac lacrimarum valle. Eia ergo, advocata nostra, illos tuos misericordes oculos ad nos converte. Et Iesum, benedictum fructum ventris tui, nobis post hoc exsilium ostende. O clemens, o pia, o dulcis Virgo Maria."] },
   {
     id: "rosary",
     title: "Terço do Rosário",
@@ -348,6 +400,7 @@ const PRAYERS: Prayer[] = [
       "Paixão de Cristo, confortai-me. Ó bom Jesus, ouvi-me. Dentro das vossas chagas, escondei-me. Não permitais que me separe de vós.",
       "Do espírito maligno defendei-me. Na hora da morte, chamai-me. E mandai-me ir para vós, para que com os vossos santos vos louve, por todos os séculos dos séculos. Amém.",
     ],
+    latinText: ["Anima Christi, sanctifica me. Corpus Christi, salva me. Sanguis Christi, inebria me. Aqua lateris Christi, lava me.", "Passio Christi, conforta me. O bone Iesu, exaudi me. Intra tua vulnera absconde me. Ne permittas me separari a te.", "Ab hoste maligno defende me. In hora mortis meae voca me, et iube me venire ad te, ut cum Sanctis tuis laudem te in saecula saeculorum. Amen."],
     note: "É uma oração tradicional da espiritualidade cristã, frequentemente rezada em ação de graças depois da Comunhão.",
   },
   {
@@ -366,6 +419,37 @@ const PRAYERS: Prayer[] = [
       "Oremos: Ó Deus, que enchestes o mundo de alegria pela Ressurreição do vosso Filho, nosso Senhor Jesus Cristo, concedei-nos, por sua Mãe, a Virgem Maria, alcançar as alegrias da vida eterna. Por Cristo, nosso Senhor. Amém.",
     ],
     note: "É rezada no Tempo Pascal e substitui o Angelus nesse período. A tradução pode apresentar pequenas variações conforme o livro litúrgico utilizado.",
+  },
+  {
+    id: "sub-tuum-praesidium", title: "À vossa proteção", category: "Orações marianas", duration: "1 min",
+    summary: "Antiquíssima súplica cristã à proteção da Santa Mãe de Deus.",
+    text: ["À vossa proteção recorremos, Santa Mãe de Deus. Não desprezeis as nossas súplicas em nossas necessidades, mas livrai-nos sempre de todos os perigos, ó Virgem gloriosa e bendita."],
+    latinText: ["Sub tuum praesidium confugimus, Sancta Dei Genetrix; nostras deprecationes ne despicias in necessitatibus, sed a periculis cunctis libera nos semper, Virgo gloriosa et benedicta."]
+  },
+  {
+    id: "memorare", title: "Lembrai-vos", category: "Orações marianas", duration: "1 min",
+    summary: "Súplica tradicional à intercessão da Bem-aventurada Virgem Maria.",
+    text: ["Lembrai-vos, ó piíssima Virgem Maria, que nunca se ouviu dizer que algum daqueles que recorreram à vossa proteção, imploraram a vossa assistência e reclamaram o vosso socorro fosse por vós desamparado. Animado eu, pois, com igual confiança, a vós, Virgem entre todas singular, como a minha Mãe recorro; de vós me valho e, gemendo sob o peso dos meus pecados, me prostro a vossos pés. Não rejeiteis as minhas súplicas, ó Mãe do Verbo de Deus humanado, mas dignai-vos de as ouvir propícia e de me alcançar o que vos rogo. Amém."],
+    latinText: ["Memorare, o piissima Virgo Maria, non esse auditum a saeculo, quemquam ad tua currentem praesidia, tua implorantem auxilia, tua petentem suffragia, esse derelictum. Ego tali animatus confidentia, ad te, Virgo Virginum, Mater, curro, ad te venio, coram te gemens peccator assisto. Noli, Mater Verbi, verba mea despicere; sed audi propitia et exaudi. Amen."]
+  },
+  {
+    id: "saint-michael", title: "São Miguel Arcanjo", category: "Orações tradicionais", duration: "1 min",
+    summary: "Súplica tradicional de proteção na luta espiritual.",
+    text: ["São Miguel Arcanjo, defendei-nos no combate, sede o nosso refúgio contra as maldades e ciladas do demônio. Ordene-lhe Deus, instantemente o pedimos; e vós, príncipe da milícia celeste, pela virtude divina, precipitai no inferno a Satanás e aos outros espíritos malignos que andam pelo mundo para perder as almas. Amém."],
+    latinText: ["Sancte Michael Archangele, defende nos in proelio; contra nequitiam et insidias diaboli esto praesidium. Imperet illi Deus, supplices deprecamur: tuque, Princeps militiae caelestis, Satanam aliosque spiritus malignos, qui ad perditionem animarum pervagantur in mundo, divina virtute in infernum detrude. Amen."]
+  },
+  {
+    id: "examination-of-conscience", title: "Exame de consciência", category: "Vida moral", duration: "10–15 min",
+    summary: "Uma preparação serena para reconhecer a verdade diante de Deus e buscar o sacramento da Reconciliação.",
+    text: ["Peça a luz do Espírito Santo e percorra os Dez Mandamentos com serenidade. As marcações do exame permanecem apenas nesta sessão e não são enviadas ou salvas na conta."],
+    note: "O exame de consciência não substitui a confissão sacramental nem a absolvição."
+  },
+  {
+    id: "ten-commandments-prayer", title: "Os Dez Mandamentos", category: "Vida moral", duration: "5 min",
+    summary: "Uma formulação catequética breve para consulta e oração.",
+    text: ["1. Amar a Deus sobre todas as coisas.", "2. Não tomar seu santo nome em vão.", "3. Guardar domingos e festas.", "4. Honrar pai e mãe.", "5. Não matar.", "6. Não pecar contra a castidade.", "7. Não furtar.", "8. Não levantar falso testemunho.", "9. Não desejar a mulher ou o marido do próximo.", "10. Não cobiçar as coisas alheias."],
+    source: "https://www.vatican.va/archive/cathechism_po/index_new/p3s2cap1_2052-2082_po.html",
+    sourceLabel: "Catecismo da Igreja Católica — os Dez Mandamentos"
   },
 ];
 
@@ -443,13 +527,22 @@ function readProgress(userId: string): Progress {
 }
 
 function FidesMark({ size = 38 }: { size?: number }) {
+  return <span className="fides-mark" style={{ width: size, height: size, fontSize: size * 0.68 }} aria-hidden="true">f</span>;
+}
+
+function FidesPrayerText({ prayer }: { prayer: Prayer }) {
+  const [language, setLanguage] = useState<"pt" | "la">("pt");
+  const paragraphs = language === "la" && prayer.latinText ? prayer.latinText : prayer.text;
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      <path d="M10 49.5 32 58l22-8.5V16L32 7 10 16v33.5Z" fill="#e9dfc9" stroke="#b89760" strokeWidth="1.5" />
-      <path d="M32 7v51M10 16l22 9 22-9" fill="none" stroke="#b89760" strokeWidth="1.2" />
-      <path d="M32 13v20M25 20h14" stroke="#365545" strokeWidth="3.4" strokeLinecap="round" />
-      <path d="M16 39c6-3 11-3 16 1 5-4 10-4 16-1v9c-6-3-11-3-16 1-5-4-10-4-16-1v-9Z" fill="#fffaf0" stroke="#365545" strokeWidth="1.5" strokeLinejoin="round" />
-    </svg>
+    <>
+      {prayer.latinText && <div className="fides-language-switch" role="group" aria-label="Idioma da oração">
+        <button type="button" className={language === "pt" ? "is-active" : ""} onClick={() => setLanguage("pt")}>Português</button>
+        <button type="button" className={language === "la" ? "is-active" : ""} onClick={() => setLanguage("la")}>Latim</button>
+      </div>}
+      <div className={"fides-prayer-text" + (language === "la" ? " is-latin" : "")}>
+        {paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+      </div>
+    </>
   );
 }
 
@@ -945,7 +1038,7 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
   const [menuOpen, setMenuOpen] = useState(false);
   const [progress, setProgress] = useState<Progress>({ favorites: [] });
   const [progressLoaded, setProgressLoaded] = useState(false);
-  const dailyPrayer = useMemo(() => getPrayerOfTheDay(), []);
+  
 
 
   useEffect(() => {
@@ -1018,7 +1111,6 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
   const currentStudy = reading?.kind === "study" ? STUDIES.find((item) => item.id === reading.id) : null;
   const currentPrayer = reading?.kind === "prayer" ? PRAYERS.find((item) => item.id === reading.id) : null;
   const displayName = typeof session.user.user_metadata?.full_name === "string" ? session.user.user_metadata.full_name.split(" ")[0] : "";
-  const featuredStudy = STUDIES[0];
   const quickStudies = STUDIES.slice(1, 4);
 
 
@@ -1039,6 +1131,11 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
   function toggleReadingFavorite() {
     if (!reading) return;
     toggleFavorite(reading.kind + ":" + reading.id);
+  }
+
+  function openBibleReference(reference: string) {
+    window.localStorage.setItem("fides:bible:requested-reference", reference);
+    navigate("bible");
   }
 
   const readingIsFavorite = reading ? progress.favorites.includes(reading.kind + ":" + reading.id) : false;
@@ -1083,15 +1180,19 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
           )}
 
           {!reading && area === "liturgy" && (
-            <FidesLiturgy onOpenBible={() => navigate("bible")} />
+            <FidesLiturgy onOpenBible={openBibleReference} />
           )}
 
           {reading && currentPrayer && (
             <article className="fides-reader fides-prayer-reader">
               <button className="fides-back-link" onClick={() => setReading(null)}><ArrowLeft size={16} /> Voltar às orações</button>
               <div className="fides-prayer-reader-head"><div className="fides-prayer-emblem"><MoonStar size={26} /></div><span className="fides-overline">{currentPrayer.category}</span><div className="fides-reader-title-row"><h1>{currentPrayer.title}</h1><button className={readingIsFavorite ? "fides-icon-button is-saved" : "fides-icon-button"} onClick={toggleReadingFavorite} aria-label={readingIsFavorite ? "Remover dos salvos" : "Salvar oração"}>{readingIsFavorite ? <BookmarkCheck size={20} /> : <Bookmark size={20} />}</button></div><p>{currentPrayer.summary}</p><span className="fides-reader-duration">{currentPrayer.duration}</span></div>
-              <div className="fides-prayer-text">{currentPrayer.text.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
-              {currentPrayer.note && <p className="fides-prayer-note">{currentPrayer.note}</p>}
+              {currentPrayer.id === "rosary"
+                ? <FidesRosaryGuide onOpenBible={openBibleReference} />
+                : currentPrayer.id === "examination-of-conscience"
+                  ? <FidesConscienceGuide />
+                  : <FidesPrayerText prayer={currentPrayer} />}
+              {currentPrayer.note && currentPrayer.id !== "examination-of-conscience" && <p className="fides-prayer-note">{currentPrayer.note}</p>}
               {currentPrayer.source && <a className="fides-prayer-source" href={currentPrayer.source} target="_blank" rel="noreferrer">Consultar fonte: {currentPrayer.sourceLabel ?? "texto de referência"} <ArrowUpRightIcon /></a>}
               <div className="fides-prayer-invitation"><Cross size={19} /><p>Reze com atenção, fé e recolhimento. Não tenha pressa: este é um momento de encontro com Deus.</p></div>
             </article>
@@ -1115,11 +1216,13 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
                   <span><strong>Liturgia da Igreja</strong><small>Liturgia diária e Liturgia das Horas</small></span>
                   <ChevronRight size={18} />
                 </button>
+                <button className="fides-entry-card" onClick={() => { navigate("prayers"); setReading({ kind: "prayer", id: "rosary" }); }}>
+                  <span className="fides-entry-icon"><MoonStar size={20} /></span>
+                  <span><strong>Terço guiado</strong><small>Cinco dezenas · orações completas</small></span>
+                  <ChevronRight size={18} />
+                </button>
               </div>
-              <div className="fides-today-grid">
-                <div className="fides-feature-study"><div className="fides-card-topline"><span>LEITURA EM DESTAQUE</span><span><BookOpen size={15} /> {featuredStudy.reference}</span></div><span className="fides-feature-kicker">{featuredStudy.category.toLocaleUpperCase("pt-BR")}</span><h2>{featuredStudy.title}</h2><p>{featuredStudy.summary}</p><button onClick={() => setReading({ kind: "study", id: featuredStudy.id })}>Abrir leitura <ChevronRight size={16} /></button><div className="fides-feature-index">{String(STUDIES.findIndex((study) => study.id === featuredStudy.id) + 1).padStart(2, "0")}</div></div>
-                <div className="fides-prayer-of-day"><div className="fides-card-topline"><span>ORAÇÃO DO DIA</span><MoonStar size={16} /></div><div className="fides-prayer-day-mark"><Cross size={20} /></div><h2>{dailyPrayer.title}</h2><p>{dailyPrayer.summary}</p><button onClick={() => setReading({ kind: "prayer", id: dailyPrayer.id })}>Rezar agora <ArrowRight size={16} /></button></div>
-              </div>
+              <FidesDailyCarousel onOpenLiturgy={() => navigate("liturgy")} onOpenBible={openBibleReference} />
               <div className="fides-section-heading"><div><span className="fides-overline">EXPLORE OUTROS ASSUNTOS</span><h2>Leituras para descobrir</h2></div><button onClick={() => navigate("study")}>Ver biblioteca <ArrowRight size={15} /></button></div>
               <div className="fides-quick-studies">{quickStudies.map((study, index) => <button className="fides-quick-study" key={study.id} onClick={() => setReading({ kind: "study", id: study.id })}><span className="fides-quick-index">{String(STUDIES.findIndex((item) => item.id === study.id) + 1).padStart(2, "0")}</span><span className="fides-quick-copy"><small>{study.category}</small><strong>{study.title}</strong><span>{study.reference}</span></span><ChevronRight size={18} /></button>)}</div>
             </section>
