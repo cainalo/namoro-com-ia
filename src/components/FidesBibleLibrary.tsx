@@ -405,8 +405,6 @@ export function FidesBibleLibrary({
       .slice(0, 12);
   }, [logiaChapter, selectedVerseRange?.start, selectedVerseRange?.end]);
 
-  const openBibleJerusalemNote = "As notas e os paralelos editoriais da Bíblia de Jerusalém são protegidos por direitos autorais. O Fides não os reproduz nem atribui a outras fontes a identidade de aparato da Bíblia de Jerusalém. As referências públicas abaixo são um recurso auxiliar independente.";
-
   const visibleBooks = useMemo(() => (index?.books ?? []).filter((book) =>
     book.testament === testamentFilter &&
     (!bookSearch.trim() || normalize(book.name + " " + book.abbrev).includes(normalize(bookSearch.trim())))
@@ -484,22 +482,16 @@ export function FidesBibleLibrary({
   }
 
   if (loadError && !index) {
-    return <section className="fides-bible"><div className="fides-page-intro"><span className="fides-overline">SAGRADA ESCRITURA</span><h1>Bíblia.</h1><p>{loadError}</p></div></section>;
+    return <section className="fides-bible"><p className="fides-bible-error" role="alert">{loadError}</p></section>;
   }
 
   if (!index) {
-    return <section className="fides-bible"><div className="fides-page-intro"><span className="fides-overline">SAGRADA ESCRITURA</span><h1>Bíblia.</h1><p>Preparando os 73 livros para leitura neste aparelho…</p></div></section>;
+    return <section className="fides-bible"><p role="status">Carregando a Bíblia…</p></section>;
   }
 
   if (readerOpen && selectedBook) {
     return (
       <section className="fides-bible">
-        <div className="fides-page-intro fides-bible-intro">
-          <span className="fides-overline">SAGRADA ESCRITURA · CÂNON CATÓLICO</span>
-          <h1>Bíblia.</h1>
-          <p>{index.totalBooks} livros · {index.totalChapters.toLocaleString("pt-BR")} capítulos · {index.totalVerses.toLocaleString("pt-BR")} versículos</p>
-          <span className="fides-bible-offline"><span /> Bíblia completa incluída no aplicativo para leitura offline</span>
-        </div>
         <div className="fides-bible-reader">
           <div className="fides-bible-reader-tools">
             <button className="fides-back-link" onClick={closeReader}><ArrowLeft size={16} /> Todos os livros</button>
@@ -530,7 +522,7 @@ export function FidesBibleLibrary({
               <div><span className="fides-overline">ANOTAÇÕES E PARALELOS</span><h3>{selectedBook.abbrev} {selectedChapter}:{selectedVerseRange.start}{selectedVerseRange.end > selectedVerseRange.start ? "–" + selectedVerseRange.end : ""}</h3></div>
               <button type="button" onClick={() => { setSelectionStart(null); setSelectionEnd(null); }} aria-label="Limpar seleção">Limpar</button>
             </div>
-            <p className="fides-bible-selection-help">{selectionEnd === null ? "Versículo selecionado. Toque em outro versículo para formar um intervalo." : "Intervalo selecionado. As notas abaixo mostram referências que se relacionam com esta passagem."}</p>
+            
             {selectedVerseText && <blockquote className="fides-bible-selected-text">{selectedVerseText}</blockquote>}
             {matchingStudyNotes.map((note) => <article className="fides-bible-study-note" key={note.id}>
               <h4>{note.title}</h4>
@@ -548,9 +540,6 @@ export function FidesBibleLibrary({
                 <div><span className="fides-overline">TRADIÇÃO CRISTÃ · FONTES HISTÓRICAS</span><h4>Comentários de autores antigos</h4></div>
                 <span className="fides-bible-source-count">{logiaLoading ? "Consultando acervo…" : historicalCommentaries.length ? historicalCommentaries.length + " comentário(s)" : "Acervo consultado"}</span>
               </div>
-              <p className="fides-bible-historical-intro">
-                A consulta procura comentários históricos publicamente disponibilizados de autores cristãos antigos e católicos, com identificação do autor e da obra. Os textos são apresentados no idioma da fonte e não representam, por si só, uma definição magisterial.
-              </p>
               {historicalCommentaries.length > 0 ? historicalCommentaries.map((item) => {
                 const excerpt = item.excerpt!;
                 const author = excerpt.author_name ?? excerpt.author ?? "Autor histórico";
@@ -567,7 +556,7 @@ export function FidesBibleLibrary({
               }) : (
                 <div className="fides-bible-note-empty">
                   <strong>{logiaLoading ? "Carregando comentários históricos…" : "Não foi localizada uma nota histórica católica para esta seleção."}</strong>
-                  <p>{logiaError || "A coleção pública é parcial. A ausência de um comentário aqui não significa ausência de interpretação na Tradição da Igreja."}</p>
+                  {logiaError && <p>{logiaError}</p>}
                   <a href="https://logia.faith/open-data/" target="_blank" rel="noreferrer">Ver cobertura, autores e fontes do acervo</a>
                 </div>
               )}
@@ -576,7 +565,7 @@ export function FidesBibleLibrary({
             {selectedBook && OPENBIBLE_BOOK_NAMES[selectedBook.id] && (
               <div className="fides-bible-crossref-source">
                 <strong>Referências cruzadas externas</strong>
-                <p>Consulta independente ao repertório público do OpenBible / Treasury of Scripture Knowledge. Não é o aparato da Bíblia de Jerusalém.</p>
+                
                 <a
                   href={"https://www.openbible.info/labs/cross-references/search?q=" + encodeURIComponent(OPENBIBLE_BOOK_NAMES[selectedBook.id] + " " + selectedChapter + ":" + selectedVerseRange.start)}
                   target="_blank"
@@ -586,9 +575,6 @@ export function FidesBibleLibrary({
                 </a>
               </div>
             )}
-            <small className="fides-bible-notes-disclaimer">
-              {openBibleJerusalemNote}
-            </small>
           </aside>}
           {loadError && <p className="fides-bible-error">{loadError}</p>}
           <div className="fides-bible-chapter-nav">
@@ -596,7 +582,7 @@ export function FidesBibleLibrary({
             <button type="button" disabled={selectedChapter >= selectedBook.chaptersCount} onClick={() => { setSelectedChapter((value) => value + 1); setTargetVerse(null); setSelectionStart(null); setSelectionEnd(null); }}>Próximo <ArrowRight size={16} /></button>
           </div>
         </div>
-        <p className="fides-bible-source-note">Tradução histórica do Pe. Manuel de Matos Soares, a partir da Vulgata Sixto-Clementina. A transcrição digital tem correções de OCR assistidas por IA; confira a nota de edição abaixo.</p>
+        <p className="fides-bible-source-note">Tradução histórica do Pe. Manuel de Matos Soares, a partir da Vulgata Sixto-Clementina.</p>
         <details className="fides-bible-credits"><summary>Sobre esta edição e os créditos</summary><p>{index.digitalTextNotice}</p><a href="https://github.com/bibliacatolica/biblia" target="_blank" rel="noreferrer">Consultar a fonte digital e sua licença</a></details>
       </section>
     );
@@ -604,12 +590,6 @@ export function FidesBibleLibrary({
 
   return (
     <section className="fides-bible">
-      <div className="fides-page-intro fides-bible-intro">
-        <span className="fides-overline">SAGRADA ESCRITURA · CÂNON CATÓLICO</span>
-        <h1>Bíblia.</h1>
-        <p>Os 73 livros da Sagrada Escritura, incluindo os livros deuterocanônicos, organizados para leitura por livro e capítulo.</p>
-        <span className="fides-bible-offline"><span /> Bíblia completa incluída no aplicativo para leitura offline</span>
-      </div>
       <div className="fides-bible-search">
         <label className="fides-search"><Search size={17} /><input value={verseSearch} onChange={(event) => setVerseSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void runVerseSearch(); }} placeholder="Pesquisar uma palavra ou passagem na Bíblia…" /></label>
         <button className="fides-primary-button" type="button" onClick={() => void runVerseSearch()} disabled={searching || verseSearch.trim().length < 2}>{searching ? "Pesquisando…" : "Pesquisar"}</button>
