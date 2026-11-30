@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   ArrowLeft, ArrowRight, BookMarked, BookOpen, Bookmark, BookmarkCheck,
-  Check, ChevronRight, CircleHelp, Cross, GraduationCap, Heart, Home,
-  Library, LogOut, Mail, Menu, MoonStar, Search, ShieldCheck, Sparkles,
-  Sun, UserRound, X, Eye, EyeOff,
+  Check, ChevronRight, Cross, GraduationCap, Home, LogOut, Mail, Menu,
+  MoonStar, Search, ShieldCheck, UserRound, X, Eye, EyeOff,
 } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
@@ -167,6 +166,38 @@ const AREAS: { id: Area; label: string; icon: typeof Home }[] = [
 
 const CATEGORIES = ["Todas", ...Array.from(new Set(STUDIES.map((item) => item.category)))];
 const PRAYER_CATEGORIES = ["Todas", ...Array.from(new Set(PRAYERS.map((item) => item.category)))];
+
+type ProgressRecord = {
+  completed_studies: string[];
+  completed_prayers: string[];
+  favorites: string[];
+};
+type ProgressResult<T> = { data: T | null; error: { message: string } | null };
+type ProgressStore = {
+  select(columns: string): {
+    eq(column: "user_id", value: string): {
+      maybeSingle(): PromiseLike<ProgressResult<ProgressRecord>>;
+    };
+  };
+  upsert(
+    values: ProgressRecord & { user_id: string },
+    options: { onConflict: "user_id" },
+  ): PromiseLike<{ error: { message: string } | null }>;
+};
+
+function progressStore(): ProgressStore {
+  return (supabase as unknown as { from: (table: string) => ProgressStore }).from("fides_user_progress");
+}
+
+async function saveProgressToAccount(userId: string, progress: Progress): Promise<void> {
+  const { error } = await progressStore().upsert({
+    user_id: userId,
+    completed_studies: progress.completedStudies,
+    completed_prayers: progress.completedPrayers,
+    favorites: progress.favorites,
+  }, { onConflict: "user_id" });
+  if (error) throw new Error(error.message);
+}
 
 function readProgress(userId: string): Progress {
   const empty: Progress = { completedStudies: [], completedPrayers: [], favorites: [] };
@@ -344,8 +375,42 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
   const [progressLoaded, setProgressLoaded] = useState(false);
 
   useEffect(() => {
-    setProgress(readProgress(userId));
-    setProgressLoaded(true);
+    let active = true;
+    const localProgress = readProgress(userId);
+    setProgress(localProgress);
+
+    async function loadAccountProgress() {
+      try {
+        const { data, error } = await progressStore()
+          .select("completed_studies,completed_prayers,favorites")
+          .eq("user_id", userId)
+          .maybeSingle();
+        if (error) throw new Error(error.message);
+
+        if (data) {
+          if (active) {
+            setProgress({
+              completedStudies: Array.isArray(data.completed_studies) ? data.completed_studies : [],
+              completedPrayers: Array.isArray(data.completed_prayers) ? data.completed_prayers : [],
+              favorites: Array.isArray(data.favorites) ? data.favorites : [],
+            });
+          }
+        } else if (
+          localProgress.completedStudies.length ||
+          localProgress.completedPrayers.length ||
+          localProgress.favorites.length
+        ) {
+          await saveProgressToAccount(userId, localProgress);
+        }
+      } catch (cause) {
+        console.warn("O progresso continuará disponível localmente; a sincronização da conta não respondeu.", cause);
+      } finally {
+        if (active) setProgressLoaded(true);
+      }
+    }
+
+    void loadAccountProgress();
+    return () => { active = false; };
   }, [userId]);
 
   useEffect(() => {
@@ -355,6 +420,13 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
     } catch (cause) {
       console.warn("Não foi possível salvar o progresso neste dispositivo.", cause);
     }
+
+    const saveTimer = window.setTimeout(() => {
+      void saveProgressToAccount(userId, progress).catch((cause: unknown) => {
+        console.warn("O progresso está salvo localmente, mas não foi sincronizado com a conta.", cause);
+      });
+    }, 350);
+    return () => window.clearTimeout(saveTimer);
   }, [progress, progressLoaded, userId]);
 
   const normalizedSearch = search.trim().toLocaleLowerCase("pt-BR");
@@ -489,7 +561,7 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
               <div className="fides-page-intro"><span className="fides-overline">SEU CAMINHO PESSOAL</span><h1>Minha jornada.</h1><p>Um registro simples do que você já estudou e das orações que concluiu.</p></div>
               <div className="fides-progress-summary"><div><span>ESTUDOS CONCLUÍDOS</span><strong>{completedCount}<small> / {STUDIES.length}</small></strong><div className="fides-progress-track"><i style={{ width: (completedCount / STUDIES.length * 100) + "%" }} /></div></div><div><span>ORAÇÕES REZADAS</span><strong>{progress.completedPrayers.length}<small> / {PRAYERS.length}</small></strong><div className="fides-progress-track"><i style={{ width: (progress.completedPrayers.length / PRAYERS.length * 100) + "%" }} /></div></div><div><span>ITENS SALVOS</span><strong>{favoriteCount}</strong><small>Para revisitar depois</small></div></div>
               <div className="fides-journey-columns"><section><div className="fides-section-heading"><div><span className="fides-overline">SEU HISTÓRICO</span><h2>Estudos</h2></div><span>{completedCount} concluídos</span></div>{STUDIES.map((study) => <button key={study.id} className="fides-journey-item" onClick={() => { setArea("study"); setReading({ kind: "study", id: study.id }); }}><span className={progress.completedStudies.includes(study.id) ? "fides-check-circle is-done" : "fides-check-circle"}>{progress.completedStudies.includes(study.id) ? <Check size={13} /> : null}</span><span><strong>{study.title}</strong><small>{study.reference}</small></span><ChevronRight size={16} /></button>)}</section><section><div className="fides-section-heading"><div><span className="fides-overline">PARA VOLTAR</span><h2>Salvos</h2></div><span>{favoriteCount} itens</span></div>{progress.favorites.length === 0 ? <div className="fides-journey-empty"><Bookmark size={20} /><p>Seus estudos e orações salvos aparecerão aqui.</p></div> : progress.favorites.map((id) => { const [kind, itemId] = id.split(":"); const study = kind === "study" ? STUDIES.find((item) => item.id === itemId) : null; const prayer = kind === "prayer" ? PRAYERS.find((item) => item.id === itemId) : null; const item = study ?? prayer; if (!item) return null; return <button key={id} className="fides-journey-item" onClick={() => { setArea(kind === "study" ? "study" : "prayers"); setReading({ kind: kind as "study" | "prayer", id: itemId }); }}><BookmarkCheck size={17} /><span><strong>{item.title}</strong><small>{study ? study.reference : prayer?.category}</small></span><ChevronRight size={16} /></button>; })}</section></div>
-              <p className="fides-local-note"><ShieldCheck size={15} /> Seu progresso fica salvo neste dispositivo e nesta conta de usuário. Ele não é enviado a outros usuários.</p>
+              <p className="fides-local-note"><ShieldCheck size={15} /> Seu progresso pertence a esta conta e é mantido localmente para continuar disponível neste dispositivo.</p>
             </section>
           )}
         </main>
