@@ -52,6 +52,8 @@ $$;
 REVOKE ALL ON FUNCTION public.fides_progress_set_updated_at() FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.fides_progress_set_updated_at() FROM anon;
 REVOKE ALL ON FUNCTION public.fides_progress_set_updated_at() FROM authenticated;
+GRANT EXECUTE ON FUNCTION public.fides_progress_set_updated_at() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.fides_progress_set_updated_at() TO service_role;
 
 DROP TRIGGER IF EXISTS fides_progress_set_updated_at ON public.fides_user_progress;
 CREATE TRIGGER fides_progress_set_updated_at
