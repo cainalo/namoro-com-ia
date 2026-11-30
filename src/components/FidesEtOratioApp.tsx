@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   ArrowLeft, ArrowRight, BookOpen, Bookmark, BookmarkCheck, BookText,
   CalendarDays, ChevronRight, Cross, Home, LogOut, Mail, Menu,
-  MoonStar, Search, ShieldCheck, UserRound, X, Eye, EyeOff,
+  MoonStar, Search, ShieldCheck, UserRound, Users, X, Eye, EyeOff,
 } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import { Capacitor } from "@capacitor/core";
@@ -13,10 +13,11 @@ import { FidesUpdateNotice } from "@/components/FidesUpdateNotice";
 import { FidesDailyCarousel } from "@/components/FidesDailyCarousel";
 import { FidesRosaryGuide } from "@/components/FidesRosaryGuide";
 import { FidesConscienceGuide } from "@/components/FidesConscienceGuide";
+import { FidesWayCenter } from "@/components/FidesWayCenter";
 import { supabase } from "@/integrations/supabase/client";
 import "@/styles/fides-et-oratio.css";
 
-type Area = "today" | "bible" | "study" | "liturgy" | "prayers" | "journey";
+type Area = "today" | "bible" | "study" | "liturgy" | "prayers" | "way" | "journey";
 type Reading = { kind: "study" | "prayer"; id: string };
 type Progress = {
   favorites: string[];
@@ -462,6 +463,7 @@ const AREAS: { id: Area; label: string; icon: typeof Home }[] = [
   { id: "study", label: "Biblioteca", icon: BookText },
   { id: "liturgy", label: "Liturgia", icon: CalendarDays },
   { id: "prayers", label: "Orações", icon: MoonStar },
+  { id: "way", label: "Caminho", icon: Users },
   { id: "journey", label: "Salvos", icon: Bookmark },
 ];
 
@@ -1194,15 +1196,17 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
             <FidesLiturgy onOpenBible={openBibleReference} />
           )}
 
-          {reading && currentPrayer && (
+          {reading && currentPrayer && currentPrayer.id === "rosary" && (
+            <FidesRosaryGuide onOpenBible={openBibleReference} onClose={() => setReading(null)} />
+          )}
+
+          {reading && currentPrayer && currentPrayer.id !== "rosary" && (
             <article className="fides-reader fides-prayer-reader">
               <button className="fides-back-link" onClick={() => setReading(null)}><ArrowLeft size={16} /> Voltar às orações</button>
               <div className="fides-prayer-reader-head"><div className="fides-prayer-emblem"><MoonStar size={26} /></div><span className="fides-overline">{currentPrayer.category}</span><div className="fides-reader-title-row"><h1>{currentPrayer.title}</h1><button className={readingIsFavorite ? "fides-icon-button is-saved" : "fides-icon-button"} onClick={toggleReadingFavorite} aria-label={readingIsFavorite ? "Remover dos salvos" : "Salvar oração"}>{readingIsFavorite ? <BookmarkCheck size={20} /> : <Bookmark size={20} />}</button></div><p>{currentPrayer.summary}</p><span className="fides-reader-duration">{currentPrayer.duration}</span></div>
-              {currentPrayer.id === "rosary"
-                ? <FidesRosaryGuide onOpenBible={openBibleReference} />
-                : currentPrayer.id === "examination-of-conscience"
-                  ? <FidesConscienceGuide />
-                  : <FidesPrayerText prayer={currentPrayer} />}
+              {currentPrayer.id === "examination-of-conscience"
+                ? <FidesConscienceGuide />
+                : <FidesPrayerText prayer={currentPrayer} />}
               {currentPrayer.note && currentPrayer.id !== "examination-of-conscience" && <p className="fides-prayer-note">{currentPrayer.note}</p>}
               {currentPrayer.source && <a className="fides-prayer-source" href={currentPrayer.source} target="_blank" rel="noreferrer">Consultar fonte: {currentPrayer.sourceLabel ?? "texto de referência"} <ArrowUpRightIcon /></a>}
               <div className="fides-prayer-invitation"><Cross size={19} /><p>Reze com atenção, fé e recolhimento. Não tenha pressa: este é um momento de encontro com Deus.</p></div>
@@ -1212,10 +1216,11 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
           {!reading && area === "today" && (
             <section className="fides-today">
               <FidesUpdateNotice />
-              <div className="fides-welcome">
-                <div><span className="fides-overline">BIBLIOTECA · FORMAÇÃO · ORAÇÃO</span><h1>Aprofunde a fé.<br /><em>Leia a tradição da Igreja.</em></h1><p>Um espaço de leitura e pesquisa para conhecer a doutrina católica, consultar as fontes da Igreja e cultivar a oração.</p><div className="fides-welcome-actions"><button className="fides-primary-button" onClick={() => navigate("study")}>Explorar a biblioteca <ArrowRight size={17} /></button><button className="fides-text-button" onClick={() => navigate("prayers")}>Ver orações</button></div></div>
-                <div className="fides-welcome-art" aria-hidden="true"><div className="fides-art-halo" /><div className="fides-art-cross"><span /><i /></div><div className="fides-art-book"><span /><span /></div><small>FÉ · VERDADE · VIDA</small></div>
-              </div>
+              <FidesDailyCarousel
+                onOpenLiturgy={() => navigate("liturgy")}
+                onOpenBible={openBibleReference}
+                onOpenPrayer={(id) => { setArea("prayers"); setReading({ kind: "prayer", id }); }}
+              />
               <div className="fides-entry-grid">
                 <button className="fides-entry-card" onClick={() => navigate("bible")}>
                   <span className="fides-entry-icon"><BookOpen size={20} /></span>
@@ -1224,7 +1229,7 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
                 </button>
                 <button className="fides-entry-card" onClick={() => navigate("liturgy")}>
                   <span className="fides-entry-icon"><CalendarDays size={20} /></span>
-                  <span><strong>Liturgia da Igreja</strong><small>Liturgia diária e Liturgia das Horas</small></span>
+                  <span><strong>Liturgia diária</strong><small>Calendário e leituras do dia</small></span>
                   <ChevronRight size={18} />
                 </button>
                 <button className="fides-entry-card" onClick={() => { navigate("prayers"); setReading({ kind: "prayer", id: "rosary" }); }}>
@@ -1232,8 +1237,12 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
                   <span><strong>Terço guiado</strong><small>Cinco dezenas · orações completas</small></span>
                   <ChevronRight size={18} />
                 </button>
+                <button className="fides-entry-card" onClick={() => navigate("way")}>
+                  <span className="fides-entry-icon"><Users size={20} /></span>
+                  <span><strong>Caminho Neocatecumenal</strong><small>Ressuscitou e preparação de celebrações</small></span>
+                  <ChevronRight size={18} />
+                </button>
               </div>
-              <FidesDailyCarousel onOpenLiturgy={() => navigate("liturgy")} onOpenBible={openBibleReference} />
               <div className="fides-section-heading"><div><span className="fides-overline">EXPLORE OUTROS ASSUNTOS</span><h2>Leituras para descobrir</h2></div><button onClick={() => navigate("study")}>Ver biblioteca <ArrowRight size={15} /></button></div>
               <div className="fides-quick-studies">{quickStudies.map((study, index) => <button className="fides-quick-study" key={study.id} onClick={() => setReading({ kind: "study", id: study.id })}><span className="fides-quick-index">{String(STUDIES.findIndex((item) => item.id === study.id) + 1).padStart(2, "0")}</span><span className="fides-quick-copy"><small>{study.category}</small><strong>{study.title}</strong><span>{study.reference}</span></span><ChevronRight size={18} /></button>)}</div>
             </section>
@@ -1246,6 +1255,10 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
               <div className="fides-study-list">{visibleStudies.map((study, index) => <article className="fides-study-row" key={study.id}><span className="fides-study-row-index">{String(index + 1).padStart(2, "0")}</span><div className="fides-study-row-main"><span>{study.category}</span><h2>{study.title}</h2><p>{study.summary}</p><small>{study.reference}</small></div><div className="fides-study-row-actions"><button className={progress.favorites.includes("study:" + study.id) ? "is-saved" : ""} onClick={() => toggleFavorite("study:" + study.id)} aria-label={progress.favorites.includes("study:" + study.id) ? "Remover dos salvos" : "Salvar " + study.title} title={progress.favorites.includes("study:" + study.id) ? "Remover dos salvos" : "Salvar leitura"}>{progress.favorites.includes("study:" + study.id) ? <BookmarkCheck size={17} /> : <Bookmark size={17} />}</button><button onClick={() => setReading({ kind: "study", id: study.id })} aria-label={"Abrir " + study.title} title="Abrir leitura"><ArrowRight size={19} /></button></div></article>)}</div>
               {visibleStudies.length === 0 && <p className="fides-empty">Nenhum estudo encontrado com esses filtros.</p>}
             </section>
+          )}
+
+          {!reading && area === "way" && (
+            <FidesWayCenter onOpenBible={openBibleReference} />
           )}
 
           {!reading && area === "prayers" && (
