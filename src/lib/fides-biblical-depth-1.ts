@@ -17,7 +17,7 @@ export const FIDES_BIBLICAL_DEPTH_1 = {
       { title: "Catecismo da Igreja Católica", reference: "nn. 56–64; 122–123; 781–786", url: "https://www.vatican.va/archive/cathechism_po/index_new/prima-pagina-cic_po.html", note: "A pedagogia das alianças, a eleição de Israel e a identidade do novo povo de Deus." }
     ],
     tradition: [
-      { author: "Santo Agostinho", work: "De Spiritu et Littera", reference: "cap. 27", url: "https://www.newadvent.org/fathers/1502.htm", quotation: "A graça que estava velada no Antigo Testamento foi revelada no Novo.", note: "Tradução nossa de uma passagem em que Agostinho explica a continuidade da graça divina entre as duas etapas da história da salvação." }
+      { author: "Santo Agostinho", work: "De Spiritu et Littera", reference: "cap. 27", url: "https://www.newadvent.org/fathers/1502.htm", note: "Agostinho explica a continuidade da obra da graça na história da salvação, sem confundir as etapas da antiga e da nova Aliança." }
     ]
   },
   fe: {
