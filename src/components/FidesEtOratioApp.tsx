@@ -1115,6 +1115,7 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
 
   const currentStudy = reading?.kind === "study" ? STUDIES.find((item) => item.id === reading.id) : null;
   const currentPrayer = reading?.kind === "prayer" ? PRAYERS.find((item) => item.id === reading.id) : null;
+  const isRosaryOpen = currentPrayer?.id === "rosary";
   const displayName = typeof session.user.user_metadata?.full_name === "string" ? session.user.user_metadata.full_name.split(" ")[0] : "";
   const quickStudies = STUDIES.slice(1, 4);
 
@@ -1146,7 +1147,7 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
   const readingIsFavorite = reading ? progress.favorites.includes(reading.kind + ":" + reading.id) : false;
 
   return (
-    <div className="fides-app">
+    <div className={isRosaryOpen ? "fides-app fides-app-rosary" : "fides-app"}>
       <aside className="fides-sidebar">
         <button className="fides-brand fides-sidebar-brand" onClick={() => navigate("today")} aria-label="Fides et Oratio — início"><FidesMark size={42} /><span>Fides <i>et</i> Oratio</span></button>
         <span className="fides-nav-caption">BIBLIOTECA PESSOAL</span>
