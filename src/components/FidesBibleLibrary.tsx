@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { BIBLE_THEME_TERMS } from "@/lib/fides-biblical-themes";
 import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, BookOpen, Search, X } from "lucide-react";
 
 type BibleBookIndex = {
@@ -27,7 +28,7 @@ type BibleVerse = { v: number; t: string };
 type BibleBookData = BibleBookIndex & { chapters: Record<string, BibleVerse[]> };
 type BibleVolume = { volume: number; books: BibleBookData[] };
 type SearchResult = { bookId: string; chapter: number; verse: number; reference: string; text: string };
-type PassageRef = { bookId: string; chapter: number; verse: number };
+type PassageRef = { bookId: string; chapter: number; verse: number; endVerse?: number };
 type BibleStudyNote = {
   id: string; bookId: string; chapter: number; start: number; end: number;
   title: string; comment: string; tradition: string; catechism: string;
@@ -147,25 +148,50 @@ function vulgatePsalmNumber(hebrewNumber: number, verse: number) {
   return hebrewNumber;
 }
 
+
+function normalizeThemeWord(value: string) {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
+}
+function renderBibleVerseText(text: string, onOpenStudy: (id: string) => void) {
+  const lookup = new Map<string, string>();
+  BIBLE_THEME_TERMS.forEach((theme) => theme.terms.forEach((term) => lookup.set(normalizeThemeWord(term), theme.id)));
+  const result: (string | JSX.Element)[] = [];
+  const wordPattern = /[\p{L}\p{M}]+/gu;
+  let cursor = 0;
+  let match: RegExpExecArray | null;
+  while ((match = wordPattern.exec(text)) !== null) {
+    if (match.index > cursor) result.push(text.slice(cursor, match.index));
+    const topicId = lookup.get(normalizeThemeWord(match[0]));
+    if (topicId) result.push(<button type="button" key={match.index} className="fides-bible-theme-link" onClick={() => onOpenStudy(topicId)} title="Abrir o tema na Biblioteca">{match[0]}</button>);
+    else result.push(match[0]);
+    cursor = match.index + match[0].length;
+  }
+  if (cursor < text.length) result.push(text.slice(cursor));
+  return result;
+}
+
 function parsePassageReference(reference: string): PassageRef | null {
   const input = reference.replace(/[–—]/g, "-").trim();
-  const match = /^(.+?)\s+(\d+)[:,](\d+)/.exec(input);
+  const match = /^(.+?)\s+(\d+)(?:[:,](\d+)(?:\s*[-–]\s*(\d+))?)?/.exec(input);
   if (!match) return null;
   const key = normalizeReferenceBook(match[1]);
   const bookId = BOOK_ALIASES[key];
   const rawChapter = Number(match[2]);
-  const verse = Number(match[3]);
+  const verse = match[3] ? Number(match[3]) : 1;
   if (!bookId || !Number.isInteger(rawChapter) || !Number.isInteger(verse)) return null;
   const chapter = bookId === "PSA" ? vulgatePsalmNumber(rawChapter, verse) : rawChapter;
-  return { bookId, chapter, verse };
+  const endVerse = match[4] ? Number(match[4]) : undefined;
+  return { bookId, chapter, verse, ...(endVerse && endVerse >= verse ? { endVerse } : {}) };
 }
 
 export function FidesBibleLibrary({
   favoriteIds,
   onToggleFavorite,
+  onOpenStudy,
 }: {
   favoriteIds: string[];
   onToggleFavorite: (id: string) => void;
+  onOpenStudy: (id: string) => void;
 }) {
   const [index, setIndex] = useState<BibleIndex | null>(null);
   const [loadError, setLoadError] = useState("");
@@ -208,6 +234,8 @@ export function FidesBibleLibrary({
             setSelectedBookId(parsed.bookId);
             setSelectedChapter(parsed.chapter);
             setTargetVerse(parsed.verse);
+            setSelectionStart(parsed.verse);
+            setSelectionEnd(parsed.endVerse ?? null);
             setReaderOpen(true);
             return;
           }
@@ -488,13 +516,12 @@ export function FidesBibleLibrary({
           </div>
           {loadingVolume && !verses.length ? <div className="fides-bible-loading">Abrindo capítulo…</div> : <div className="fides-bible-verses">{verses.map((verse) => {
             const selected = selectedVerseRange !== null && verse.v >= selectedVerseRange.start && verse.v <= selectedVerseRange.end;
-            return <button type="button" key={verse.v} id={"fides-bible-verse-" + verse.v}
-              className={"fides-bible-verse" + (targetVerse === verse.v ? " is-target" : "") + (selected ? " is-selected" : "")}
-              aria-pressed={selected}
-              onClick={() => selectVerse(verse.v)}
-              title="Toque para selecionar este versículo; toque em outro para selecionar um intervalo">
-              <sup>{verse.v}</sup><span>{verse.t}</span>
-            </button>;
+            return <p key={verse.v} id={"fides-bible-verse-" + verse.v}
+              className={"fides-bible-verse" + (targetVerse === verse.v ? " is-target" : "") + (selected ? " is-selected" : "")}>
+              <button type="button" className="fides-bible-verse-number" aria-pressed={selected}
+                onClick={() => selectVerse(verse.v)} title="Selecionar este versículo ou iniciar um intervalo">{verse.v}</button>
+              <span>{renderBibleVerseText(verse.t, onOpenStudy)}</span>
+            </p>;
           })}</div>}
           {selectedVerseRange && <aside className="fides-bible-study-panel">
             <div className="fides-bible-study-head">

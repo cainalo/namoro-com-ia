@@ -1,384 +1,63 @@
 import { useEffect, useMemo, useState } from "react";
-import { BookOpen, ExternalLink, Save, Trash2 } from "lucide-react";
-
+import { BookOpen, ExternalLink, Save, Search, Trash2 } from "lucide-react";
 type StageId = "pre-catecumenato" | "catecumenato" | "eleicao" | "liturgia";
-type ReadingBook = { id: string; name: string; abbrev: string };
-type ReadingChoice = { book: string; chapter: string; verses: string };
-type SavedCelebration = {
-  id: string;
-  title: string;
-  date: string;
-  type: string;
-  stage: StageId;
-  readings: Record<string, ReadingChoice>;
-  chants: Record<string, string>;
-  notes: string;
+type Book = {id:string;name:string;abbrev:string};
+type Choice = {book:string;chapter:string;verses:string};
+type Plan = {id:string;title:string;date:string;type:string;stage:StageId;monitions?:Record<string,string>;readings:Record<string,Choice>;chants:Record<string,string>;notes:string};
+const KEY="fides:neocatechumenal:celebrations:v2", OLD_KEY="fides:neocatechumenal:celebrations:v1";
+const SONGBOOK="https://neocatechumenaleiter.org/pt-br/evangelizacao/livro-de-cantos-ressuscitou/";
+const HOME="https://neocatechumenaleiter.org/pt-br/";
+const STAGES:{id:StageId;label:string}[]=[{id:"pre-catecumenato",label:"Pré-catecumenato"},{id:"catecumenato",label:"Catecumenato"},{id:"eleicao",label:"Eleição"},{id:"liturgia",label:"Liturgia"}];
+const SONGS:Record<StageId,string[]> = {
+"pre-catecumenato": [
+"Abba, Pai","Abraão","A cabana dos pastores","A ceifa das nações","Aclamai o Senhor","A cordeira de Deus","A Espada","Akedá","Alçai ó portas","Alegria, Nasceu O Salvador","Aleluia! Bendizei o Senhor","Aleluia! Já chegou o reino","Aleluia! Louvai o Senhor","A marcha é dura","Amo o Senhor","A ninguém demos ocasião de tropeço","Ao despertar","As armas da luz","Assim fala o amém","Até quando?","A ti levanto meus olhos","A Ti, Senhor, com minha voz gritando imploro","A Ti, Senhor levanto minha alma","A Ti, Senhor, se deve o louvor em Sião","Ave Maria I","Ave Maria II (1984)","À vítima pascal","A voz do meu amado","Babilônia criminal","Balaão","Bendirei o Senhor em todo tempo","Bendita és tu, Maria","Bendito seja Deus","Bendito sejas, Senhor","Bendize, minha alma, a Iahweh","Benedictus","Canta a Iahweh, Jerusalém","Cantai A Deus","Cântico de Ana","Cântico dos três jovens","Canto de Moisés","Caritas Christi urget nos","Carmen 63","Chegue à tua presença meu clamor","Como a corça","Como condenados a morte","Como é maravilhoso","Como ovelha que vê","Como são amáveis tuas moradas","Confessei a ti o meu pecado","Consolai o meu povo","Cristo É A Luz","Dayenu","De profundis","Dia de repouso","Diante dos anjos","Dizei aos de coração cansado","Diz o Senhor ao meu Senhor","Eis-me aqui que venho em breve","Eis o meu servo","Eli, Eli, lamá sabactani","Em meio a multidão","Em Tua luz, Senhor, vemos a luz","Em uma noite escura","Encontraram-se dois anjos","É paciente","Esconde-me no oculto de tua tenda","Escutai ilhas de longe","Esperei, esperei no Senhor","Estão rotas minhas ataduras","Este é o dia que fez o Senhor","Este é o meu mandamento","Estendo minhas mãos","Estou chamando-Te","Eu Te amo, Senhor","Eu venho reunir","Evenu Shalom alehem","Exultai, justos, no Senhor","Felicidade para o homem","Feliz o homem","Filhas de Jerusalém","Foge, ó meu amado","Graças a Iahweh","Gritai jubilosos","Hino à caridade","Hino a Cristo luz","Hino a Kenosis","Hino da Ascensão","Hino da Páscoa","Hino do Advento","Iahweh, Tu és meu Deus","Ide e anunciai a meus irmãos","Impropérios","Já vem o meu Deus","Jerusalém reconstruída","Jesus percorria todas as cidades","Leva-me ao céu","Levanto os meus olhos para os montes","Louvai o Senhor","Louvai o Senhor nos céus","Magnificat","Maria, casa da benção","Maria de Jasna Göra","Maria, Mãe da Igreja","Maria, Mãe do caminho ardente","Maria, pequena Maria","Maria, pomba incorrupta","Misericórdia minha, misericórdia","Mostrar-me-ás o caminho da vida","Muito me perseguiram","Não está aqui, ressuscitou","Não há nele aparência","Noli me tangere","Ó céus, chovei do alto","O combate escatológico","Ó Deus, pelo Teu nome, salva-me","Ó Deus, Tu és meu Deus","O Espírito do Senhor está sobre mim","Ó Jesus, meu amor","O lagareiro","Olhai que estupendo","O Messias, leão para vencer","Ó morte, onde está a tua vitória?","O néscio pensa que Deus não existe","O povo que caminhava nas trevas","O Senhor anuncia uma notícia","O Senhor é meu pastor","O Senhor é minha luz e salvação","O Senhor me deu","Ó Senhor, nosso Deus","Os meninos de Belém","Para ti morada santa","Pentecostes","Por amor de meus amigos","Por que confabulam as nações?","Por que esta noite é diferente","Porque o meu jugo é suave","Quando Israel saiu do Egito","Quando o Senhor","Que estupendo, que alegria","Quem é esta que sobe do deserto","Quem nos separará","Quero andar","Quero cantar","Ressuscitou","Resurrexit","Salve Rainha","Salve Rainha dos céus","Seduziste-me Senhor","Se hoje escutardes a sua voz","Se me refugiei no Senhor","Senhor, ajuda-me a não duvidar de Ti","Senhor, não me corrijas na tua cólera","Se o Senhor não constrói a casa","Sequência De Corpus Christi","Sermão da montanha","Se vós ressuscitastes com Cristo","Shlom-lej Mariam","Sião, mãe de todos os povos","Só a só","Sobe Deus entre aclamações","Stabat Mater dolorosa","Tu cobriste de vergonha a morte","Tu és digno de receber o livro","Tu és formoso","Tu que és fiel","Um grande sinal","Um rebento brota do tronco de Jessé","Uri, uri, uri urá","Vamos já, pastores","Vem do Líbano","Vem, Espírito Santo","Vem, Filho do homem","Vem o Senhor","Veni Creator","Virgem da maravilha","Vivei alegres","Vós sois a luz do mundo","Vos tomarei dentre as nações","Zaqueu"
+],
+"catecumenato":["Como o impulso que sente a ira","Débora","Eis que o nosso espelho é o Senhor","Hino à cruz gloriosa","Jacó","Não resistais ao mal","Não sofras pelos malvados","Ninguém pode servir a dois senhores","O mesmo Deus","O semeador","Ó Senhor, meu coração não é pretensioso","Quando dormia","Senhor, tu me escrutas e conheces","Senta-te solitário e silencioso","Shemá Israel","Tu és a minha esperança, Senhor"],
+"eleicao":["À ceia do cordeiro","A pomba voou","Como escorre o mel","Como lírio entre espinhos","Como Lírio Entre Os Espinhos","Formosa és, amiga minha","Onde Te Escondeste, Amado","Roubaste o meu coração","Suba O Esposo Ao Lenho Do Seu Tálamo"],
+"liturgia":["Aclamação Ao Evangelho I","Aclamação Ao Evangelho Ii","Aclamações Às Orações Dos Fiéis","Aleluia Interlecional","Aleluia Pascal","Aleluia Pascal II","Amém, amém, amém","Anáfora do Sal","Antífona - Versículo antes do Evangelho","Arpejos","Benção da Água","Benção Penitencial","Celebração Penitencial","Cordeiro de Deus","Credo","Glória a Deus no alto do céu","Hino das Laudes de Pentecostes","Ladainha de todos os Santos","Ladainha Penitencial I","Ladainha Penitencial II","Oração Eucarística II","Oração Eucarística IV","Pai Nosso","Precônio Pascal","Prefácio da Páscoa I","Prefácio do Advento I","Prefácio do Advento II","Prefácio do Natal do Senhor I","Prefácio Para O Advento E Natal","Prefácio Para O Tempo Pascal","Prontuário De Acordes","Salmodia para as Orações Universais","Salmodia Para O Evangelho","Salmodia Para O Rosário","Salmodia para o Salmo Responsorial","Salmodias Para As Laudes","Salmodia Vi","Santo 1982","Santo 1988","Santo Hebraico","Santo Palestina 74","Santo Palomeras 65","Santo Roma 77","Tabela Para Transportar","Te Deum"]
 };
-
-const STORAGE_KEY = "fides:neocatechumenal:celebrations:v1";
-const PLAY_STORE = "https://play.google.com/store/apps/details?id=br.org.cn.ressuscitou";
-const IOS_STORE = "https://apps.apple.com/br/app/ressuscitou-br/id1531573736";
-const INTERNATIONAL_PAGE = "https://neocatechumenaleiter.org/pt-br/evangelizacao/livro-de-cantos-ressuscitou/";
-
-const STAGES: { id: StageId; label: string; url: string }[] = [
-  { id: "pre-catecumenato", label: "Pré-catecumenato", url: "https://cn.org.br/portal/ressuscitou-pre-catecumenato/" },
-  { id: "catecumenato", label: "Catecumenato", url: "https://cn.org.br/portal/ressuscitou-catecumenato/" },
-  { id: "eleicao", label: "Eleição", url: "https://cn.org.br/portal/ressuscitou-eleicao/" },
-  { id: "liturgia", label: "Liturgia", url: "https://cn.org.br/portal/ressuscitou-liturgia/" },
+const GROUPS:{id:string;title:string;monitionKey:string;monitionTitle:string;books:Book[]}[]=[
+{id:"historical",title:"Primeira leitura · livros históricos e Pentateuco",monitionKey:"reading1",monitionTitle:"Monição da primeira leitura",books:[
+{id:"GEN",name:"Gênesis",abbrev:"Gn"},{id:"EXO",name:"Êxodo",abbrev:"Ex"},{id:"LEV",name:"Levítico",abbrev:"Lv"},{id:"NUM",name:"Números",abbrev:"Nm"},{id:"DEU",name:"Deuteronômio",abbrev:"Dt"},{id:"JOS",name:"Josué",abbrev:"Js"},{id:"JDG",name:"Juízes",abbrev:"Jz"},{id:"RUT",name:"Rute",abbrev:"Rt"},{id:"1SA",name:"1 Samuel",abbrev:"1Sm"},{id:"2SA",name:"2 Samuel",abbrev:"2Sm"},{id:"1KI",name:"1 Reis",abbrev:"1Rs"},{id:"2KI",name:"2 Reis",abbrev:"2Rs"},{id:"1CH",name:"1 Crônicas",abbrev:"1Cr"},{id:"2CH",name:"2 Crônicas",abbrev:"2Cr"},{id:"EZR",name:"Esdras",abbrev:"Esd"},{id:"NEH",name:"Neemias",abbrev:"Ne"},{id:"TOB",name:"Tobias",abbrev:"Tb"},{id:"JDT",name:"Judite",abbrev:"Jt"},{id:"EST",name:"Ester",abbrev:"Est"},{id:"1MA",name:"1 Macabeus",abbrev:"1Mc"},{id:"2MA",name:"2 Macabeus",abbrev:"2Mc"}]},
+{id:"prophetic",title:"Segunda leitura · livros proféticos",monitionKey:"reading2",monitionTitle:"Monição da segunda leitura",books:[
+{id:"ISA",name:"Isaías",abbrev:"Is"},{id:"JER",name:"Jeremias",abbrev:"Jr"},{id:"LAM",name:"Lamentações",abbrev:"Lm"},{id:"BAR",name:"Baruc",abbrev:"Br"},{id:"EZE",name:"Ezequiel",abbrev:"Ez"},{id:"DAN",name:"Daniel",abbrev:"Dn"},{id:"HOS",name:"Oseias",abbrev:"Os"},{id:"JOE",name:"Joel",abbrev:"Jl"},{id:"AMO",name:"Amós",abbrev:"Am"},{id:"OBA",name:"Abdias",abbrev:"Abd"},{id:"JON",name:"Jonas",abbrev:"Jn"},{id:"MIC",name:"Miqueias",abbrev:"Mq"},{id:"NAH",name:"Naum",abbrev:"Na"},{id:"HAB",name:"Habacuc",abbrev:"Hab"},{id:"ZEP",name:"Sofonias",abbrev:"Sf"},{id:"HAG",name:"Ageu",abbrev:"Ag"},{id:"ZEC",name:"Zacarias",abbrev:"Zc"},{id:"MAL",name:"Malaquias",abbrev:"Ml"}]},
+{id:"letters",title:"Terceira leitura · cartas apostólicas",monitionKey:"reading3",monitionTitle:"Monição da terceira leitura",books:[
+{id:"ROM",name:"Romanos",abbrev:"Rm"},{id:"1CO",name:"1 Coríntios",abbrev:"1Cor"},{id:"2CO",name:"2 Coríntios",abbrev:"2Cor"},{id:"GAL",name:"Gálatas",abbrev:"Gl"},{id:"EPH",name:"Efésios",abbrev:"Ef"},{id:"PHP",name:"Filipenses",abbrev:"Fl"},{id:"COL",name:"Colossenses",abbrev:"Cl"},{id:"1TH",name:"1 Tessalonicenses",abbrev:"1Ts"},{id:"2TH",name:"2 Tessalonicenses",abbrev:"2Ts"},{id:"1TI",name:"1 Timóteo",abbrev:"1Tm"},{id:"2TI",name:"2 Timóteo",abbrev:"2Tm"},{id:"TIT",name:"Tito",abbrev:"Tt"},{id:"PHM",name:"Filêmon",abbrev:"Fm"},{id:"HEB",name:"Hebreus",abbrev:"Hb"},{id:"JAS",name:"Tiago",abbrev:"Tg"},{id:"1PE",name:"1 Pedro",abbrev:"1Pd"},{id:"2PE",name:"2 Pedro",abbrev:"2Pd"},{id:"1JN",name:"1 João",abbrev:"1Jo"},{id:"2JN",name:"2 João",abbrev:"2Jo"},{id:"3JN",name:"3 João",abbrev:"3Jo"},{id:"JUD",name:"Judas",abbrev:"Jd"}]},
+{id:"gospel",title:"Evangelho",monitionKey:"gospel",monitionTitle:"Monição do Evangelho",books:[{id:"MAT",name:"Mateus",abbrev:"Mt"},{id:"MRK",name:"Marcos",abbrev:"Mc"},{id:"LUK",name:"Lucas",abbrev:"Lc"},{id:"JHN",name:"João",abbrev:"Jo"}]}
 ];
-
-const SONG_SUGGESTIONS: Record<StageId, string[]> = {
-  "pre-catecumenato": [
-    "A cabana dos pastores", "A ceifa das nações", "A cordeira de Deus", "A Espada",
-    "A marcha é dura", "A ninguém demos ocasião de tropeço", "A ti levanto meus olhos",
-    "À vítima pascal", "Abba, Pai", "Abraão", "Aclamai o Senhor", "Akedá",
-    "Alegria, Nasceu O Salvador", "Aleluia! Bendizei o Senhor", "Ave Maria I",
-    "Bendirei o Senhor em todo tempo", "Benedictus", "Cântico de Ana", "Canto de Moisés",
-    "Como a corça", "De profundis", "Este é o dia que fez o Senhor", "Hino da Páscoa",
-    "Magnificat", "Não está aqui, ressuscitou", "O Senhor é meu pastor",
-    "O Senhor é minha luz e salvação", "Pentecostes", "Ressuscitou", "Salve Rainha",
-    "Se hoje escutardes a sua voz", "Vem, Espírito Santo", "Vós sois a luz do mundo",
-  ],
-  catecumenato: [
-    "Como o impulso que sente a ira", "Débora", "Eis que o nosso espelho é o Senhor",
-    "Hino à cruz gloriosa", "Jacó", "Não resistais ao mal", "Não sofras pelos malvados",
-    "Ninguém pode servir a dois senhores", "O mesmo Deus", "O semeador",
-    "Quando dormia", "Senhor, tu me escrutas e conheces",
-  ],
-  eleicao: [
-    "À ceia do cordeiro", "A pomba voou", "Como escorre o mel",
-    "Como lírio entre espinhos", "Formosa és, amiga minha",
-    "Onde Te Escondeste, Amado", "Roubaste o meu coração",
-  ],
-  liturgia: [
-    "Aclamação Ao Evangelho I", "Aclamação Ao Evangelho II",
-    "Aclamações Às Orações Dos Fiéis", "Aleluia Interlecional", "Aleluia Pascal",
-    "Aleluia Pascal II", "Amém, amém, amém", "Anáfora do Sal",
-    "Antífona – Versículo antes do Evangelho", "Arpejos", "Benção da Água",
-    "Benção Penitencial", "Celebração Penitencial", "Cordeiro de Deus", "Credo",
-    "Glória a Deus no alto do céu", "Ladainha de todos os Santos",
-    "Ladainha Penitencial I", "Ladainha Penitencial II", "Oração Eucarística II",
-    "Oração Eucarística IV", "Pai Nosso", "Precônio Pascal", "Prefácio da Páscoa I",
-    "Prefácio do Advento I", "Prefácio do Advento II", "Santo 1982", "Santo 1988",
-    "Santo Hebraico", "Te Deum",
-  ],
-};
-
-const READING_GROUPS: { id: string; title: string; books: ReadingBook[] }[] = [
-  { id: "historical", title: "Primeira leitura · livros históricos", books: [
-    { id: "JOS", name: "Josué", abbrev: "Js" }, { id: "JDG", name: "Juízes", abbrev: "Jz" },
-    { id: "RUT", name: "Rute", abbrev: "Rt" }, { id: "1SA", name: "1 Samuel", abbrev: "1Sm" },
-    { id: "2SA", name: "2 Samuel", abbrev: "2Sm" }, { id: "1KI", name: "1 Reis", abbrev: "1Rs" },
-    { id: "2KI", name: "2 Reis", abbrev: "2Rs" }, { id: "1CH", name: "1 Crônicas", abbrev: "1Cr" },
-    { id: "2CH", name: "2 Crônicas", abbrev: "2Cr" }, { id: "EZR", name: "Esdras", abbrev: "Esd" },
-    { id: "NEH", name: "Neemias", abbrev: "Ne" }, { id: "TOB", name: "Tobias", abbrev: "Tb" },
-    { id: "JDT", name: "Judite", abbrev: "Jt" }, { id: "EST", name: "Ester", abbrev: "Est" },
-    { id: "1MA", name: "1 Macabeus", abbrev: "1Mc" }, { id: "2MA", name: "2 Macabeus", abbrev: "2Mc" },
-  ]},
-  { id: "prophetic", title: "Segunda leitura · livros proféticos", books: [
-    { id: "ISA", name: "Isaías", abbrev: "Is" }, { id: "JER", name: "Jeremias", abbrev: "Jr" },
-    { id: "LAM", name: "Lamentações", abbrev: "Lm" }, { id: "BAR", name: "Baruc", abbrev: "Br" },
-    { id: "EZE", name: "Ezequiel", abbrev: "Ez" }, { id: "DAN", name: "Daniel", abbrev: "Dn" },
-    { id: "HOS", name: "Oseias", abbrev: "Os" }, { id: "JOE", name: "Joel", abbrev: "Jl" },
-    { id: "AMO", name: "Amós", abbrev: "Am" }, { id: "OBA", name: "Abdias", abbrev: "Abd" },
-    { id: "JON", name: "Jonas", abbrev: "Jn" }, { id: "MIC", name: "Miqueias", abbrev: "Mq" },
-    { id: "NAH", name: "Naum", abbrev: "Na" }, { id: "HAB", name: "Habacuc", abbrev: "Hab" },
-    { id: "ZEP", name: "Sofonias", abbrev: "Sf" }, { id: "HAG", name: "Ageu", abbrev: "Ag" },
-    { id: "ZEC", name: "Zacarias", abbrev: "Zc" }, { id: "MAL", name: "Malaquias", abbrev: "Ml" },
-  ]},
-  { id: "letters", title: "Terceira leitura · cartas apostólicas", books: [
-    { id: "ROM", name: "Romanos", abbrev: "Rm" }, { id: "1CO", name: "1 Coríntios", abbrev: "1Cor" },
-    { id: "2CO", name: "2 Coríntios", abbrev: "2Cor" }, { id: "GAL", name: "Gálatas", abbrev: "Gl" },
-    { id: "EPH", name: "Efésios", abbrev: "Ef" }, { id: "PHP", name: "Filipenses", abbrev: "Fl" },
-    { id: "COL", name: "Colossenses", abbrev: "Cl" }, { id: "1TH", name: "1 Tessalonicenses", abbrev: "1Ts" },
-    { id: "2TH", name: "2 Tessalonicenses", abbrev: "2Ts" }, { id: "1TI", name: "1 Timóteo", abbrev: "1Tm" },
-    { id: "2TI", name: "2 Timóteo", abbrev: "2Tm" }, { id: "TIT", name: "Tito", abbrev: "Tt" },
-    { id: "PHM", name: "Filêmon", abbrev: "Fm" }, { id: "HEB", name: "Hebreus", abbrev: "Hb" },
-    { id: "JAS", name: "Tiago", abbrev: "Tg" }, { id: "1PE", name: "1 Pedro", abbrev: "1Pd" },
-    { id: "2PE", name: "2 Pedro", abbrev: "2Pd" }, { id: "1JN", name: "1 João", abbrev: "1Jo" },
-    { id: "2JN", name: "2 João", abbrev: "2Jo" }, { id: "3JN", name: "3 João", abbrev: "3Jo" },
-    { id: "JUD", name: "Judas", abbrev: "Jd" },
-  ]},
-  { id: "gospel", title: "Evangelho", books: [
-    { id: "MAT", name: "Mateus", abbrev: "Mt" }, { id: "MRK", name: "Marcos", abbrev: "Mc" },
-    { id: "LUK", name: "Lucas", abbrev: "Lc" }, { id: "JHN", name: "João", abbrev: "Jo" },
-  ]},
-];
-
-const EMPTY_READINGS: Record<string, ReadingChoice> = Object.fromEntries(
-  READING_GROUPS.map((group) => [
-    group.id,
-    { book: group.books[0].id, chapter: "", verses: "" },
-  ])
-);
-
-function todayInput() {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Sao_Paulo",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? "00";
-  return get("year") + "-" + get("month") + "-" + get("day");
-}
-
-function dateLabel(value: string) {
-  const bits = value.split("-").map(Number);
-  return new Intl.DateTimeFormat("pt-BR", {
-    weekday: "long",
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(bits[0], bits[1] - 1, bits[2], 12)));
-}
-
-function makeReference(groupId: string, choice: ReadingChoice) {
-  const group = READING_GROUPS.find((item) => item.id === groupId);
-  const book = group?.books.find((item) => item.id === choice.book);
-  if (!book || !choice.chapter.trim()) return "";
-  return book.abbrev + " " + choice.chapter.trim() + (choice.verses.trim() ? ":" + choice.verses.trim() : "");
-}
-
-export function FidesWayCenter({ onOpenBible }: { onOpenBible: (reference: string) => void }) {
-  const [tab, setTab] = useState<"songs" | "planner">("songs");
-  const [stage, setStage] = useState<StageId>("pre-catecumenato");
-  const [title, setTitle] = useState("Teminha");
-  const [eventType, setEventType] = useState("Teminha");
-  const [date, setDate] = useState(todayInput);
-  const [readings, setReadings] = useState<Record<string, ReadingChoice>>(EMPTY_READINGS);
-  const [chants, setChants] = useState<Record<string, string>>({
-    entrance: "",
-    response1: "",
-    response2: "",
-    response3: "",
-    final: "",
-  });
-  const [notes, setNotes] = useState("");
-  const [saved, setSaved] = useState<SavedCelebration[]>([]);
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as SavedCelebration[];
-        if (Array.isArray(parsed)) setSaved(parsed);
-      }
-    } catch {
-      window.localStorage.removeItem(STORAGE_KEY);
-    }
-    setLoaded(true);
-  }, []);
-
-  const currentStage = STAGES.find((item) => item.id === stage) ?? STAGES[0];
-  const suggestions = useMemo(() => SONG_SUGGESTIONS[stage], [stage]);
-  const chantFields = [
-    ["entrance", "Canto de entrada"],
-    ["response1", "Canto de resposta · primeira leitura"],
-    ["response2", "Canto de resposta · segunda leitura"],
-    ["response3", "Canto de resposta · terceira leitura"],
-    ["final", "Canto final"],
-  ] as const;
-
-  function updateReading(groupId: string, field: keyof ReadingChoice, value: string) {
-    setReadings((current) => ({
-      ...current,
-      [groupId]: { ...current[groupId], [field]: value },
-    }));
-  }
-
-  function updateChant(key: string, value: string) {
-    setChants((current) => ({ ...current, [key]: value }));
-  }
-
-  function persist(items: SavedCelebration[]) {
-    setSaved(items);
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  }
-
-  function saveCelebration() {
-    if (!date || !title.trim()) return;
-    const item: SavedCelebration = {
-      id: "celebration-" + Date.now(),
-      title: title.trim(),
-      date,
-      type: eventType,
-      stage,
-      readings: { ...readings },
-      chants: { ...chants },
-      notes: notes.trim(),
-    };
-    persist([item, ...saved]);
-  }
-
-  function removeCelebration(id: string) {
-    persist(saved.filter((item) => item.id !== id));
-  }
-
-  return (
-    <section className="fides-way-center">
-      <div className="fides-page-intro">
-        <span className="fides-overline">CAMINHO NEOCATECUMENAL</span>
-        <h1>Palavra, canto e comunidade.</h1>
-        <p>Consulte o catálogo do Ressuscitou e prepare, com sua comunidade, a celebração da Palavra.</p>
-      </div>
-      <div className="fides-way-tabs" role="tablist" aria-label="Área do Caminho Neocatecumenal">
-        <button type="button" role="tab" aria-selected={tab === "songs"} className={tab === "songs" ? "is-active" : ""} onClick={() => setTab("songs")}>Livro de cantos</button>
-        <button type="button" role="tab" aria-selected={tab === "planner"} className={tab === "planner" ? "is-active" : ""} onClick={() => setTab("planner")}>Preparar celebração</button>
-      </div>
-
-      {tab === "songs" ? (
-        <div className="fides-way-catalogue">
-          <div className="fides-way-catalogue-copy">
-            <span className="fides-overline">RESSUSCITOU · CATÁLOGO OFICIAL</span>
-            <h2>Livro de cantos.</h2>
-            <p>Os títulos são publicados pelo portal brasileiro do Caminho e agrupados por etapa. Abra o catálogo abaixo para consultar a relação completa e atualizada.</p>
-            <div className="fides-way-stage-picker">
-              {STAGES.map((item) => (
-                <button type="button" key={item.id} className={stage === item.id ? "is-active" : ""} onClick={() => setStage(item.id)}>
-                  <strong>{item.label}</strong>
-                  <small>Consultar repertório oficial</small>
-                </button>
-              ))}
-            </div>
-            <div className="fides-way-store-links">
-              <a href={PLAY_STORE} target="_blank" rel="noreferrer">Aplicativo Ressuscitou para Android <ExternalLink size={14} /></a>
-              <a href={IOS_STORE} target="_blank" rel="noreferrer">Aplicativo Ressuscitou para iPhone/iPad <ExternalLink size={14} /></a>
-              <a href={INTERNATIONAL_PAGE} target="_blank" rel="noreferrer">Página internacional do Caminho <ExternalLink size={14} /></a>
-            </div>
-          </div>
-          <div className="fides-way-portal">
-            <div className="fides-way-portal-heading">
-              <span>{currentStage.label}</span>
-              <a href={currentStage.url} target="_blank" rel="noreferrer">Abrir catálogo oficial <ExternalLink size={14} /></a>
-            </div>
-            <iframe key={stage} title={"Catálogo Ressuscitou — " + currentStage.label} src={currentStage.url} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
-          </div>
-          <div className="fides-way-rights-note">
-            <strong>Sobre letras, cifras e gravações</strong>
-            <p>O site oficial informa que o aplicativo Ressuscitou reúne letras, cifras e gravações atualizadas e que o material tem direitos reservados. Por isso, o Fides incorpora o catálogo público por etapa e oferece acesso à fonte autorizada, sem copiar letras ou áudios protegidos.</p>
-            <p>O aplicativo oficial orienta que o conteúdo seja consultado para preparação e ensaio, não durante a celebração.</p>
-          </div>
-        </div>
-      ) : (
-        <div className="fides-celebration-planner">
-          <div className="fides-celebration-planner-intro">
-            <span className="fides-overline">PREPARAÇÃO EM COMUNIDADE</span>
-            <h2>Roteiro da celebração.</h2>
-            <p>Organize a data, quatro leituras e cinco cantos. O roteiro é uma ferramenta de planejamento local, não uma prescrição litúrgica universal.</p>
-          </div>
-
-          <div className="fides-celebration-details">
-            <label>Nome da celebração
-              <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Ex.: Teminha — O Bom Pastor" />
-            </label>
-            <label>Tipo
-              <select value={eventType} onChange={(event) => setEventType(event.target.value)}>
-                <option>Teminha</option>
-                <option>Convivência</option>
-                <option>Celebração da Palavra</option>
-                <option>Preparação pascal</option>
-                <option>Outra celebração</option>
-              </select>
-            </label>
-            <label>Data da celebração
-              <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
-            </label>
-          </div>
-
-          <div className="fides-celebration-section-heading">
-            <span className="fides-overline">A PALAVRA</span>
-            <h3>Quatro leituras.</h3>
-            <p>Para o roteiro de teminha que você descreveu, os grupos de livros estão separados por tipo. A comunidade define o trecho de cada leitura.</p>
-          </div>
-          <div className="fides-celebration-readings">
-            {READING_GROUPS.map((group, index) => (
-              <article className="fides-celebration-reading" key={group.id}>
-                <span className="fides-celebration-reading-number">0{index + 1}</span>
-                <div className="fides-celebration-reading-main">
-                  <h4>{group.title}</h4>
-                  <label>Livro
-                    <select value={readings[group.id].book} onChange={(event) => updateReading(group.id, "book", event.target.value)}>
-                      {group.books.map((book) => <option key={book.id} value={book.id}>{book.name}</option>)}
-                    </select>
-                  </label>
-                  <div className="fides-celebration-reference-fields">
-                    <label>Capítulo
-                      <input inputMode="numeric" value={readings[group.id].chapter} onChange={(event) => updateReading(group.id, "chapter", event.target.value.replace(/[^0-9]/g, ""))} placeholder="Ex.: 12" />
-                    </label>
-                    <label>Versículos (opcional)
-                      <input value={readings[group.id].verses} onChange={(event) => updateReading(group.id, "verses", event.target.value.replace(/[^0-9,\-]/g, ""))} placeholder="Ex.: 1-8" />
-                    </label>
-                  </div>
-                  {makeReference(group.id, readings[group.id]) && (
-                    <button type="button" className="fides-celebration-open-reading" onClick={() => onOpenBible(makeReference(group.id, readings[group.id]))}>
-                      Ler {makeReference(group.id, readings[group.id])} na Bíblia <BookOpen size={14} />
-                    </button>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
-
-          <div className="fides-celebration-section-heading">
-            <span className="fides-overline">RESSUSCITOU</span>
-            <h3>Os cantos.</h3>
-            <p>Digite ou escolha o título conforme aparece no repertório oficial. As sugestões ajudam a escrever, mas confirme a versão na etapa correta do catálogo.</p>
-          </div>
-          <label className="fides-celebration-stage">Etapa do repertório
-            <select value={stage} onChange={(event) => setStage(event.target.value as StageId)}>
-              {STAGES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
-            </select>
-          </label>
-          <datalist id="fides-ressuscitou-suggestions">
-            {suggestions.map((song) => <option key={song} value={song} />)}
-          </datalist>
-          <div className="fides-celebration-chants">
-            {chantFields.map(([key, label]) => (
-              <label key={key}>{label}
-                <input list="fides-ressuscitou-suggestions" value={chants[key]} onChange={(event) => updateChant(key, event.target.value)} placeholder="Título do canto no Ressuscitou" />
-              </label>
-            ))}
-          </div>
-          <label className="fides-celebration-notes">Observações para a equipe
-            <input value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Salmista, distribuição das leituras, ensaio..." />
-          </label>
-          <div className="fides-celebration-save-row">
-            <button type="button" className="fides-primary-button" onClick={saveCelebration} disabled={!date || !title.trim()}><Save size={16} /> Salvar roteiro</button>
-            <a className="fides-secondary-button" href={currentStage.url} target="_blank" rel="noreferrer">Consultar cantos oficiais <ExternalLink size={15} /></a>
-          </div>
-
-          <div className="fides-saved-celebrations">
-            <div className="fides-celebration-section-heading"><span className="fides-overline">SEU PLANEJAMENTO</span><h3>Celebrações preparadas.</h3></div>
-            {!loaded && <p>Carregando seus roteiros…</p>}
-            {loaded && saved.length === 0 && <p className="fides-empty">Ainda não há celebrações salvas neste aparelho.</p>}
-            {saved.map((item) => (
-              <article className="fides-saved-celebration" key={item.id}>
-                <div className="fides-saved-celebration-head">
-                  <div><span>{item.type} · {dateLabel(item.date)}</span><h4>{item.title}</h4></div>
-                  <button type="button" aria-label="Excluir roteiro" onClick={() => removeCelebration(item.id)}><Trash2 size={16} /></button>
-                </div>
-                <div className="fides-saved-celebration-grid">
-                  <div>
-                    <strong>Leituras</strong>
-                    {READING_GROUPS.map((group) => {
-                      const reference = makeReference(group.id, item.readings[group.id] ?? EMPTY_READINGS[group.id]);
-                      return reference ? <button type="button" key={group.id} onClick={() => onOpenBible(reference)}>{reference}</button> : null;
-                    })}
-                  </div>
-                  <div>
-                    <strong>Cantos</strong>
-                    {chantFields.map(([key, label]) => item.chants[key] ? <p key={key}>{label}: {item.chants[key]}</p> : null)}
-                  </div>
-                </div>
-                {item.notes && <p className="fides-saved-celebration-notes">{item.notes}</p>}
-              </article>
-            ))}
-          </div>
-        </div>
-      )}
-    </section>
-  );
+const EMPTY_READINGS:Record<string,Choice>=Object.fromEntries(GROUPS.map(g=>[g.id,{book:g.books[0].id,chapter:"",verses:""}]));
+const EMPTY_MONITIONS={ambiental:"",reading1:"",reading2:"",reading3:"",gospel:""};
+const EMPTY_CHANTS={entrance:"",response1:"",response2:"",response3:"",final:""};
+function normalize(s:string){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pt-BR");}
+function today(){const p=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const v=(t:string)=>p.find(x=>x.type===t)?.value??"00";return v("year")+"-"+v("month")+"-"+v("day");}
+function dateLabel(value:string){const [y,m,d]=value.split("-").map(Number);return new Intl.DateTimeFormat("pt-BR",{weekday:"long",day:"2-digit",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(Date.UTC(y,m-1,d,12)));}
+function makeReference(id:string,c:Choice){const g=GROUPS.find(x=>x.id===id),b=g?.books.find(x=>x.id===c.book);return !b||!c.chapter.trim()?"":b.abbrev+" "+c.chapter.trim()+(c.verses.trim()?":"+c.verses.trim().replace(/–/g,"-"):"");}
+function SongPicker({value,stage,onChange,label}:{value:string;stage:StageId;onChange:(v:string)=>void;label:string}){const[open,setOpen]=useState(false),[search,setSearch]=useState("");const matches=useMemo(()=>SONGS[stage].filter(s=>normalize(s).includes(normalize(search.trim()))),[stage,search]);return <div className="fides-song-picker"><span className="fides-field-label">{label}</span><button type="button" className={"fides-song-picker-trigger"+(open?" is-open":"")} onClick={()=>{setOpen(v=>!v);setSearch("");}}><span>{value||"Pesquisar e selecionar um canto"}</span><Search size={16}/></button>{open&&<div className="fides-song-picker-popover"><input autoFocus value={search} onChange={e=>setSearch(e.target.value)} placeholder="Pesquisar pelo título do canto…" aria-label={"Pesquisar "+label}/><div className="fides-song-picker-results">{matches.map(s=><button key={s} type="button" onClick={()=>{onChange(s);setOpen(false);setSearch("");}}>{s}</button>)}{!matches.length&&<p>Nenhum título encontrado nesta etapa.</p>}</div><div className="fides-song-picker-footer"><span>{matches.length} títulos nesta etapa</span><a href={SONGBOOK} target="_blank" rel="noreferrer">Fonte oficial <ExternalLink size={13}/></a></div></div>}</div>;}
+function ReadingFields({group,value,onChange,onOpenBible}:{group:typeof GROUPS[number];value:Choice;onChange:(f:keyof Choice,v:string)=>void;onOpenBible:(s:string)=>void}){const ref=makeReference(group.id,value);return <div className="fides-flow-reading"><label>Livro<select value={value.book} onChange={e=>onChange("book",e.target.value)}>{group.books.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label><div className="fides-flow-reference-fields"><label>Capítulo<input inputMode="numeric" value={value.chapter} onChange={e=>onChange("chapter",e.target.value.replace(/[^0-9]/g,""))} placeholder="Ex.: 12"/></label><label>Versículos<input value={value.verses} onChange={e=>onChange("verses",e.target.value.replace(/[^0-9,\-–]/g,""))} placeholder="Ex.: 1-8"/></label></div>{ref&&<button type="button" className="fides-flow-open-bible" onClick={()=>onOpenBible(ref)}><BookOpen size={14}/> Abrir {ref} na Bíblia</button>}</div>;}
+export function FidesCelebrationPlanner({onOpenBible}:{onOpenBible:(r:string)=>void}) {
+ const[stage,setStage]=useState<StageId>("pre-catecumenato"),[title,setTitle]=useState("Teminha"),[type,setType]=useState("Teminha"),[date,setDate]=useState(today);
+ const[monitions,setMonitions]=useState<Record<string,string>>(EMPTY_MONITIONS),[readings,setReadings]=useState<Record<string,Choice>>(EMPTY_READINGS),[chants,setChants]=useState<Record<string,string>>(EMPTY_CHANTS),[notes,setNotes]=useState("");
+ const[saved,setSaved]=useState<Plan[]>([]),[loaded,setLoaded]=useState(false);
+ useEffect(()=>{try{const a=localStorage.getItem(KEY),b=localStorage.getItem(OLD_KEY),data=a?JSON.parse(a):b?JSON.parse(b):[];if(Array.isArray(data))setSaved(data.map(x=>({...x,monitions:x.monitions??EMPTY_MONITIONS})));}catch{localStorage.removeItem(KEY);}setLoaded(true);},[]);
+ const setMonition=(k:string,v:string)=>setMonitions(c=>({...c,[k]:v})),setReading=(id:string,f:keyof Choice,v:string)=>setReadings(c=>({...c,[id]:{...c[id],[f]:v}})),setChant=(k:string,v:string)=>setChants(c=>({...c,[k]:v}));
+ const persist=(plans:Plan[])=>{setSaved(plans);localStorage.setItem(KEY,JSON.stringify(plans));};
+ const save=()=>{if(!date||!title.trim())return;persist([{id:"celebration-"+Date.now(),title:title.trim(),date,type,stage,monitions:{...monitions},readings:{...readings},chants:{...chants},notes:notes.trim()},...saved]);};
+ return <section className="fides-celebration-page"><div className="fides-page-intro"><span className="fides-overline">PREPARAÇÃO EM COMUNIDADE</span><h1>Preparar a celebração.</h1><p>Organize as pessoas, as leituras e os cantos na sequência em que serão preparados e proclamados.</p></div>
+ <div className="fides-celebration-planner"><div className="fides-celebration-details"><label>Nome do teminha ou celebração<input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Ex.: Teminha — A Aliança"/></label><label>Tipo<select value={type} onChange={e=>setType(e.target.value)}><option>Teminha</option><option>Convivência</option><option>Celebração da Palavra</option><option>Preparação pascal</option><option>Outra celebração</option></select></label><label>Data<input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><label>Etapa do repertório<select value={stage} onChange={e=>setStage(e.target.value as StageId)}>{STAGES.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}</select></label></div>
+ <div className="fides-celebration-sequence-heading"><span className="fides-overline">ROTEIRO · NA ORDEM DA CELEBRAÇÃO</span><h2>Sequência de preparação.</h2></div><div className="fides-celebration-flow">
+ <article className="fides-flow-step"><span className="fides-flow-number">01</span><div><span className="fides-overline">ABERTURA</span><h3>Monição ambiental</h3><label>Quem fará a monição ambiental?<input value={monitions.ambiental} onChange={e=>setMonition("ambiental",e.target.value)} placeholder="Nome da pessoa"/></label></div></article>
+ <article className="fides-flow-step"><span className="fides-flow-number">02</span><div><span className="fides-overline">CANTO DE ABERTURA</span><h3>Canto de entrada</h3><SongPicker value={chants.entrance} stage={stage} onChange={v=>setChant("entrance",v)} label="Escolher canto de entrada"/></div></article>
+ {GROUPS.slice(0,3).map((g,i)=><div className="fides-flow-reading-block" key={g.id}><article className="fides-flow-step"><span className="fides-flow-number">{String(3+i*3).padStart(2,"0")}</span><div><span className="fides-overline">PALAVRA · LEITURA 0{i+1}</span><h3>{g.monitionTitle}</h3><label>Quem fará a monição?<input value={monitions[g.monitionKey]} onChange={e=>setMonition(g.monitionKey,e.target.value)} placeholder="Nome da pessoa"/></label></div></article>
+ <article className="fides-flow-step fides-flow-reading-step"><span className="fides-flow-number">{String(4+i*3).padStart(2,"0")}</span><div><span className="fides-overline">{g.title}</span><h3>Escolher a leitura</h3><ReadingFields group={g} value={readings[g.id]} onChange={(f,v)=>setReading(g.id,f,v)} onOpenBible={onOpenBible}/></div></article>
+ <article className="fides-flow-step"><span className="fides-flow-number">{String(5+i*3).padStart(2,"0")}</span><div><span className="fides-overline">RESPOSTA À LEITURA 0{i+1}</span><h3>Canto de resposta da {i+1}ª leitura</h3><SongPicker value={chants["response"+(i+1)]} stage={stage} onChange={v=>setChant("response"+(i+1),v)} label="Escolher canto de resposta"/></div></article></div>)}
+ <article className="fides-flow-step"><span className="fides-flow-number">12</span><div><span className="fides-overline">EVANGELHO</span><h3>Monição do Evangelho</h3><label>Quem fará a monição do Evangelho?<input value={monitions.gospel} onChange={e=>setMonition("gospel",e.target.value)} placeholder="Nome da pessoa"/></label></div></article>
+ <article className="fides-flow-step fides-flow-reading-step"><span className="fides-flow-number">13</span><div><span className="fides-overline">EVANGELHO</span><h3>Escolher o Evangelho</h3><ReadingFields group={GROUPS[3]} value={readings.gospel} onChange={(f,v)=>setReading("gospel",f,v)} onOpenBible={onOpenBible}/></div></article>
+ <article className="fides-flow-step"><span className="fides-flow-number">14</span><div><span className="fides-overline">ENVIO</span><h3>Canto final</h3><SongPicker value={chants.final} stage={stage} onChange={v=>setChant("final",v)} label="Escolher canto final"/></div></article></div>
+ <label className="fides-celebration-notes">Observações para a equipe<textarea value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Salmista, distribuição das leituras, ensaio e outros detalhes…" rows={3}/></label>
+ <div className="fides-celebration-save-row"><button type="button" className="fides-primary-button" onClick={save} disabled={!date||!title.trim()}><Save size={16}/> Salvar roteiro</button><a className="fides-secondary-button" href={SONGBOOK} target="_blank" rel="noreferrer">Livro oficial Ressuscitou <ExternalLink size={15}/></a></div>
+ <div className="fides-way-rights-note"><strong>Fonte do repertório</strong><p>Os títulos foram organizados por etapa a partir do catálogo público consultado. As letras, cifras e gravações oficiais atualizadas devem ser consultadas no aplicativo Ressuscitou, fonte autorizada do material.</p><div className="fides-way-store-links"><a href="https://play.google.com/store/apps/details?id=br.org.cn.ressuscitou" target="_blank" rel="noreferrer">Ressuscitou · Android <ExternalLink size={13}/></a><a href="https://apps.apple.com/br/app/ressuscitou-br/id1531573736" target="_blank" rel="noreferrer">Ressuscitou · iOS <ExternalLink size={13}/></a><a href={HOME} target="_blank" rel="noreferrer">Portal internacional em português <ExternalLink size={13}/></a></div></div>
+ <div className="fides-saved-celebrations"><div className="fides-celebration-sequence-heading"><span className="fides-overline">SEU PLANEJAMENTO</span><h2>Celebrações preparadas.</h2></div>{!loaded&&<p>Carregando roteiros…</p>}{loaded&&!saved.length&&<p className="fides-empty">Ainda não há celebrações salvas neste aparelho.</p>}
+ {saved.map(item=><article className="fides-saved-celebration" key={item.id}><div className="fides-saved-celebration-head"><div><span>{item.type} · {dateLabel(item.date)}</span><h4>{item.title}</h4><small>{STAGES.find(s=>s.id===item.stage)?.label??"Etapa não informada"}</small></div><button type="button" aria-label="Excluir roteiro" onClick={()=>persist(saved.filter(x=>x.id!==item.id))}><Trash2 size={16}/></button></div>
+ <ol className="fides-saved-sequence"><li>Monição ambiental: {item.monitions?.ambiental||"Não definida"}</li><li>Canto de entrada: {item.chants.entrance||"Não escolhido"}</li>{GROUPS.map((g,i)=>{const ref=makeReference(g.id,item.readings[g.id]??EMPTY_READINGS[g.id]);return <li key={g.id}>{g.monitionTitle}: {item.monitions?.[g.monitionKey]||"Não definida"} · {ref?<button type="button" onClick={()=>onOpenBible(ref)}>{ref}</button>:"Leitura não definida"}{i<3&&" · Canto: "+(item.chants["response"+(i+1)]||"Não escolhido")}</li>;})}<li>Canto final: {item.chants.final||"Não escolhido"}</li></ol>{item.notes&&<p className="fides-saved-celebration-notes">{item.notes}</p>}</article>)}
+ </div></div></section>;
 }

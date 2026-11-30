@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChevronRight, Sun } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { BookOpen, CalendarDays, ChevronRight, Sun } from "lucide-react";
 
 type LiturgicalDay = {
   date: string;
@@ -53,6 +53,10 @@ export function FidesDailyCarousel({
   const [calendar, setCalendar] = useState<LiturgicalYear | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [dragOffset, setDragOffset] = useState(0);
+  const pointerStart = useRef<number | null>(null);
+  const dragDistance = useRef(0);
   const day = useMemo(() => calendar?.days.find((item) => item.date === now.date) ?? null, [calendar, now.date]);
   const gospel = day?.readings.find((item) => item.id === "gospel") ?? day?.readings[day.readings.length - 1];
   const upcoming = nextPrayer(now);
@@ -78,6 +82,33 @@ export function FidesDailyCarousel({
     return () => { active = false; };
   }, [year]);
 
+  function handlePointerDown(event: PointerEvent<HTMLElement>) {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    pointerStart.current = event.clientX;
+    dragDistance.current = 0;
+    setDragging(true);
+    setPaused(true);
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+  function handlePointerMove(event: PointerEvent<HTMLElement>) {
+    if (pointerStart.current === null) return;
+    const delta = event.clientX - pointerStart.current;
+    dragDistance.current = delta;
+    setDragOffset(delta);
+  }
+  function handlePointerEnd() {
+    if (pointerStart.current === null) return;
+    const delta = dragDistance.current;
+    if (Math.abs(delta) > 52) {
+      setActiveIndex((index) => Math.max(0, Math.min(slides.length - 1, index + (delta < 0 ? 1 : -1))));
+    }
+    pointerStart.current = null;
+    dragDistance.current = 0;
+    setDragging(false);
+    setDragOffset(0);
+    setPaused(false);
+  }
+
   useEffect(() => {
     if (paused) return;
     const timer = window.setInterval(() => setActiveIndex((index) => (index + 1) % slides.length), SLIDE_INTERVAL);
@@ -85,8 +116,8 @@ export function FidesDailyCarousel({
   }, [paused, slides.length]);
 
   return (
-    <section className="fides-daily-carousel fides-daily-carousel-hero" aria-label="Painel do dia" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)}>
-      <div className="fides-daily-carousel-track" style={{ transform: "translateX(-" + activeIndex * 100 + "%)" }}>
+    <section className={"fides-daily-carousel fides-daily-carousel-hero" + (dragging ? " is-dragging" : "")} aria-label="Painel do dia" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)} onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerEnd} onPointerCancel={handlePointerEnd}>
+      <div className="fides-daily-carousel-track" style={{ transform: "translate3d(calc(-" + activeIndex * 100 + "% + " + dragOffset + "px),0,0)", transition: dragging ? "none" : undefined }}>
         <article className="fides-daily-slide fides-daily-slide-feast">
           <div className="fides-daily-slide-top"><span>{slides[0].label}</span><CalendarDays size={18} /></div>
           <p className="fides-daily-date">{dateLabel(now.date)}</p>
@@ -124,12 +155,8 @@ export function FidesDailyCarousel({
           <button type="button" onClick={() => onOpenBible("Jo 15:4")}>Ler a passagem <ChevronRight size={16} /></button>
         </article>
       </div>
-      <div className="fides-daily-controls">
-        <button type="button" aria-label="Slide anterior" onClick={() => setActiveIndex((index) => (index - 1 + slides.length) % slides.length)}><ArrowLeft size={17} /></button>
-        <div className="fides-daily-dots" role="tablist" aria-label="Selecionar conteúdo do painel">
-          {slides.map((slide, index) => <button key={slide.id} type="button" role="tab" aria-label={slide.label} aria-selected={index === activeIndex} className={index === activeIndex ? "is-active" : ""} onClick={() => setActiveIndex(index)} />)}
-        </div>
-        <button type="button" aria-label="Próximo slide" onClick={() => setActiveIndex((index) => (index + 1) % slides.length)}><ArrowRight size={17} /></button>
+      <div className="fides-daily-dots fides-daily-dots-overlay" role="tablist" aria-label="Selecionar conteúdo do painel">
+        {slides.map((slide, index) => <button key={slide.id} type="button" role="tab" aria-label={slide.label} aria-selected={index === activeIndex} className={index === activeIndex ? "is-active" : ""} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); setActiveIndex(index); }} />)}
       </div>
     </section>
   );
