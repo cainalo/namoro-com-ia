@@ -36,6 +36,8 @@ type Prayer = {
   summary: string;
   text: string[];
   note?: string;
+  source?: string;
+  sourceLabel?: string;
 };
 
 const CATECHISM_HOME = "https://www.vatican.va/archive/cathechism_po/index_new/prima-pagina-cic_po.html";
@@ -154,7 +156,50 @@ const PRAYERS: Prayer[] = [
   { id: "glory-be", title: "Glória ao Pai", category: "Orações essenciais", duration: "1 min", summary: "Doxologia de louvor à Santíssima Trindade.", text: ["Glória ao Pai, e ao Filho e ao Espírito Santo.", "Como era no princípio, agora e sempre. Amém."] },
   { id: "apostles-creed", title: "Símbolo dos Apóstolos", category: "Profissão de fé", duration: "2 min", summary: "A profissão de fé batismal usada tradicionalmente na oração da Igreja.", text: ["Creio em Deus Pai todo-poderoso, criador do céu e da terra; e em Jesus Cristo, seu único Filho, nosso Senhor; que foi concebido pelo poder do Espírito Santo; nasceu da Virgem Maria; padeceu sob Pôncio Pilatos, foi crucificado, morto e sepultado; desceu à mansão dos mortos; ressuscitou ao terceiro dia; subiu aos céus; está sentado à direita de Deus Pai todo-poderoso, donde há de vir a julgar os vivos e os mortos.", "Creio no Espírito Santo; na Santa Igreja Católica; na comunhão dos santos; na remissão dos pecados; na ressurreição da carne; na vida eterna. Amém."] },
   { id: "hail-holy-queen", title: "Salve-Rainha", category: "Orações marianas", duration: "2 min", summary: "Antífona mariana que pede a intercessão da Mãe de misericórdia.", text: ["Salve, Rainha, Mãe de misericórdia, vida, doçura e esperança nossa, salve!", "A vós bradamos, os degredados filhos de Eva. A vós suspiramos, gemendo e chorando neste vale de lágrimas.", "Eia, pois, advogada nossa, esses vossos olhos misericordiosos a nós volvei; e depois deste desterro mostrai-nos Jesus, bendito fruto do vosso ventre.", "Ó clemente, ó piedosa, ó doce sempre Virgem Maria.", "Rogai por nós, Santa Mãe de Deus, para que sejamos dignos das promessas de Cristo. Amém."] },
-  { id: "angelus", title: "Angelus", category: "Orações marianas", duration: "3 min", summary: "Recordação da Encarnação do Verbo, tradicionalmente rezada de manhã, ao meio-dia e à tarde.", text: ["O Anjo do Senhor anunciou a Maria. E Ela concebeu do Espírito Santo. Ave-Maria…", "Eis aqui a serva do Senhor. Faça-se em mim segundo a vossa palavra. Ave-Maria…", "E o Verbo se fez carne. E habitou entre nós. Ave-Maria…", "Rogai por nós, Santa Mãe de Deus. Para que sejamos dignos das promessas de Cristo.", "Oremos: Infundi, Senhor, como vos pedimos, a vossa graça em nossas almas, para que nós, que pela anunciação do Anjo conhecemos a Encarnação de Jesus Cristo, vosso Filho, cheguemos por sua paixão e cruz à glória da ressurreição. Pelo mesmo Cristo, Senhor nosso. Amém."], note: "Nas três invocações, reza-se a Ave-Maria. O Angelus é tradicionalmente substituído pelo Regina Caeli durante o Tempo Pascal." },
+  {
+    id: "rosary",
+    title: "Terço do Rosário",
+    category: "Rosário",
+    duration: "20–30 min",
+    summary: "Contemplar os mistérios da vida de Cristo com Maria, percorrendo as dezenas do Rosário.",
+    text: [
+      "Início: faça o Sinal da Cruz e reze o Símbolo dos Apóstolos (Creio). Em seguida, reze um Pai-Nosso, três Ave-Marias e um Glória ao Pai.",
+      "Cada dezena: anuncie o mistério correspondente, medite brevemente e reze um Pai-Nosso, dez Ave-Marias e um Glória ao Pai. A oração de Fátima pode ser acrescentada conforme o costume local.",
+      "Ao concluir as cinco dezenas, reze a Salve-Rainha. O Rosário é uma oração cristocêntrica e contemplativa: percorremos os mistérios de Cristo com o olhar e a companhia de Maria.",
+      "MISTÉRIOS GOZOSOS — segunda-feira e sábado",
+      "1. A Anunciação do Anjo a Maria. 2. A Visitação de Maria a Isabel. 3. O Nascimento de Jesus em Belém. 4. A Apresentação de Jesus no Templo. 5. A Perda e o encontro de Jesus no Templo.",
+      "MISTÉRIOS LUMINOSOS — quinta-feira",
+      "1. O Batismo de Jesus no Jordão. 2. As Bodas de Caná. 3. O Anúncio do Reino de Deus e o convite à conversão. 4. A Transfiguração de Jesus. 5. A Instituição da Eucaristia.",
+      "MISTÉRIOS DOLOROSOS — terça-feira e sexta-feira",
+      "1. A Agonia de Jesus no Horto das Oliveiras. 2. A Flagelação de Jesus. 3. A Coroação de espinhos. 4. Jesus carrega a cruz até o Calvário. 5. A Crucifixão e morte de Jesus.",
+      "MISTÉRIOS GLORIOSOS — quarta-feira e domingo",
+      "1. A Ressurreição de Jesus. 2. A Ascensão de Jesus ao Céu. 3. A Descida do Espírito Santo sobre os Apóstolos. 4. A Assunção de Maria ao Céu. 5. A Coroação de Maria como Rainha do Céu e da Terra.",
+    ],
+    note: "Os dias indicados seguem a distribuição tradicional apresentada por São João Paulo II. O Rosário é composto por quatro conjuntos de mistérios, e a contemplação deve conduzir sempre a Cristo.",
+    source: "https://www.vatican.va/content/john-paul-ii/pt/apost_letters/2002/documents/hf_jp-ii_apl_20021016_rosarium-virginis-mariae.html",
+    sourceLabel: "Carta apostólica Rosarium Virginis Mariae — São João Paulo II",
+  },
+  {
+    id: "angelus",
+    title: "Angelus",
+    category: "Orações marianas",
+    duration: "3 min",
+    summary: "Recordação da Encarnação do Verbo, tradicionalmente rezada de manhã, ao meio-dia e à tarde.",
+    text: [
+      "O Anjo do Senhor anunciou a Maria. E Ela concebeu do Espírito Santo.",
+      "Ave, Maria, cheia de graça, o Senhor é convosco! Bendita sois vós entre as mulheres e bendito é o fruto do vosso ventre, Jesus. Santa Maria, Mãe de Deus, rogai por nós, pecadores, agora e na hora da nossa morte. Amém.",
+      "Eis aqui a serva do Senhor. Faça-se em mim segundo a vossa palavra.",
+      "Ave-Maria.",
+      "E o Verbo se fez carne. E habitou entre nós.",
+      "Ave-Maria.",
+      "Rogai por nós, Santa Mãe de Deus, para que sejamos dignos das promessas de Cristo.",
+      "Oremos: Derramai, ó Deus, a vossa graça em nossos corações, para que, conhecendo pela mensagem do Anjo a Encarnação do vosso Filho, cheguemos, por sua Paixão e Cruz, à glória da Ressurreição. Por Cristo, nosso Senhor. Amém.",
+      "Glória ao Pai, ao Filho e ao Espírito Santo. Como era no princípio, agora e sempre. Amém.",
+    ],
+    note: "Reze uma Ave-Maria após cada uma das três invocações. O Angelus é tradicionalmente substituído pelo Regina Caeli durante o Tempo Pascal.",
+    source: "https://www.cnbb.org.br/3751-2/",
+    sourceLabel: "Conferência Nacional dos Bispos do Brasil — Angelus",
+  },
 ];
 
 const AREAS: { id: Area; label: string; icon: typeof Home }[] = [
@@ -454,9 +499,16 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
 
   function toggleCompleted(kind: "study" | "prayer", id: string) {
     setProgress((current) => {
-      const key = kind === "study" ? "completedStudies" : "completedPrayers";
-      const values = current[key];
-      return { ...current, [key]: values.includes(id) ? values.filter((item) => item !== id) : [...values, id] };
+      if (kind === "study") {
+        const completedStudies = current.completedStudies.includes(id)
+          ? current.completedStudies.filter((item) => item !== id)
+          : [...current.completedStudies, id];
+        return { ...current, completedStudies };
+      }
+      const completedPrayers = current.completedPrayers.includes(id)
+        ? current.completedPrayers.filter((item) => item !== id)
+        : [...current.completedPrayers, id];
+      return { ...current, completedPrayers };
     });
   }
 
@@ -518,6 +570,7 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
               <div className="fides-prayer-reader-head"><div className="fides-prayer-emblem"><MoonStar size={26} /></div><span className="fides-overline">{currentPrayer.category}</span><div className="fides-reader-title-row"><h1>{currentPrayer.title}</h1><button className={readingIsFavorite ? "fides-icon-button is-saved" : "fides-icon-button"} onClick={toggleReadingFavorite} aria-label={readingIsFavorite ? "Remover dos salvos" : "Salvar oração"}>{readingIsFavorite ? <BookmarkCheck size={20} /> : <Bookmark size={20} />}</button></div><p>{currentPrayer.summary}</p><span className="fides-reader-duration">{currentPrayer.duration}</span></div>
               <div className="fides-prayer-text">{currentPrayer.text.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
               {currentPrayer.note && <p className="fides-prayer-note">{currentPrayer.note}</p>}
+              {currentPrayer.source && <a className="fides-prayer-source" href={currentPrayer.source} target="_blank" rel="noreferrer">Consultar fonte: {currentPrayer.sourceLabel ?? "texto de referência"} <ArrowUpRightIcon /></a>}
               <div className="fides-prayer-invitation"><Cross size={19} /><p>Reze com atenção, fé e recolhimento. Não tenha pressa: este é um momento de encontro com Deus.</p></div>
               <div className="fides-reader-footer"><span>{readingIsCompleted ? "Oração concluída" : "Terminou de rezar?"}</span><button className={readingIsCompleted ? "fides-complete-button is-complete" : "fides-complete-button"} onClick={() => toggleCompleted("prayer", currentPrayer.id)}>{readingIsCompleted ? <Check size={17} /> : <MoonStar size={17} />}{readingIsCompleted ? "Concluída" : "Marcar como rezada"}</button></div>
             </article>
