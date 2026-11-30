@@ -8,7 +8,7 @@ export const FIDES_BIBLICAL_DEPTH_2 = {
       { heading: "Novo Testamento", subsections: [
         { heading: "A esperança tem um nome: Jesus Cristo", body: `O nascimento, a missão, a morte e a ressurreição de Jesus inauguram o futuro prometido. Simeão espera a consolação de Israel e reconhece no Menino a salvação preparada por Deus (Lc 2:25-35). Paulo afirma que a esperança cristã nasce da reconciliação e não decepciona, porque o amor de Deus foi derramado pelo Espírito (Rm 5:1-5). A ressurreição de Cristo é primícia: não apenas consolo para a memória dos discípulos, mas início real da vitória sobre a morte (1Cor 15:20-28). A esperança não se funda em otimismo psicológico, mas num acontecimento testemunhado pelos Apóstolos.` },
         { heading: "Perseverança, virtude teologal e vida eterna", body: `A esperança cristã orienta o presente para a comunhão definitiva com Deus. Ela não dispensa a responsabilidade histórica: quem espera a vinda do Senhor procura viver na justiça, na sobriedade e na caridade (Tt 2:11-14; 1Jo 3:2-3). Pedro pede que os cristãos saibam dar razão da esperança, com mansidão e respeito (1Pd 3:15-16). A Igreja reza pelos mortos, acompanha os que sofrem e anuncia a ressurreição da carne. A esperança não promete ausência de cruz; promete que a cruz não terá a última palavra e que a fidelidade de Deus alcança a pessoa inteira.` }
-      ]
+      ]}
     ],
     magisterium: [
       { title: "Spe Salvi", reference: "nn. 1–31 e 35–48", url: "https://www.vatican.va/content/benedict-xvi/pt/encyclicals/documents/hf_ben-xvi_enc_20071130_spe-salvi.html", note: "Bento XVI explica a esperança cristã como fé que transforma o presente e enfrenta o sofrimento e a morte." },
@@ -27,7 +27,7 @@ export const FIDES_BIBLICAL_DEPTH_2 = {
       { heading: "Novo Testamento", subsections: [
         { heading: "Cristo é o Caminho", body: `Jesus chama discípulos para segui-lo e declara: Eu sou o Caminho, a Verdade e a Vida (Jo 14:1-6). A afirmação não apresenta apenas um mestre que ensina uma rota; identifica a mediação única do Filho que conduz ao Pai. Nos Evangelhos, seguir Jesus implica escutar sua Palavra, carregar a cruz e aprender sua forma de servir (Mc 8:34-38; Jo 13:12-17). Os discípulos de Emaús percorrem uma estrada de tristeza que se transforma quando Cristo interpreta as Escrituras e é reconhecido ao partir o pão (Lc 24:13-35). Palavra e liturgia acompanham o caminho da fé.` },
         { heading: "A Igreja peregrina e a iniciação cristã", body: `Atos chama os discípulos de pessoas do Caminho (At 9:2; 19:9.23; 24:14). A imagem indica uma vida inteira orientada por Cristo e vivida na comunhão apostólica. O Batismo é entrada sacramental na Páscoa; a formação cristã aprofunda ao longo da vida a graça recebida, sem transformar etapas pastorais em graus de superioridade espiritual. A Igreja peregrina caminha na história, sustentada pela Palavra, pelos sacramentos e pela caridade, até a pátria definitiva (Hb 11:13-16; Hb 12:1-3). Nenhum itinerário particular substitui a Igreja nem esgota a plenitude da vida cristã.` }
-      ]
+      ]}
     ],
     magisterium: [
       { title: "Lumen Gentium", reference: "nn. 48–51", url: "https://www.vatican.va/archive/hist_councils/ii_vatican_council/documents/vat-ii_const_19641121_lumen-gentium_po.html", note: "A Igreja peregrina, sua índole escatológica e a esperança da consumação em Cristo." },
@@ -46,7 +46,7 @@ export const FIDES_BIBLICAL_DEPTH_2 = {
       { heading: "Novo Testamento", subsections: [
         { heading: "A plenitude dos tempos em Jesus", body: `Paulo afirma que, chegada a plenitude dos tempos, Deus enviou seu Filho, nascido de mulher e sob a Lei (Gl 4:4-7). O cristianismo não separa Jesus da história de Israel nem o transforma em mito sem tempo: os Evangelhos situam sua vida em referências políticas, religiosas e geográficas concretas. A morte sob Pôncio Pilatos e a ressurreição ao terceiro dia pertencem ao núcleo da profissão de fé (1Cor 15:3-8). Em Cristo, a história da promessa chega ao seu centro, e a humanidade recebe acesso filial ao Pai.` },
         { heading: "A Igreja na história e a consumação", body: `O livro dos Atos acompanha a expansão do testemunho apostólico de Jerusalém até Roma. As cartas mostram comunidades concretas, com conflitos, perguntas e discernimento. A Igreja vive na história e nela serve ao Evangelho; não é idêntica a qualquer civilização, partido ou império. A leitura cristã da história exige discernimento: reconhece o pecado, agradece os sinais de graça e espera a consumação em que Cristo recapitulará todas as coisas (Ef 1:9-10; Ap 21:1-5). O tempo presente é lugar de missão, conversão e responsabilidade.` }
-      ]
+      ]}
     ],
     magisterium: [
       { title: "Dei Verbum", reference: "nn. 2–4 e 14–16", url: "https://www.vatican.va/archive/hist_councils/ii_vatican_council/documents/vat-ii_const_19651118_dei-verbum_po.html", note: "A Revelação se realiza por acontecimentos e palavras intimamente unidos; a antiga Aliança prepara a plenitude em Cristo." },
@@ -65,7 +65,7 @@ export const FIDES_BIBLICAL_DEPTH_2 = {
       { heading: "Novo Testamento", subsections: [
         { heading: "Jesus enfrenta o pecado e revela a misericórdia", body: `Jesus anuncia o Reino e chama os pecadores à conversão. Ao perdoar, não banaliza o mal: restitui à pessoa a possibilidade de uma vida nova e a chama a não pecar mais (Mc 2:1-12; Jo 8:1-11). Suas parábolas mostram a iniciativa de Deus que procura o perdido (Lc 15). A cruz revela simultaneamente a gravidade do pecado humano e a profundidade do amor divino: Cristo entrega-se por nós quando ainda éramos pecadores (Rm 5:6-11). O Evangelho não reduz o pecado a sofrimento psicológico nem usa a culpa para dominar; chama à verdade que liberta e reconcilia.` },
         { heading: "Pecado original, pecados pessoais e graça", body: `Paulo relaciona a entrada do pecado e da morte à solidariedade da humanidade em Adão, e contrapõe a essa condição a obediência de Cristo, novo Adão (Rm 5:12-21; 1Cor 15:21-22). A doutrina do pecado original não afirma que cada recém-nascido cometeu uma falta pessoal; descreve uma condição herdada, privação da santidade original, na qual todos necessitam da graça redentora. Os pecados pessoais são atos livres que podem ser veniais ou mortais, conforme matéria, conhecimento e consentimento. A Igreja anuncia a gravidade do mal para conduzir ao perdão, à reparação e à vida no Espírito, não ao desespero.` }
-      ]
+      ]}
     ],
     magisterium: [
       { title: "Catecismo da Igreja Católica", reference: "nn. 385–421; 1846–1876", url: "https://www.vatican.va/archive/cathechism_po/index_new/p1s2cap1_26-184_po.html", note: "A realidade do pecado, o pecado original, a misericórdia de Cristo e a distinção entre pecados." },
@@ -84,7 +84,7 @@ export const FIDES_BIBLICAL_DEPTH_2 = {
       { heading: "Novo Testamento", subsections: [
         { heading: "A graça aparece em Jesus Cristo", body: `O prólogo de João afirma que da plenitude do Verbo encarnado recebemos graça sobre graça (Jo 1:14-17). Jesus não vem premiar os que já são justos; procura os pecadores, cura os feridos e anuncia o Pai misericordioso. Paulo proclama que a justificação é dom: somos salvos pela graça, mediante a fé, não por obras de que possamos nos gloriar (Rm 3:21-26; Ef 2:1-10). Isso não torna as obras irrelevantes: fomos criados em Cristo para as boas obras. A graça antecede, acompanha e leva à plenitude a resposta livre; não é concorrente da liberdade, mas sua cura e elevação.` },
         { heading: "Graça habitual, graça atual e vida sacramental", body: `A tradição teológica distingue a graça santificante, dom estável que nos faz participar da vida divina, das graças atuais, auxílios de Deus para agir e perseverar. A justificação envolve perdão dos pecados, santificação e renovação interior; não é apenas uma declaração exterior sem transformação. Os sacramentos comunicam a graça de Cristo segundo a economia que Ele confiou à Igreja. Maria é saudada como cheia de graça porque a iniciativa divina a precede e a prepara para sua missão (Lc 1:28-38). A vida cristã inteira é resposta agradecida: ninguém se salva por mérito autônomo, e ninguém deve usar a graça como desculpa para permanecer no pecado (Rm 6:1-14).` }
-      ]
+      ]}
     ],
     magisterium: [
       { title: "Catecismo da Igreja Católica", reference: "nn. 1996–2005; 2010–2029", url: "https://www.vatican.va/archive/cathechism_po/index_new/p3s1cap3_1699-2051_po.html", note: "A graça como participação na vida divina, a justificação, o mérito cristão e a santidade." },
@@ -103,7 +103,7 @@ export const FIDES_BIBLICAL_DEPTH_2 = {
       { heading: "Novo Testamento", subsections: [
         { heading: "Cristo, único mediador e redentor", body: `O nome Jesus está ligado à missão de salvar seu povo dos pecados (Mt 1:21). O próprio Cristo declara que veio procurar e salvar o que estava perdido e dar a vida em resgate por muitos (Lc 19:10; Mc 10:45). A cruz é sacrifício único e livre do Filho; a ressurreição vence a morte e abre a nova criação. A salvação é trinitária: o Pai envia, o Filho realiza a redenção e o Espírito comunica seus frutos. A Igreja confessa Cristo como único mediador, sem negar que Deus possa conduzir à salvação, por caminhos conhecidos por Ele, aqueles que sem culpa não conhecem o Evangelho, mas procuram sinceramente a verdade e o bem (1Tm 2:4-6; At 4:12).` },
         { heading: "Justificação, santificação e consumação", body: `Paulo explica que somos justificados pela graça, mediante a fé, e incorporados à morte e ressurreição de Cristo no Batismo (Rm 3:21-28; Rm 6:3-11). A salvação não é somente perdão do passado: é libertação do pecado, adoção filial, santificação e esperança da vida eterna. Ela envolve a pessoa inteira — corpo e alma — e alcançará a criação, que geme aguardando a redenção (Rm 8:18-25). A Igreja é instrumento e serva dessa obra, anunciando a Palavra e celebrando os sacramentos; não é proprietária da salvação. O juízo final manifesta a verdade das obras e a justiça misericordiosa de Deus.` }
-      ]
+      ]}
     ],
     magisterium: [
       { title: "Catecismo da Igreja Católica", reference: "nn. 599–618; 976–1060; 1987–2029", url: "https://www.vatican.va/archive/cathechism_po/index_new/prima-pagina-cic_po.html", note: "A redenção em Cristo, a justificação, a ressurreição e a vida eterna." },
@@ -122,7 +122,7 @@ export const FIDES_BIBLICAL_DEPTH_2 = {
       { heading: "Novo Testamento", subsections: [
         { heading: "Jesus revela a misericórdia do Pai", body: `Jesus come com publicanos e pecadores, cura os doentes e conta parábolas sobre a alegria de encontrar o perdido (Mc 2:13-17; Lc 15). Na parábola do bom samaritano, a misericórdia torna-se ação que se aproxima, cuida e assume custos (Lc 10:25-37). Na cruz, Cristo não responde ao mal com vingança: entrega-se e pede perdão para os que o crucificam (Lc 23:34). A misericórdia cristã nasce da contemplação desse amor e não pode ser confundida com relativismo moral: Jesus acolhe a pessoa e a chama à vida nova.` },
         { heading: "A Igreja como testemunha e instrumento da misericórdia", body: `A Igreja recebeu o ministério da reconciliação e deve ser sinal da misericórdia que anuncia (2Cor 5:18-20). O perdão sacramental, as obras de misericórdia corporais e espirituais e a atenção às periferias da existência pertencem à mesma missão. A misericórdia não dispensa a verdade, a proteção das vítimas ou a responsabilidade pelos danos causados. Ela procura a conversão, repara o possível e abre futuro. O cristão é chamado a ser misericordioso como o Pai, reconhecendo que também vive do perdão recebido (Lc 6:36; Mt 18:21-35).` }
-      ]
+      ]}
     ],
     magisterium: [
       { title: "Dives in Misericordia", reference: "nn. 4–8 e 13–14", url: "https://www.vatican.va/content/john-paul-ii/pt/encyclicals/documents/hf_jp-ii_enc_30111980_dives-in-misericordia.html", note: "João Paulo II apresenta Cristo como revelação da misericórdia do Pai e relaciona misericórdia, conversão e dignidade humana." },
@@ -141,7 +141,7 @@ export const FIDES_BIBLICAL_DEPTH_2 = {
       { heading: "Novo Testamento", subsections: [
         { heading: "Jesus perdoa com autoridade divina", body: `Jesus anuncia o perdão dos pecados e manifesta sua autoridade ao curar o paralítico (Mc 2:1-12). Na cruz, assume a violência sem reproduzi-la e reza pelos que o ferem (Lc 23:34). A parábola do servo impiedoso mostra a incoerência de quem recebe misericórdia e se recusa a oferecê-la (Mt 18:21-35). No Pai-Nosso, pedimos que Deus perdoe nossas ofensas assim como perdoamos a quem nos ofendeu (Mt 6:9-15). O perdão cristão não é simples esforço de esquecer; é participação, pela graça, na reconciliação realizada por Cristo.` },
         { heading: "Perdão sacramental e reconciliação eclesial", body: `Ressuscitado, Jesus confia aos Apóstolos o ministério de perdoar os pecados no Espírito Santo (Jo 20:19-23). Paulo descreve a Igreja como servidora da reconciliação (2Cor 5:18-21). No sacramento da Penitência, o fiel manifesta o arrependimento, confessa os pecados, recebe a absolvição e é reconciliado com Deus e com a Igreja. A satisfação busca reparar a desordem e curar os efeitos do pecado; não compra o perdão. A reconciliação cristã inclui conversão, verdade, responsabilidade e caridade, evitando tanto o rigor sem misericórdia quanto a absolvição superficial sem mudança.` }
-      ]
+      ]}
     ],
     magisterium: [
       { title: "Catecismo da Igreja Católica", reference: "nn. 1422–1498", url: "https://www.vatican.va/archive/cathechism_po/index_new/p2s2cap2_1420-1532_po.html", note: "A conversão, os atos do penitente, a absolvição e os efeitos do sacramento da Penitência." },
@@ -160,7 +160,7 @@ export const FIDES_BIBLICAL_DEPTH_2 = {
       { heading: "Novo Testamento", subsections: [
         { heading: "Cristo reconcilia a humanidade com o Pai", body: `Jesus ensina que a reconciliação com o irmão é tão séria que deve preceder a oferta no altar (Mt 5:21-26). Sua cruz derruba a inimizade e cria um só povo, reconciliando judeus e gentios em seu corpo (Ef 2:11-22). Paulo proclama que Deus estava em Cristo reconciliando o mundo consigo e confiando à Igreja o ministério da reconciliação (2Cor 5:14-21). A iniciativa é divina: não somos nós que compramos a paz, mas recebemos a reconciliação e somos enviados a viver dela.` },
         { heading: "Dimensão sacramental e social", body: `O sacramento da Penitência reconcilia o fiel com Deus e com a Igreja; a Eucaristia exige e alimenta a unidade do Corpo de Cristo (1Cor 10:16-17; 11:17-34). A reconciliação também alcança relações e estruturas: requer pedir perdão, reparar danos quando possível, restituir o que foi injustamente tomado e construir paz. Não equivale a restabelecer automaticamente convivência ou confiança em situações de abuso; a segurança, a justiça e a proteção dos vulneráveis são exigências morais. A caridade procura a paz verdadeira, não uma aparência que encobre o mal.` }
-      ]
+      ]}
     ],
     magisterium: [
       { title: "Reconciliatio et Paenitentia", reference: "nn. 4–10 e 26–34", url: "https://www.vatican.va/content/john-paul-ii/pt/apost_exhortations/documents/hf_jp-ii_exh_02121984_reconciliatio-et-paenitentia.html", note: "A reconciliação com Deus, consigo, com os irmãos e com a criação; o ministério eclesial da reconciliação." },
@@ -179,7 +179,7 @@ export const FIDES_BIBLICAL_DEPTH_2 = {
       { heading: "Novo Testamento", subsections: [
         { heading: "Tudo foi criado por meio do Verbo", body: `O prólogo de João anuncia que tudo foi feito por meio do Verbo e que nele estava a vida (Jo 1:1-5). Paulo confessa Cristo como imagem do Deus invisível, primogênito de toda criatura, aquele em quem tudo foi criado e reconciliado (Cl 1:15-20). A criação encontra seu princípio e seu fim em Cristo; a Encarnação confirma que a matéria e a história podem ser assumidas pelo Filho. A salvação não consiste em fugir de um mundo mau, mas em libertar a criação da corrupção e conduzi-la à plenitude (Rm 8:18-25).` },
         { heading: "Nova criação e responsabilidade cristã", body: `A ressurreição de Cristo inaugura a nova criação; quem está nele é nova criatura (2Cor 5:17; Ap 21:1-5). A esperança cristã inclui novos céus e nova terra, sem confundir a criação com Deus nem desprezar sua bondade. O cuidado ambiental decorre da fé no Criador, da dignidade das pessoas — sobretudo pobres e vulneráveis — e da responsabilidade pelas gerações futuras. A ciência pode investigar os processos naturais; a teologia responde a perguntas sobre origem última, sentido e destino. Não é necessário opor fé e conhecimento científico quando se respeitam os âmbitos e métodos próprios.` }
-      ]
+      ]}
     ],
     magisterium: [
       { title: "Catecismo da Igreja Católica", reference: "nn. 279–354", url: "https://www.vatican.va/archive/cathechism_po/index_new/p1s2cap1_26-184_po.html", note: "A criação como obra da Trindade, bondade do mundo, providência e dignidade do ser humano." },
@@ -198,7 +198,7 @@ export const FIDES_BIBLICAL_DEPTH_2 = {
       { heading: "Novo Testamento", subsections: [
         { heading: "Jesus recebe e institui o Batismo", body: `Jesus é batizado por João no Jordão, não por precisar de purificação, mas para cumprir toda a justiça e solidarizar-se com os pecadores; o Pai o manifesta como Filho amado e o Espírito repousa sobre Ele (Mt 3:13-17). Depois da ressurreição, envia os discípulos a fazer discípulos de todos os povos, batizando em nome do Pai, do Filho e do Espírito Santo (Mt 28:16-20). O diálogo com Nicodemos relaciona o nascimento novo à água e ao Espírito (Jo 3:3-5). A missão apostólica anuncia conversão e Batismo para o perdão dos pecados (At 2:38-41).` },
         { heading: "Participação na Páscoa, caráter e incorporação à Igreja", body: `Paulo explica que pelo Batismo somos sepultados com Cristo para caminhar numa vida nova (Rm 6:3-11). O Batismo perdoa os pecados, regenera, incorpora à Igreja, imprime caráter sacramental e faz participar do sacerdócio comum dos fiéis. Não é repetido, porque configura a pessoa a Cristo de modo definitivo. A fé e a vida cristã devem crescer a partir desse dom; no caso das crianças, a graça é recebida na fé da Igreja e a família e a comunidade assumem responsabilidade por sua educação cristã. O Batismo é porta dos sacramentos e começo de uma existência pascal.` }
-      ]
+      ]}
     ],
     magisterium: [
       { title: "Catecismo da Igreja Católica", reference: "nn. 1213–1284", url: "https://www.vatican.va/archive/cathechism_po/index_new/p2s2cap1_1210-1419_po.html", note: "A instituição, os efeitos, o rito e a necessidade do Batismo." },
@@ -217,7 +217,7 @@ export const FIDES_BIBLICAL_DEPTH_2 = {
       { heading: "Novo Testamento", subsections: [
         { heading: "Cristo funda e reúne a Igreja", body: `Jesus chama os Doze, sinal da restauração de Israel, anuncia o Reino e promete edificar sua Igreja sobre a confissão apostólica (Mt 16:13-20; Mc 3:13-19). A Igreja nasce do mistério pascal e do dom do Espírito em Pentecostes (At 2:1-47). É povo de Deus, corpo de Cristo e templo do Espírito; essas imagens não competem, mas revelam dimensões complementares de uma única realidade. A Igreja é simultaneamente visível e espiritual: possui ministérios, sacramentos e estrutura histórica, e vive da graça que não vem de sua própria capacidade.` },
         { heading: "Apostolicidade, sacramentos e missão", body: `A Igreja permanece fundada no testemunho dos Apóstolos, guarda a Escritura e a Tradição, celebra os sacramentos e vive em comunhão com os bispos, sucessores dos Apóstolos. A Eucaristia edifica a unidade do Corpo, enquanto os carismas são dados para o bem comum (1Cor 10:16-17; 12:4-27). Nenhuma comunidade particular é a Igreja inteira ou pode separar-se da comunhão católica. A Igreja é santa pelo dom de Cristo e sempre necessitada de purificação em seus membros; é enviada a todos os povos para anunciar o Evangelho e servir a humanidade.` }
-      ]
+      ]}
     ],
     magisterium: [
       { title: "Lumen Gentium", reference: "nn. 1–17 e 18–29", url: "https://www.vatican.va/archive/hist_councils/ii_vatican_council/documents/vat-ii_const_19641121_lumen-gentium_po.html", note: "A natureza da Igreja, o povo de Deus, a hierarquia, os leigos e a missão universal." },
@@ -236,7 +236,7 @@ export const FIDES_BIBLICAL_DEPTH_2 = {
       { heading: "Novo Testamento", subsections: [
         { heading: "Jesus entra na morte e a vence", body: `Diante do túmulo de Lázaro, Jesus chora e se apresenta como ressurreição e vida (Jo 11:17-44). Sua compaixão não é encenação: o Filho assume verdadeiramente a condição humana e atravessa a morte. Na cruz, entrega o espírito; no terceiro dia, ressuscita corporalmente. A Páscoa não é o retorno de Jesus à vida mortal anterior, mas a transformação gloriosa de sua humanidade. Paulo proclama que o último inimigo a ser destruído será a morte (1Cor 15:20-28). A vitória cristã não nega o luto, mas impede que a morte seja interpretada como aniquilação definitiva da esperança.` },
         { heading: "Morte cristã, juízo e ressurreição da carne", body: `O cristão vive a morte unido a Cristo pelo Batismo e espera a ressurreição do corpo. A Igreja distingue a morte corporal da separação definitiva de Deus: após a morte, a pessoa comparece diante do juízo particular, e aguarda a consumação na ressurreição final. A alma espiritual não se dissolve no universo; a esperança é pessoal e corporal. A oração pelos falecidos expressa a comunhão dos santos e a caridade que não termina com a morte. A Igreja acompanha o luto com as exéquias, proclamando a Páscoa de Cristo e confiando os mortos à misericórdia divina.` }
-      ]
+      ]}
     ],
     magisterium: [
       { title: "Catecismo da Igreja Católica", reference: "nn. 1005–1060", url: "https://www.vatican.va/archive/cathechism_po/index_new/p1s2cap3_683-1065_po.html", note: "O sentido cristão da morte, o juízo particular, o céu, o purgatório, o inferno e a ressurreição final." },
