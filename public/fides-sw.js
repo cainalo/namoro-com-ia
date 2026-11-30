@@ -1,4 +1,4 @@
-const CACHE_NAME = "fides-et-oratio-static-v3";
+const CACHE_NAME = "fides-et-oratio-static-v4";
 const OFFLINE_URL = "/offline.html";
 const PRE_CACHE_URLS = [
   "/",
@@ -7,6 +7,7 @@ const PRE_CACHE_URLS = [
   "/manifest.webmanifest",
   "/bible/index.json",
   "/bible/credits.json",
+  "/bible/study-notes.json",
   "/bible/LICENSE-CC0.txt",
   "/bible/volume-1.json",
   "/bible/volume-2.json",

@@ -184,10 +184,12 @@ jobs:
             - Pacote Android: br.com.fidesetoratio.app
             - Interface e assets web empacotados dentro do APK.
             - Autenticação individual por e-mail e senha com Supabase Auth.
-            - Navegação principal: Início, Bíblia (73 livros offline), Biblioteca, Liturgia, Orações e Salvos.
-            - Bíblia completa integrada ao APK: 73 livros, 1.334 capítulos e 35.816 versículos.
-            - Liturgia Diária do Brasil: calendário, celebrações e referências das leituras de 2026 e 2027, com passagens bíblicas incluídas offline.
-            - Liturgia das Horas: guia das horas canônicas e ligação à edição brasileira disponível na fonte indicada.
+            - Navegação principal: Início, Bíblia (73 livros offline), Biblioteca, Liturgia diária, Orações, Caminho Neocatecumenal e Salvos.
+            - Bíblia integrada ao APK: 73 livros, 1.334 capítulos e 35.816 versículos; inclui notas editoriais selecionadas e busca online de comentários históricos disponíveis.
+            - Referências cruzadas auxiliares identificadas como OpenBible / Treasury of Scripture Knowledge; o Fides não reproduz o aparato protegido da Bíblia de Jerusalém.
+            - Liturgia: calendário diário do Brasil e referências das leituras de 2026 e 2027. Esta versão não inclui uma adaptação da Liturgia das Horas.
+            - Terço guiado: sequência linear em tela dedicada, com mistérios determinados automaticamente pelo dia da semana.
+            - Caminho Neocatecumenal: catálogo Ressuscitou por etapa, ligado ao portal oficial, e planejador local de celebrações com quatro leituras e cinco cantos.
             - Verificação de novas versões dentro do aplicativo; download do APK, conferência SHA-256 e instalação confirmada pelo Android.
             - SystemBars do Capacitor inicia oculto, usa insets nativos e revela as barras temporariamente por gesto do sistema.
             - Campos de texto usam o redimensionamento nativo adjustResize; o Android e o SystemBars adaptam a área da WebView ao teclado, sem reposicionamento manual por JavaScript.
