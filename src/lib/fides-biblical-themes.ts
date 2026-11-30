@@ -1,3 +1,17 @@
+import { FIDES_BIBLICAL_DEPTH_1 } from "./fides-biblical-depth-1";
+import { FIDES_BIBLICAL_DEPTH_2 } from "./fides-biblical-depth-2";
+import { FIDES_BIBLICAL_DEPTH_3 } from "./fides-biblical-depth-3";
+
+export type FidesStudySource = {
+  title?: string;
+  author?: string;
+  work?: string;
+  reference: string;
+  url: string;
+  note: string;
+  quotation?: string;
+};
+
 export type FidesTheme = {
   id: string;
   title: string;
@@ -5,17 +19,23 @@ export type FidesTheme = {
   duration: string;
   reference: string;
   summary: string;
-  sections: { heading: string; body: string }[];
+  sections: readonly {
+    heading: string;
+    body?: string;
+    subsections?: readonly { heading: string; body: string }[];
+  }[];
   source: string;
   sourceLabel: string;
   keywords: string[];
+  magisterium?: readonly FidesStudySource[];
+  tradition?: readonly FidesStudySource[];
   video?: { id: string; title: string; source: string; note: string };
 };
 
 const CATECHISM = "https://www.vatican.va/archive/cathechism_po/index_new/prima-pagina-cic_po.html";
 const WAY_HISTORY = "https://neocatechumenaleiter.org/pt-br/historia/inicios-do-caminho/";
 
-export const FIDES_BIBLICAL_THEMES: FidesTheme[] = [
+const FIDES_BIBLICAL_THEMES_BASE: FidesTheme[] = [
   {
     id: "alianca", title: "Aliança", category: "Tema bíblico", duration: "15–20 min",
     reference: "Gn 9:8-17 · Gn 15:1-21 · Ex 24:3-8 · Jr 31:31-34 · Hb 8:6-13",
@@ -572,6 +592,18 @@ export const FIDES_BIBLICAL_THEMES: FidesTheme[] = [
   }
 
 ];
+
+
+const FIDES_BIBLICAL_DEPTHS: Record<string, Partial<Pick<FidesTheme, "sections" | "magisterium" | "tradition">>> = {
+  ...FIDES_BIBLICAL_DEPTH_1,
+  ...FIDES_BIBLICAL_DEPTH_2,
+  ...FIDES_BIBLICAL_DEPTH_3,
+};
+
+export const FIDES_BIBLICAL_THEMES: FidesTheme[] = FIDES_BIBLICAL_THEMES_BASE.map((theme) => ({
+  ...theme,
+  ...(FIDES_BIBLICAL_DEPTHS[theme.id] ?? {}),
+}));
 
 export const BIBLE_THEME_TERMS: { id: string; label: string; terms: string[] }[] =
   FIDES_BIBLICAL_THEMES.map(({ id, title, keywords }) => ({
