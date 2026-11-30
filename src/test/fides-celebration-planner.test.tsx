@@ -61,6 +61,6 @@ describe("preparação da celebração", () => {
 
     expect(await screen.findByText("Roteiro antigo")).toBeInTheDocument();
     expect(screen.getAllByPlaceholderText("Nome da pessoa").length).toBeGreaterThan(0);
-    expect(screen.getAllByLabelText("Capítulo").length).toBe(3);
+    expect(screen.getAllByLabelText("Capítulo").length).toBe(4);
   });
 });
