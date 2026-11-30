@@ -3,20 +3,17 @@ import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChevronRight, MoonStar, 
 
 type LiturgicalDay = {
   date: string;
-  season: { name: { "pt-BR": string } };
+  season: { code: string; name: { "pt-BR": string } };
   celebration: { title: { "pt-BR": string }; rank: { name: { "pt-BR": string } }; color: string };
   readings: { id: string; citation: string }[];
 };
 type LiturgicalYear = { days: LiturgicalDay[] };
 
 const SLIDE_INTERVAL = 7200;
-const HOUR_SCHEDULE = [
-  { hour: 6, minute: 0, name: "Laudes", description: "Consagre a manhã ao Senhor." },
-  { hour: 9, minute: 0, name: "Hora Média · Terça", description: "Interrompa o trabalho e recorde a presença de Deus." },
-  { hour: 12, minute: 0, name: "Hora Média · Sexta", description: "Faça uma pausa para a oração do meio-dia." },
-  { hour: 15, minute: 0, name: "Hora Média · Nona", description: "Recorde a Paixão do Senhor." },
-  { hour: 18, minute: 0, name: "Vésperas", description: "Agradeça a Deus pelo dia que termina." },
-  { hour: 21, minute: 0, name: "Completas", description: "Entregue a noite e o descanso a Deus." }
+const PRAYER_MOMENTS = [
+  { hour: 6, minute: 0 },
+  { hour: 12, minute: 0 },
+  { hour: 18, minute: 0 }
 ];
 
 function getBrazilNow() {
@@ -32,17 +29,24 @@ function dateLabel(value: string) {
   return new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })
     .format(new Date(Date.UTC(year, month - 1, day, 12)));
 }
-function nextHour(now: ReturnType<typeof getBrazilNow>) {
+function nextPrayer(now: ReturnType<typeof getBrazilNow>) {
   const current = now.hour * 60 + now.minute;
-  return HOUR_SCHEDULE.find((item) => item.hour * 60 + item.minute > current) ?? HOUR_SCHEDULE[0];
+  const next = PRAYER_MOMENTS.find((item) => item.hour * 60 + item.minute > current) ?? PRAYER_MOMENTS[0];
+  return { ...next, tomorrow: current >= 18 * 60 };
+}
+function isEasterSeason(code: string | undefined) {
+  const value = (code ?? "").toLocaleLowerCase("en-US");
+  return value.includes("easter") || value.includes("paschal") || value.includes("pascoa");
 }
 
 export function FidesDailyCarousel({
   onOpenLiturgy,
-  onOpenBible
+  onOpenBible,
+  onOpenPrayer
 }: {
   onOpenLiturgy: () => void;
   onOpenBible: (reference: string) => void;
+  onOpenPrayer: (prayerId: string) => void;
 }) {
   const now = getBrazilNow();
   const year = Number(now.date.slice(0, 4));
@@ -51,7 +55,10 @@ export function FidesDailyCarousel({
   const [paused, setPaused] = useState(false);
   const day = useMemo(() => calendar?.days.find((item) => item.date === now.date) ?? null, [calendar, now.date]);
   const gospel = day?.readings.find((item) => item.id === "gospel") ?? day?.readings[day.readings.length - 1];
-  const upcoming = nextHour(now);
+  const upcoming = nextPrayer(now);
+  const easter = isEasterSeason(day?.season.code);
+  const prayerId = easter ? "regina-caeli" : "angelus";
+  const prayerName = easter ? "Regina Caeli" : "Angelus";
   const slides = [
     { id: "day", label: "A IGREJA HOJE" },
     { id: "hour", label: "RITMO DE ORAÇÃO" },
@@ -91,11 +98,17 @@ export function FidesDailyCarousel({
           <button type="button" onClick={onOpenLiturgy}>Ver liturgia de hoje <ChevronRight size={16} /></button>
         </article>
         <article className="fides-daily-slide fides-daily-slide-hours">
-          <div className="fides-daily-slide-top"><span>{slides[1].label}</span><MoonStar size={18} /></div>
-          <p className="fides-daily-kicker">PRÓXIMA HORA DE ORAÇÃO · {String(upcoming.hour).padStart(2, "0")}:{String(upcoming.minute).padStart(2, "0")}</p>
-          <h2>{upcoming.name}</h2>
-          <p>{upcoming.description} A oração da Igreja santifica o tempo e une nossa voz à oração de Cristo.</p>
-          <button type="button" onClick={onOpenLiturgy}>Abrir a Liturgia das Horas <ChevronRight size={16} /></button>
+          <div className="fides-daily-slide-top"><span>{slides[1].label}</span><Sun size={18} /></div>
+          <p className="fides-daily-kicker">
+            PRÓXIMO HORÁRIO TRADICIONAL · {String(upcoming.hour).padStart(2, "0")}:{String(upcoming.minute).padStart(2, "0")}{upcoming.tomorrow ? " · AMANHÃ" : ""}
+          </p>
+          <h2>{prayerName}</h2>
+          <p>
+            {easter
+              ? "No Tempo Pascal, a antífona mariana pascal substitui o Angelus. Reze com a Igreja a alegria da Ressurreição."
+              : "Recorde o mistério da Encarnação às 6h, ao meio-dia ou às 18h, unindo sua oração à tradição da Igreja."}
+          </p>
+          <button type="button" onClick={() => onOpenPrayer(prayerId)}>Rezar agora <ChevronRight size={16} /></button>
           <span className="fides-daily-watermark"><Sun size={110} /></span>
         </article>
         <article className="fides-daily-slide fides-daily-slide-word">
