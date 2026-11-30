@@ -28,14 +28,29 @@ type BibleBookData = BibleBookIndex & { chapters: Record<string, BibleVerse[]> }
 type BibleVolume = { volume: number; books: BibleBookData[] };
 type SearchResult = { bookId: string; chapter: number; verse: number; reference: string; text: string };
 type PassageRef = { bookId: string; chapter: number; verse: number };
+type BibleStudyNote = {
+  id: string; bookId: string; chapter: number; start: number; end: number;
+  title: string; comment: string; tradition: string; catechism: string;
+  catechismUrl: string; parallels: { label: string; reference: string }[];
+};
 
 const LAST_LOCATION_KEY = "fides:bible:last-location";
 const REQUESTED_REFERENCE_KEY = "fides:bible:requested-reference";
 
 const BOOK_ALIASES: Record<string, string> = {
+  gn:"GEN", ex:"EXO", lv:"LEV", nm:"NUM", dt:"DEU", js:"JOS", jz:"JDG", rt:"RUT",
+  "1 sm":"1SA", "2 sm":"2SA", "1 rs":"1KI", "2 rs":"2KI", "1 cr":"1CH", "2 cr":"2CH",
+  esd:"EZR", ne:"NEH", tb:"TOB", jt:"JDT", est:"EST", "1 mc":"1MA", "2 mc":"2MA",
+  sl:"PSA", pv:"PRO", ecl:"ECC", ct:"SNG", sb:"WIS", eclo:"SIR", is:"ISA", jr:"JER",
+  lm:"LAM", br:"BAR", ez:"EZE", dn:"DAN", os:"HOS", jl:"JOE", am:"AMO", abd:"OBA",
+  jn:"JON", mq:"MIC", na:"NAH", hab:"HAB", sf:"ZEP", ag:"HAG", zc:"ZEC", ml:"MAL",
+  mt:"MAT", mc:"MRK", lc:"LUK", jo:"JHN", at:"ACT", rm:"ROM", "1 cor":"1CO", "2 cor":"2CO",
+  gl:"GAL", ef:"EPH", fl:"PHP", cl:"COL", "1 ts":"1TH", "2 ts":"2TH", "1 tm":"1TI",
+  "2 tm":"2TI", tt:"TIT", fm:"PHM", hb:"HEB", tg:"JAS", "1 pd":"1PE", "2 pd":"2PE",
+  "1 jo":"1JN", "2 jo":"2JN", "3 jo":"3JN", jd:"JUD", ap:"REV",
   gen:"GEN", genesis:"GEN", genesisbook:"GEN",
-  ex:"EXO", exod:"EXO", exodus:"EXO",
-  lev:"LEV", leviticus:"LEV",
+  exod:"EXO", exodus:"EXO",
+  leviticus:"LEV",
   num:"NUM", numbers:"NUM",
   deut:"DEU", deuteronomy:"DEU",
   josh:"JOS", joshua:"JOS",
@@ -43,69 +58,36 @@ const BOOK_ALIASES: Record<string, string> = {
   ruth:"RUT", rut:"RUT",
   "1 sam":"1SA", "1 samuel":"1SA", "1sm":"1SA",
   "2 sam":"2SA", "2 samuel":"2SA", "2sm":"2SA",
-  "1 kings":"1KI", "1 kgs":"1KI", "1 rs":"1KI", "1 reis":"1KI",
-  "2 kings":"2KI", "2 kgs":"2KI", "2 rs":"2KI", "2 reis":"2KI",
-  "1 chr":"1CH", "1 chron":"1CH", "1 cr":"1CH",
-  "2 chr":"2CH", "2 chron":"2CH", "2 cr":"2CH",
-  ezra:"EZR", ezr:"EZR",
-  neh:"NEH", nehemiah:"NEH",
-  tob:"TOB", tobit:"TOB",
-  jdt:"JDT", judith:"JDT",
-  esth:"EST", esther:"EST",
-  "1 macc":"1MA", "1 mac":"1MA", "1 mc":"1MA",
-  "2 macc":"2MA", "2 mac":"2MA", "2 mc":"2MA",
-  job:"JOB",
+  "1 kings":"1KI", "1 kgs":"1KI", "1 reis":"1KI",
+  "2 kings":"2KI", "2 kgs":"2KI", "2 reis":"2KI",
+  "1 chr":"1CH", "1 chron":"1CH", "1 crônicas":"1CH",
+  "2 chr":"2CH", "2 chron":"2CH", "2 crônicas":"2CH",
+  ezra:"EZR", ezr:"EZR", nehemiah:"NEH",
+  tob:"TOB", tobit:"TOB", jdt:"JDT", judith:"JDT",
+  esth:"EST", esther:"EST", "1 macc":"1MA", "1 mac":"1MA",
+  "2 macc":"2MA", "2 mac":"2MA", job:"JOB",
   ps:"PSA", psa:"PSA", psalm:"PSA", psalms:"PSA",
-  prov:"PRO", proverbs:"PRO",
-  eccl:"ECC", ecclesiastes:"ECC", qoh:"ECC",
+  prov:"PRO", proverbs:"PRO", ecclesiastes:"ECC", qoh:"ECC",
   song:"SNG", cant:"SNG", "song of songs":"SNG", canticles:"SNG",
-  wis:"WIS", wisdom:"WIS",
-  sir:"SIR", sirach:"SIR", ecclus:"SIR",
-  isa:"ISA", isaiah:"ISA",
-  jer:"JER", jeremiah:"JER",
-  lam:"LAM", lamentations:"LAM",
-  bar:"BAR", baruch:"BAR",
-  ezek:"EZE", ezekiel:"EZE", eze:"EZE",
-  dan:"DAN", daniel:"DAN",
-  hos:"HOS", hosea:"HOS",
-  joel:"JOE", joe:"JOE",
-  amos:"AMO", amo:"AMO",
-  obad:"OBA", obadiah:"OBA",
-  jonah:"JON", jon:"JON",
-  mic:"MIC", micah:"MIC",
-  nah:"NAH", nahum:"NAH",
-  hab:"HAB", habakkuk:"HAB",
-  zeph:"ZEP", zephaniah:"ZEP",
-  hag:"HAG", haggai:"HAG",
-  zech:"ZEC", zechariah:"ZEC",
-  mal:"MAL", malachi:"MAL",
-  matt:"MAT", mt:"MAT", matthew:"MAT",
-  mark:"MRK", mrk:"MRK", mk:"MRK",
-  luke:"LUK", lk:"LUK", luk:"LUK",
-  john:"JHN", jn:"JHN", jhn:"JHN",
-  acts:"ACT", act:"ACT",
-  rom:"ROM", romans:"ROM",
-  "1 cor":"1CO", "1 corinthians":"1CO",
-  "2 cor":"2CO", "2 corinthians":"2CO",
-  gal:"GAL", galatians:"GAL",
-  eph:"EPH", ephesians:"EPH",
-  phil:"PHP", philippians:"PHP", php:"PHP",
-  col:"COL", colossians:"COL",
-  "1 thess":"1TH", "1 thessalonians":"1TH",
-  "2 thess":"2TH", "2 thessalonians":"2TH",
-  "1 tim":"1TI", "1 timothy":"1TI",
-  "2 tim":"2TI", "2 timothy":"2TI",
-  tit:"TIT", titus:"TIT",
-  phlm:"PHM", philemon:"PHM", phm:"PHM",
-  heb:"HEB", hebrews:"HEB",
-  jas:"JAS", james:"JAS",
-  "1 pet":"1PE", "1 peter":"1PE",
-  "2 pet":"2PE", "2 peter":"2PE",
-  "1 john":"1JN", "1 jn":"1JN", "1 jo":"1JN",
-  "2 john":"2JN", "2 jn":"2JN", "2 jo":"2JN",
-  "3 john":"3JN", "3 jn":"3JN", "3 jo":"3JN",
-  jude:"JUD", jud:"JUD",
-  rev:"REV", revelation:"REV", apocalypse:"REV"
+  wis:"WIS", wisdom:"WIS", sir:"SIR", sirach:"SIR", ecclus:"SIR",
+  isa:"ISA", isaiah:"ISA", jer:"JER", jeremiah:"JER", lam:"LAM", lamentations:"LAM",
+  bar:"BAR", baruch:"BAR", ezek:"EZE", ezekiel:"EZE", eze:"EZE", dan:"DAN", daniel:"DAN",
+  hos:"HOS", hosea:"HOS", joel:"JOE", joe:"JOE", amos:"AMO", amo:"AMO",
+  obad:"OBA", obadiah:"OBA", jonah:"JON", jon:"JON", mic:"MIC", micah:"MIC",
+  nah:"NAH", nahum:"NAH", habakkuk:"HAB", zeph:"ZEP", zephaniah:"ZEP",
+  hag:"HAG", haggai:"HAG", zech:"ZEC", zechariah:"ZEC", mal:"MAL", malachi:"MAL",
+  matt:"MAT", matthew:"MAT", mark:"MRK", mrk:"MRK", mk:"MRK",
+  luke:"LUK", lk:"LUK", luk:"LUK", john:"JHN", jn:"JHN", jhn:"JHN",
+  acts:"ACT", act:"ACT", rom:"ROM", romans:"ROM",
+  "1 corinthians":"1CO", "2 corinthians":"2CO", gal:"GAL", galatians:"GAL",
+  eph:"EPH", ephesians:"EPH", phil:"PHP", philippians:"PHP", php:"PHP",
+  col:"COL", colossians:"COL", "1 thess":"1TH", "1 thessalonians":"1TH",
+  "2 thess":"2TH", "2 thessalonians":"2TH", "1 tim":"1TI", "1 timothy":"1TI",
+  "2 tim":"2TI", "2 timothy":"2TI", tit:"TIT", titus:"TIT",
+  phlm:"PHM", philemon:"PHM", phm:"PHM", heb:"HEB", hebrews:"HEB",
+  jas:"JAS", james:"JAS", "1 pet":"1PE", "1 peter":"1PE", "2 pet":"2PE", "2 peter":"2PE",
+  "1 john":"1JN", "1 jn":"1JN", "2 john":"2JN", "2 jn":"2JN", "3 john":"3JN", "3 jn":"3JN",
+  jude:"JUD", jud:"JUD", rev:"REV", revelation:"REV", apocalypse:"REV"
 };
 
 function normalize(value: string) {
@@ -128,7 +110,7 @@ function vulgatePsalmNumber(hebrewNumber: number, verse: number) {
 
 function parsePassageReference(reference: string): PassageRef | null {
   const input = reference.replace(/[–—]/g, "-").trim();
-  const match = /^(.+?)\s+(\d+):(\d+)/.exec(input);
+  const match = /^(.+?)\s+(\d+)[:,](\d+)/.exec(input);
   if (!match) return null;
   const key = normalizeReferenceBook(match[1]);
   const bookId = BOOK_ALIASES[key];
@@ -162,6 +144,9 @@ export function FidesBibleLibrary({
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState("");
   const [searchPanelOpen, setSearchPanelOpen] = useState(false);
+  const [studyNotes, setStudyNotes] = useState<BibleStudyNote[]>([]);
+  const [selectionStart, setSelectionStart] = useState<number | null>(null);
+  const [selectionEnd, setSelectionEnd] = useState<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -200,6 +185,18 @@ export function FidesBibleLibrary({
       .catch((error: unknown) => {
         if (active) setLoadError(error instanceof Error ? error.message : "Não foi possível abrir o índice bíblico.");
       });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/bible/study-notes.json", { cache: "force-cache" })
+      .then(async (response) => {
+        if (!response.ok) return [] as BibleStudyNote[];
+        return await response.json() as BibleStudyNote[];
+      })
+      .then((notes) => { if (active) setStudyNotes(notes); })
+      .catch(() => { if (active) setStudyNotes([]); });
     return () => { active = false; };
   }, []);
 
@@ -248,6 +245,39 @@ export function FidesBibleLibrary({
   const verses = selectedBookData?.chapters[String(selectedChapter)] ?? [];
   const chapterFavoriteId = selectedBook ? "bible:" + selectedBook.id + "-" + selectedChapter : "";
   const isFavorite = chapterFavoriteId ? favoriteIds.includes(chapterFavoriteId) : false;
+  const selectedVerseRange = selectionStart === null ? null : {
+    start: Math.min(selectionStart, selectionEnd ?? selectionStart),
+    end: Math.max(selectionStart, selectionEnd ?? selectionStart),
+  };
+  const matchingStudyNotes = useMemo(() => {
+    if (!selectedVerseRange) return [];
+    return studyNotes.filter((note) =>
+      note.bookId === selectedBookId &&
+      note.chapter === selectedChapter &&
+      note.start <= selectedVerseRange.end &&
+      note.end >= selectedVerseRange.start
+    );
+  }, [studyNotes, selectedBookId, selectedChapter, selectedVerseRange?.start, selectedVerseRange?.end]);
+
+  function selectVerse(verse: number) {
+    if (selectionStart === null || selectionEnd !== null) {
+      setSelectionStart(verse);
+      setSelectionEnd(null);
+    } else {
+      setSelectionEnd(verse);
+    }
+  }
+  function openParallel(reference: string) {
+    const parsed = parsePassageReference(reference);
+    if (!parsed) return;
+    setSelectedBookId(parsed.bookId);
+    setSelectedChapter(parsed.chapter);
+    setTargetVerse(parsed.verse);
+    setSelectionStart(null);
+    setSelectionEnd(null);
+    setReaderOpen(true);
+    setLoadError("");
+  }
 
   const visibleBooks = useMemo(() => (index?.books ?? []).filter((book) =>
     book.testament === testamentFilter &&
@@ -352,17 +382,46 @@ export function FidesBibleLibrary({
             <h1>{selectedBook.name}</h1>
             <div className="fides-bible-chapter-row">
               <span>Capítulo</span>
-              <select aria-label="Selecionar capítulo" value={selectedChapter} onChange={(event) => { setSelectedChapter(Number(event.target.value)); setTargetVerse(null); }}>
+              <select aria-label="Selecionar capítulo" value={selectedChapter} onChange={(event) => { setSelectedChapter(Number(event.target.value)); setTargetVerse(null); setSelectionStart(null); setSelectionEnd(null); }}>
                 {Array.from({ length: selectedBook.chaptersCount }, (_, i) => i + 1).map((chapter) => <option key={chapter} value={chapter}>{chapter}</option>)}
               </select>
               <span className="fides-bible-reference">{selectedBook.abbrev} {selectedChapter}</span>
             </div>
           </div>
-          {loadingVolume && !verses.length ? <div className="fides-bible-loading">Abrindo capítulo…</div> : <div className="fides-bible-verses">{verses.map((verse) => <p key={verse.v} id={"fides-bible-verse-" + verse.v} className={targetVerse === verse.v ? "is-target" : ""}><sup>{verse.v}</sup>{verse.t}</p>)}</div>}
+          {loadingVolume && !verses.length ? <div className="fides-bible-loading">Abrindo capítulo…</div> : <div className="fides-bible-verses">{verses.map((verse) => {
+            const selected = selectedVerseRange !== null && verse.v >= selectedVerseRange.start && verse.v <= selectedVerseRange.end;
+            return <button type="button" key={verse.v} id={"fides-bible-verse-" + verse.v}
+              className={"fides-bible-verse" + (targetVerse === verse.v ? " is-target" : "") + (selected ? " is-selected" : "")}
+              aria-pressed={selected}
+              onClick={() => selectVerse(verse.v)}
+              title="Toque para selecionar este versículo; toque em outro para selecionar um intervalo">
+              <sup>{verse.v}</sup><span>{verse.t}</span>
+            </button>;
+          })}</div>}
+          {selectedVerseRange && <aside className="fides-bible-study-panel">
+            <div className="fides-bible-study-head">
+              <div><span className="fides-overline">ANOTAÇÕES E PARALELOS</span><h3>{selectedBook.abbrev} {selectedChapter}:{selectedVerseRange.start}{selectedVerseRange.end > selectedVerseRange.start ? "–" + selectedVerseRange.end : ""}</h3></div>
+              <button type="button" onClick={() => { setSelectionStart(null); setSelectionEnd(null); }} aria-label="Limpar seleção">Limpar</button>
+            </div>
+            <p className="fides-bible-selection-help">{selectionEnd === null ? "Versículo selecionado. Toque em outro versículo para formar um intervalo." : "Intervalo selecionado. As notas abaixo mostram referências que se relacionam com esta passagem."}</p>
+            {matchingStudyNotes.length === 0
+              ? <div className="fides-bible-note-empty"><strong>Nota editorial ainda não disponível para este trecho.</strong><p>Este primeiro acervo reúne comentários e paralelos de passagens centrais. A ausência de nota aqui não significa ausência de interpretação na Tradição; use a pesquisa e as referências do Catecismo para continuar o estudo.</p><a href="https://www.vatican.va/archive/cathechism_po/index_new/prima-pagina-cic_po.html" target="_blank" rel="noreferrer">Consultar o Catecismo da Igreja Católica</a></div>
+              : matchingStudyNotes.map((note) => <article className="fides-bible-study-note" key={note.id}>
+                <h4>{note.title}</h4>
+                <p>{note.comment}</p>
+                <p className="fides-bible-tradition-note">{note.tradition}</p>
+                <small>{note.catechism}</small>
+                <a href={note.catechismUrl} target="_blank" rel="noreferrer">Aprofundar no Catecismo</a>
+                <div className="fides-bible-parallels"><strong>Passagens paralelas</strong>
+                  {note.parallels.map((parallel) => <button type="button" key={parallel.reference} onClick={() => openParallel(parallel.reference)}>{parallel.label} <ArrowRight size={13} /></button>)}
+                </div>
+              </article>)}
+            <small className="fides-bible-notes-disclaimer">Acervo inicial de notas editoriais; textos de síntese próprios, não citações literais de autores patrísticos ou documentos.</small>
+          </aside>}
           {loadError && <p className="fides-bible-error">{loadError}</p>}
           <div className="fides-bible-chapter-nav">
-            <button type="button" disabled={selectedChapter <= 1} onClick={() => { setSelectedChapter((value) => value - 1); setTargetVerse(null); }}><ArrowLeft size={16} /> Anterior</button>
-            <button type="button" disabled={selectedChapter >= selectedBook.chaptersCount} onClick={() => { setSelectedChapter((value) => value + 1); setTargetVerse(null); }}>Próximo <ArrowRight size={16} /></button>
+            <button type="button" disabled={selectedChapter <= 1} onClick={() => { setSelectedChapter((value) => value - 1); setTargetVerse(null); setSelectionStart(null); setSelectionEnd(null); }}><ArrowLeft size={16} /> Anterior</button>
+            <button type="button" disabled={selectedChapter >= selectedBook.chaptersCount} onClick={() => { setSelectedChapter((value) => value + 1); setTargetVerse(null); setSelectionStart(null); setSelectionEnd(null); }}>Próximo <ArrowRight size={16} /></button>
           </div>
         </div>
         <p className="fides-bible-source-note">Tradução histórica do Pe. Manuel de Matos Soares, a partir da Vulgata Sixto-Clementina. A transcrição digital tem correções de OCR assistidas por IA; confira a nota de edição abaixo.</p>
