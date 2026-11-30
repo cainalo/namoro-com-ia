@@ -239,8 +239,7 @@ export const FIDES_BIBLICAL_THEMES: FidesTheme[] = [
       { heading: "Para aprofundar", body: "Leia At 2:42-47 e At 4:32-35, e consulte a história institucional publicada no portal oficial do Caminho. Observe como a Palavra, a fração do pão e a comunhão aparecem juntas no testemunho apostólico. A história de uma realidade eclesial deve ser estudada com fontes primárias, datas verificáveis e atenção ao contexto." }
     ],
     source: WAY_HISTORY, sourceLabel: "História oficial do Caminho Neocatecumenal"
-  }
-
+  },
   {
     id: "pecado", title: "Pecado", category: "Tema bíblico", duration: "18–22 min",
     reference: "Gn 3:1-19 · Sl 51:1-19 · Is 1:2-20 · Mc 2:1-12 · Rm 5:12-21 · 1Jo 1:5-10",
