@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChevronRight, MoonStar, Sun } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChevronRight, Sun } from "lucide-react";
 
 type LiturgicalDay = {
   date: string;
@@ -84,10 +84,8 @@ export function FidesDailyCarousel({
     return () => window.clearInterval(timer);
   }, [paused, slides.length]);
 
-  const currentSlide = slides[activeIndex];
-
   return (
-    <section className="fides-daily-carousel" aria-label="Painel do dia" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)}>
+    <section className="fides-daily-carousel fides-daily-carousel-hero" aria-label="Painel do dia" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)}>
       <div className="fides-daily-carousel-track" style={{ transform: "translateX(-" + activeIndex * 100 + "%)" }}>
         <article className="fides-daily-slide fides-daily-slide-feast">
           <div className="fides-daily-slide-top"><span>{slides[0].label}</span><CalendarDays size={18} /></div>
