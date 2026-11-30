@@ -321,6 +321,7 @@ function FidesPasswordRecovery({ onComplete }: { onComplete: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [saved, setSaved] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -340,7 +341,7 @@ function FidesPasswordRecovery({ onComplete }: { onComplete: () => void }) {
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) throw updateError;
       setNotice("Senha atualizada. Você já pode continuar seus estudos e orações.");
-      onComplete();
+      setSaved(true);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Não foi possível atualizar a senha.");
     } finally {
@@ -355,7 +356,7 @@ function FidesPasswordRecovery({ onComplete }: { onComplete: () => void }) {
         <span className="fides-overline">SEGURANÇA DA CONTA</span>
         <h1>Crie uma nova senha.</h1>
         <p>Escolha uma senha de pelo menos oito caracteres para voltar à sua conta.</p>
-        <form className="fides-auth-form" onSubmit={submit}>
+        {!saved ? <form className="fides-auth-form" onSubmit={submit}>
           <label>NOVA SENHA
             <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" minLength={8} required />
           </label>
@@ -365,7 +366,7 @@ function FidesPasswordRecovery({ onComplete }: { onComplete: () => void }) {
           {error && <p className="fides-feedback is-error" role="alert">{error}</p>}
           {notice && <p className="fides-feedback is-notice" role="status">{notice}</p>}
           <button className="fides-primary-button" disabled={busy} type="submit">{busy ? "Atualizando…" : "Salvar nova senha"}<ArrowRight size={17} /></button>
-        </form>
+        </form> : <button className="fides-primary-button fides-recovery-return" type="button" onClick={onComplete}>Voltar ao aplicativo<ArrowRight size={17} /></button>}
       </div>
     </main>
   );
