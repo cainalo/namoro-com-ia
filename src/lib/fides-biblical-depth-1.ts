@@ -8,7 +8,7 @@ export const FIDES_BIBLICAL_DEPTH_1 = {
       { heading: "Novo Testamento", subsections: [
         { heading: "Jesus, mediador da nova Aliança", body: `Na última Ceia, Jesus identifica o cálice com a nova Aliança em seu sangue, entregue por nós (Lc 22:19-20; 1Cor 11:23-26). Não se trata de um pacto independente da história de Israel: o próprio Jesus recebe as Escrituras de Israel, celebra a Páscoa e interpreta sua morte à luz da promessa. A Carta aos Hebreus apresenta Cristo como mediador de uma aliança superior, porque sua oferta é a entrega livre e perfeita de si mesmo, realizada uma vez por todas (Hb 8:6-13; Hb 9:11-15; Hb 10:11-18). A novidade está na plenitude da mediação e no dom do Espírito, não na substituição de um Deus por outro.` },
         { heading: "A aliança vivida sacramentalmente", body: `O Batismo incorpora à morte e à ressurreição de Cristo; a Eucaristia torna sacramentalmente presente a entrega da nova Aliança e reúne os fiéis em um só corpo (Rm 6:3-11; 1Cor 10:16-17). A Igreja lê o Antigo Testamento como Palavra inspirada e verdadeira, reconhecendo nele a preparação da nova Aliança sem apagar a história, a eleição e a dignidade de Israel. A relação entre as alianças não deve ser reduzida a uma sequência de contratos nem usada para alimentar desprezo pelo povo judeu. A fidelidade de Deus é o fio que une promessa, libertação, profecia e cumprimento em Cristo.` }
-      ]
+      ]}
     ],
     magisterium: [
       { title: "Dei Verbum", reference: "Concílio Vaticano II, nn. 2–4 e 14–16", url: "https://www.vatican.va/archive/hist_councils/ii_vatican_council/documents/vat-ii_const_19651118_dei-verbum_po.html", note: "A Revelação acontece por palavras e acontecimentos intimamente unidos; a história da antiga Aliança prepara e ilumina a plena Revelação em Cristo." },
@@ -27,7 +27,7 @@ export const FIDES_BIBLICAL_DEPTH_1 = {
       { heading: "Novo Testamento", subsections: [
         { heading: "Crer em Jesus Cristo", body: `Jesus começa seu anúncio chamando à conversão e à fé no Evangelho (Mc 1:14-15). Nos encontros com Ele, a fé aparece como confiança que se dirige a uma pessoa concreta: o cego pede misericórdia, o pai do menino confessa sua fé ainda ferida pela dúvida, e a mulher toca o manto esperando a cura (Mc 9:24; Mc 10:46-52; Mc 5:25-34). A fé cristã é adesão a Cristo, verdadeiro Deus e verdadeiro homem, e acolhimento do testemunho apostólico sobre sua morte e ressurreição (Jo 20:30-31; 1Cor 15:1-5). Não é apenas acreditar que Deus existe; é confiar-se a Ele.` },
         { heading: "Graça, liberdade e fé da Igreja", body: `Paulo contempla Abraão para mostrar que a justificação é dom e não motivo de vanglória (Rm 4:1-25; Ef 2:8-10). Tiago, por sua vez, rejeita uma fé reduzida a palavras sem obras: a fé viva atua pela caridade e transforma as escolhas (Tg 2:14-26; Gl 5:6). Não há contradição: as obras não compram a graça, mas a graça acolhida produz frutos. A fé é pessoal, porém nunca individualista: recebemos a Escritura, a profissão de fé e os sacramentos na comunidade apostólica. A Igreja guarda e transmite a fé, enquanto cada fiel responde livremente e cresce na compreensão do mistério.` }
-      ]
+      ]}
     ],
     magisterium: [
       { title: "Catecismo da Igreja Católica", reference: "nn. 142–165; 1814–1816", url: "https://www.vatican.va/archive/cathechism_po/index_new/prima-pagina-cic_po.html", note: "A obediência da fé, suas características, a perseverança e a relação entre fé e testemunho." },
@@ -46,7 +46,7 @@ export const FIDES_BIBLICAL_DEPTH_1 = {
       { heading: "Novo Testamento", subsections: [
         { heading: "O Verbo encarnado: verdadeiro Deus e verdadeiro homem", body: `Os Evangelhos apresentam Jesus como o Messias prometido e, ao mesmo tempo, revelam que sua identidade ultrapassa as expectativas políticas de um libertador terrestre (Mc 8:27-35; Jo 1:1-18). O Filho eterno assume realmente a natureza humana: nasce, cresce, sente fome, sofre e morre. A humanidade de Jesus não é aparência, nem sua divindade é uma dignidade adquirida. A fé da Igreja confessa uma só Pessoa divina em duas naturezas, sem confusão nem separação. Essa formulação protege simultaneamente a realidade da Encarnação e a verdade de que é o próprio Filho quem nos salva.` },
         { heading: "A missão messiânica se cumpre na Páscoa", body: `Jesus interpreta sua missão como serviço e entrega da vida, não como dominação (Mc 10:42-45). A cruz é livre oblação de amor; a ressurreição manifesta que o Crucificado é Senhor e inaugura a nova criação (Fl 2:5-11; Cl 1:15-20). A Igreja não separa o Jesus histórico do Cristo da fé: anuncia o mesmo Jesus que nasceu de Maria, ensinou, curou, foi crucificado sob Pôncio Pilatos e ressuscitou. A cristologia permanece inseparável da Trindade, da salvação e da vida sacramental: por Cristo, no Espírito, somos conduzidos ao Pai.` }
-      ]
+      ]}
     ],
     magisterium: [
       { title: "Catecismo da Igreja Católica", reference: "nn. 422–455; 456–483; 512–560", url: "https://www.vatican.va/archive/cathechism_po/index_new/p1s2cap2_422-682_po.html", note: "O nome e a missão de Jesus, a Encarnação, a verdadeira humanidade e divindade do Filho e os mistérios de sua vida." },
@@ -65,7 +65,7 @@ export const FIDES_BIBLICAL_DEPTH_1 = {
       { heading: "Novo Testamento", subsections: [
         { heading: "O acontecimento pascal e o testemunho apostólico", body: `A fé cristã nasce do anúncio de que Jesus, realmente crucificado e sepultado, ressuscitou. O túmulo vazio, as aparições e o testemunho das mulheres e dos Apóstolos pertencem ao núcleo do anúncio evangélico (Mc 16:1-8; Lc 24:1-12; Jo 20:1-29). Paulo transmite uma tradição que recebeu: Cristo morreu por nossos pecados, foi sepultado, ressuscitou ao terceiro dia e apareceu às testemunhas (1Cor 15:3-8). A ressurreição não é uma metáfora para a permanência dos ensinamentos de Jesus: é um ato real de Deus na história, que transforma a humanidade do Crucificado.` },
         { heading: "Primícias, corpo glorioso e destino humano", body: `Paulo chama Cristo de primícias dos que morreram: a ressurreição dele inaugura a vitória que alcançará os seus (1Cor 15:12-28). O corpo ressuscitado é o mesmo corpo, mas transformado e glorioso; por isso a esperança cristã não despreza a matéria nem dissolve a pessoa numa energia impessoal (1Cor 15:35-58). A Igreja espera a ressurreição da carne, o juízo e a vida eterna. O Batismo já nos faz participar sacramentalmente da morte e da vida nova de Cristo (Rm 6:3-11), e a Eucaristia alimenta essa esperança até sua manifestação plena.` }
-      ]
+      ]}
     ],
     magisterium: [
       { title: "Catecismo da Igreja Católica", reference: "nn. 638–658; 988–1019", url: "https://www.vatican.va/archive/cathechism_po/index_new/p1s2cap2_422-682_po.html", note: "A realidade da ressurreição de Jesus, a ressurreição da carne e a esperança cristã diante da morte." },
@@ -84,7 +84,7 @@ export const FIDES_BIBLICAL_DEPTH_1 = {
       { heading: "Novo Testamento", subsections: [
         { heading: "Cristo, nossa Páscoa", body: `João Batista aponta Jesus como o Cordeiro de Deus que tira o pecado do mundo (Jo 1:29-36). Na última Ceia, Jesus toma os sinais pascais e os relaciona à sua entrega: o pão é seu corpo dado, o cálice é a nova Aliança em seu sangue (Lc 22:14-20; 1Cor 11:23-26). Paulo afirma que Cristo, nossa Páscoa, foi imolado (1Cor 5:7-8). A morte de Jesus não é apenas mais uma execução injusta: é a oblação livre do Filho, que entra na morte para vencer o pecado e abrir a vida nova. A ressurreição revela a eficácia dessa entrega e inaugura o novo êxodo.` },
         { heading: "Mistério celebrado pela Igreja", body: `A Igreja celebra o mistério pascal ao longo de todo o ano, mas o Tríduo Pascal e a Vigília Pascal manifestam sua centralidade. A liturgia não repete o sacrifício de Cristo; torna presente sacramentalmente o único acontecimento redentor. O Batismo nos mergulha na morte e ressurreição do Senhor; a Eucaristia proclama sua morte e anuncia sua vinda (Rm 6:3-11; 1Cor 11:26). A espiritualidade pascal não ignora o sofrimento nem promete uma vida sem cruz. Ela confessa que o amor de Deus atravessa a morte e chama os batizados a viver como pessoas reconciliadas e portadoras de esperança.` }
-      ]
+      ]}
     ],
     magisterium: [
       { title: "Sacrosanctum Concilium", reference: "nn. 5–6 e 102–106", url: "https://www.vatican.va/archive/hist_councils/ii_vatican_council/documents/vat-ii_const_19631204_sacrosanctum-concilium_po.html", note: "O mistério pascal como centro da obra de Cristo e da celebração litúrgica ao longo do ano." },
@@ -103,7 +103,7 @@ export const FIDES_BIBLICAL_DEPTH_1 = {
       { heading: "Novo Testamento", subsections: [
         { heading: "A missão libertadora de Jesus", body: `Na sinagoga de Nazaré, Jesus proclama o texto de Isaías sobre a boa-nova aos pobres e a libertação dos cativos, declarando que a Escritura se cumpre nele (Lc 4:16-21). Seus gestos confirmam o anúncio: cura os enfermos, expulsa demônios, perdoa pecados, acolhe os marginalizados e denuncia a hipocrisia. A raiz da escravidão humana é o pecado, que fere a liberdade e desordena as relações; a morte é sua consequência extrema. Cristo liberta entregando-se e ressuscitando, não impondo uma dominação rival (Jo 8:31-36; Hb 2:14-15).` },
         { heading: "Liberdade cristã e transformação histórica", body: `Paulo escreve que Cristo nos libertou para a liberdade, mas adverte que ela não deve tornar-se pretexto para o egoísmo: os batizados são chamados a servir uns aos outros pela caridade (Gl 5:1.13-14). A graça não elimina a luta contra estruturas injustas; torna possível agir sem transformar a libertação em ódio ou vingança. A doutrina social da Igreja aplica a dignidade da pessoa, o bem comum, a solidariedade e a opção preferencial pelos pobres às realidades concretas. A salvação cristã é integral: começa na reconciliação com Deus e produz frutos de justiça, defesa da vida e serviço.` }
-      ]
+      ]}
     ],
     magisterium: [
       { title: "Evangelii Gaudium", reference: "nn. 176–185", url: "https://www.vatican.va/content/francesco/pt/apost_exhortations/documents/papa-francesco_esortazione-ap_20131124_evangelii-gaudium.html", note: "A dimensão social do querigma e as consequências comunitárias e históricas da fé." },
@@ -122,7 +122,7 @@ export const FIDES_BIBLICAL_DEPTH_1 = {
       { heading: "Novo Testamento", subsections: [
         { heading: "Metanoia: acolher o Reino que chegou", body: `Jesus inicia seu ministério proclamando que o tempo se cumpriu e o Reino de Deus está próximo: é preciso converter-se e crer no Evangelho (Mc 1:14-15). A palavra grega metanoia indica uma mudança profunda de orientação, que alcança o pensamento e a existência. As parábolas de Lucas 15 mostram a alegria divina diante do retorno do pecador: o pastor procura a ovelha, a mulher procura a moeda e o pai recebe o filho que volta. A misericórdia não chama o mal de bem; ela restitui a pessoa à comunhão e a põe novamente em caminho.` },
         { heading: "Conversão, Batismo e Reconciliação", body: `Em Pentecostes, os ouvintes perguntam o que devem fazer, e Pedro os chama à conversão e ao Batismo para o perdão dos pecados (At 2:37-41). A vida cristã começa como graça recebida e continua como conversão permanente. O sacramento da Penitência não é mera conversa terapêutica nem rito de autocondenação: é ação de Cristo que reconcilia o penitente com Deus e com a Igreja por meio do ministério eclesial. A conversão autêntica se torna verificável nos frutos: justiça, perdão oferecido, sobriedade, reparação possível, caridade e perseverança (Lc 3:8-14; Tg 2:14-18).` }
-      ]
+      ]}
     ],
     magisterium: [
       { title: "Catecismo da Igreja Católica", reference: "nn. 1427–1433; 1440–1460", url: "https://www.vatican.va/archive/cathechism_po/index_new/p2s2cap2_1420-1532_po.html", note: "A conversão interior, a penitência e a reconciliação sacramental." },
@@ -141,7 +141,7 @@ export const FIDES_BIBLICAL_DEPTH_1 = {
       { heading: "Novo Testamento", subsections: [
         { heading: "A Igreja nasce da convocação de Cristo", body: `Jesus reúne os Doze como sinal da restauração do povo de Deus, forma discípulos e os envia em missão. Depois da Páscoa, o Espírito reúne pessoas de povos diversos e faz nascer a comunidade apostólica, perseverante no ensinamento dos Apóstolos, na comunhão, na fração do pão e nas orações (At 2:42-47). A Igreja não é apenas uma organização religiosa nem uma associação que se constitui por escolha privada: é povo convocado pelo Pai, reunido em Cristo e vivificado pelo Espírito. Por isso, sua forma visível e sua dimensão espiritual não podem ser separadas.` },
         { heading: "Um só corpo, muitos membros", body: `Paulo compara a Igreja ao corpo de Cristo: os membros são diferentes, mas cada um recebe lugar e função, e nenhum pode declarar desnecessário o outro (1Cor 12:12-27). Os carismas são dons para o bem comum, não títulos de superioridade. A comunhão exige verdade, correção fraterna e perdão, sem silenciar abusos ou substituir a responsabilidade dos pastores. Uma comunidade local participa da Igreja, mas não é a totalidade dela; sua vida deve permanecer em comunhão com a Igreja universal, com os bispos e com a fé apostólica. A Eucaristia torna visível e alimenta essa unidade.` }
-      ]
+      ]}
     ],
     magisterium: [
       { title: "Lumen Gentium", reference: "nn. 9–17 e 26", url: "https://www.vatican.va/archive/hist_councils/ii_vatican_council/documents/vat-ii_const_19641121_lumen-gentium_po.html", note: "A Igreja como povo de Deus, corpo de Cristo, comunidade sacerdotal e comunhão missionária." },
@@ -160,7 +160,7 @@ export const FIDES_BIBLICAL_DEPTH_1 = {
       { heading: "Novo Testamento", subsections: [
         { heading: "O Verbo se fez carne", body: `O prólogo de João proclama que o Verbo existia desde o princípio, estava voltado para Deus, era Deus e se fez carne (Jo 1:1-18). A Palavra eterna não permanece distante: entra na história, assume nossa humanidade e revela o Pai. Jesus anuncia o Reino, interpreta as Escrituras e realiza aquilo que proclama. A Igreja não coloca a Bíblia no lugar de Cristo: reconhece que toda a Escritura dá testemunho dele e que Ele é a Palavra viva, enquanto as palavras inspiradas conduzem ao encontro com sua Pessoa.` },
         { heading: "Escritura, Tradição e interpretação na Igreja", body: `A fé nasce da escuta do anúncio apostólico (Rm 10:14-17). A Sagrada Escritura, inspirada pelo Espírito, deve ser lida com atenção aos autores humanos, aos gêneros literários, à unidade de toda a Bíblia, à Tradição viva e à analogia da fé. Não basta recortar um versículo para defender uma opinião privada. A Igreja recebe a Escritura como norma inspirada da fé e serve à Palavra sem se colocar acima dela. Na liturgia, Cristo está presente quando as Escrituras são proclamadas; a escuta pede resposta, oração e obediência concreta (Lc 24:13-35; 2Tm 3:14-17).` }
-      ]
+      ]}
     ],
     magisterium: [
       { title: "Dei Verbum", reference: "nn. 2–13 e 21–25", url: "https://www.vatican.va/archive/hist_councils/ii_vatican_council/documents/vat-ii_const_19651118_dei-verbum_po.html", note: "A Revelação, a inspiração, a interpretação da Escritura e a relação entre Bíblia, Tradição e Magistério." },
@@ -179,7 +179,7 @@ export const FIDES_BIBLICAL_DEPTH_1 = {
       { heading: "Novo Testamento", subsections: [
         { heading: "O Espírito na vida e missão de Jesus", body: `A concepção de Jesus acontece pela ação do Espírito Santo, e o Batismo no Jordão manifesta sua missão messiânica (Lc 1:35; Lc 3:21-22; Lc 4:16-21). Jesus age no Espírito, expulsa o mal e anuncia o Reino. Na última Ceia promete o Paráclito, que ensinará e recordará aos discípulos tudo o que Ele disse (Jo 14:15-27; Jo 16:7-15). O Espírito não substitui Jesus nem revela um Evangelho diferente: conduz à verdade de Cristo e torna eficaz na Igreja a obra do Filho.` },
         { heading: "Pentecostes, Igreja e vida cristã", body: `Em Pentecostes, o Espírito desce sobre os discípulos e os capacita a anunciar as maravilhas de Deus a povos diversos (At 2:1-13). Ele reúne a Igreja, distribui carismas para o bem comum e forma em nós os frutos da vida nova (1Cor 12:4-11; Gl 5:16-25). A doutrina cristã confessa o Espírito como terceira Pessoa da Santíssima Trindade, Senhor e vivificador, não como energia anônima nem emoção passageira. Sua presença é invocada na liturgia, nos sacramentos, na oração e no discernimento eclesial, sempre em comunhão com a fé apostólica.` }
-      ]
+      ]}
     ],
     magisterium: [
       { title: "Catecismo da Igreja Católica", reference: "nn. 683–747", url: "https://www.vatican.va/archive/cathechism_po/index_new/p1s2cap3_683-1065_po.html", note: "O Espírito Santo na Trindade, na história da salvação e na vida da Igreja." },
@@ -198,7 +198,7 @@ export const FIDES_BIBLICAL_DEPTH_1 = {
       { heading: "Novo Testamento", subsections: [
         { heading: "A instituição e o discurso do pão da vida", body: `Na última Ceia, Jesus toma o pão e o cálice e os entrega como seu corpo e seu sangue, vinculando-os à nova Aliança (Mt 26:26-29; Lc 22:14-20; 1Cor 11:23-26). Em João 6, Ele se apresenta como o pão vivo descido do céu e afirma a necessidade de comer sua carne e beber seu sangue para ter vida (Jo 6:48-58). Paulo adverte que o cálice e o pão são participação no sangue e no corpo de Cristo e que a assembleia deve discernir o significado eclesial dessa comunhão (1Cor 10:16-17; 1Cor 11:27-29). A linguagem é mais forte que uma lembrança subjetiva.` },
         { heading: "Sacrifício, presença real e comunhão eclesial", body: `A Eucaristia é memorial sacramental do único sacrifício de Cristo: não o repete, mas torna presente sua entrega pascal. Cristo está verdadeira, real e substancialmente presente sob as espécies eucarísticas; a Igreja chama transubstanciação à conversão de toda a substância do pão e do vinho, permanecendo os sinais sensíveis. A Missa é ação de Cristo e da Igreja, louvor ao Pai, atualização sacramental da Páscoa e alimento da comunhão. Receber a Eucaristia exige discernimento, unidade e vida coerente; não se trata de prêmio para impecáveis, mas de dom que exige disposição e conversão.` }
-      ]
+      ]}
     ],
     magisterium: [
       { title: "Catecismo da Igreja Católica", reference: "nn. 1322–1419", url: "https://www.vatican.va/archive/cathechism_po/index_new/p2s2cap1_1210-1419_po.html", note: "A instituição, a celebração, o sacrifício, a presença real e os frutos da comunhão eucarística." },
@@ -217,7 +217,7 @@ export const FIDES_BIBLICAL_DEPTH_1 = {
       { heading: "Novo Testamento", subsections: [
         { heading: "Jesus, água viva e fonte de vida", body: `Jesus recebe o Batismo de João no Jordão e inicia publicamente sua missão (Mc 1:9-11). No diálogo com a samaritana, promete uma água que se torna fonte interior para a vida eterna (Jo 4:5-26); durante a festa, convida os sedentos a virem a Ele para receberem água viva, referência ao Espírito que seria dado aos que cressem (Jo 7:37-39). Do lado aberto de Cristo crucificado saem sangue e água (Jo 19:34), sinal que a tradição cristã relaciona ao mistério da vida sacramental da Igreja.` },
         { heading: "O Batismo e a vida no Espírito", body: `O Batismo cristão não é apenas uma declaração pública de intenção nem uma imagem exterior sem eficácia. É sacramento da fé, novo nascimento da água e do Espírito, perdão dos pecados e incorporação a Cristo e à Igreja (Jo 3:3-5; At 2:38; Rm 6:3-11; 1Pd 3:20-21). A água é sinal material escolhido por Cristo para comunicar a graça; o Espírito realiza aquilo que o sinal significa. A Igreja conserva a água no rito batismal, mas a eficácia do sacramento vem de Cristo e da ação do Espírito, não de uma propriedade natural ou de uma fórmula isolada.` }
-      ]
+      ]}
     ],
     magisterium: [
       { title: "Catecismo da Igreja Católica", reference: "nn. 1213–1284", url: "https://www.vatican.va/archive/cathechism_po/index_new/p2s2cap1_1210-1419_po.html", note: "O Batismo como nascimento novo, perdão, incorporação à Igreja e participação na Páscoa de Cristo." },
@@ -236,7 +236,7 @@ export const FIDES_BIBLICAL_DEPTH_1 = {
       { heading: "Novo Testamento", subsections: [
         { heading: "Jesus anuncia e inaugura o Reino", body: `Jesus inicia sua missão proclamando que o Reino está próximo e chamando à conversão (Mc 1:14-15). Suas parábolas mostram que o Reino cresce de modo humilde, como semente e fermento, e exige discernimento e decisão (Mt 13:1-52). Seus milagres são sinais de que o domínio de Deus enfrenta o poder do mal e restaura a vida (Mt 12:28; Lc 11:20). O Reino não é uma área geográfica, nem se reduz a uma estrutura eclesiástica, mas tampouco é realidade puramente interior: é a ação soberana de Deus que transforma pessoas e relações.` },
         { heading: "Já presente, ainda aguardado", body: `A cruz revela que a realeza de Jesus não se impõe pela violência; o Ressuscitado é o Senhor que vencerá definitivamente a morte. O Reino já está presente na pessoa e nas obras de Cristo, na Igreja que o anuncia e nos sinais de justiça e santidade, mas sua plenitude ainda é esperada (Lc 17:20-21; Jo 18:36-37; 1Cor 15:24-28). A Igreja é sinal e instrumento do Reino, não sua realização completa nem dona dele. Os cristãos trabalham pela justiça e pela paz sem confundir o Evangelho com qualquer projeto partidário ou utopia política.` }
-      ]
+      ]}
     ],
     magisterium: [
       { title: "Lumen Gentium", reference: "n. 5", url: "https://www.vatican.va/archive/hist_councils/ii_vatican_council/documents/vat-ii_const_19641121_lumen-gentium_po.html", note: "A Igreja recebe a missão de anunciar e instaurar entre todos os povos o Reino de Cristo e de Deus." },
