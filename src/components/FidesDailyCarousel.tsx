@@ -88,7 +88,9 @@ export function FidesDailyCarousel({
     dragDistance.current = 0;
     setDragging(true);
     setPaused(true);
-    event.currentTarget.setPointerCapture(event.pointerId);
+    const originalTarget = event.target as HTMLElement;
+    const captureTarget = originalTarget.closest("button") ?? event.currentTarget;
+    captureTarget.setPointerCapture(event.pointerId);
   }
   function handlePointerMove(event: PointerEvent<HTMLElement>) {
     if (pointerStart.current === null) return;

@@ -9,6 +9,7 @@ export type FidesTheme = {
   source: string;
   sourceLabel: string;
   keywords: string[];
+  video?: { id: string; title: string; source: string; note: string };
 };
 
 const CATECHISM = "https://www.vatican.va/archive/cathechism_po/index_new/prima-pagina-cic_po.html";
