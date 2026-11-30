@@ -33,9 +33,44 @@ type BibleStudyNote = {
   title: string; comment: string; tradition: string; catechism: string;
   catechismUrl: string; parallels: { label: string; reference: string }[];
 };
+type LogiaExcerpt = {
+  work?: string; author?: string; author_name?: string; title?: string;
+  start?: number; end?: number; heading?: string; locus?: string;
+  text: string; source?: string; url?: string; status?: string;
+};
+type LogiaChapter = {
+  verses?: { verse: number; ref?: string; excerpts?: string[] }[];
+  excerpts?: Record<string, LogiaExcerpt>;
+};
 
 const LAST_LOCATION_KEY = "fides:bible:last-location";
 const REQUESTED_REFERENCE_KEY = "fides:bible:requested-reference";
+const LOGIA_CHAPTER_API = "https://logia.faith/api/v1/chapters/";
+const HISTORICAL_CATHOLIC_AUTHORS = [
+  "augustine", "john chrysostom", "chrysostom", "basil of caesarea", "cyril of alexandria",
+  "gregory the great", "bernard of clairvaux", "thomas aquinas", "robert bellarmine",
+  "cornelius a lapide", "george leo haydock", "haydock"
+];
+const OPENBIBLE_BOOK_NAMES: Record<string, string> = {
+  GEN:"Genesis", EXO:"Exodus", LEV:"Leviticus", NUM:"Numbers", DEU:"Deuteronomy",
+  JOS:"Joshua", JDG:"Judges", RUT:"Ruth", "1SA":"1 Samuel", "2SA":"2 Samuel",
+  "1KI":"1 Kings", "2KI":"2 Kings", "1CH":"1 Chronicles", "2CH":"2 Chronicles",
+  EZR:"Ezra", NEH:"Nehemiah", JOB:"Job", PSA:"Psalms", PRO:"Proverbs",
+  ECC:"Ecclesiastes", SNG:"Song of Solomon", ISA:"Isaiah", JER:"Jeremiah",
+  LAM:"Lamentations", EZE:"Ezekiel", DAN:"Daniel", HOS:"Hosea", JOE:"Joel",
+  AMO:"Amos", OBA:"Obadiah", JON:"Jonah", MIC:"Micah", NAH:"Nahum",
+  HAB:"Habakkuk", ZEP:"Zephaniah", HAG:"Haggai", ZEC:"Zechariah", MAL:"Malachi",
+  MAT:"Matthew", MRK:"Mark", LUK:"Luke", JHN:"John", ACT:"Acts", ROM:"Romans",
+  "1CO":"1 Corinthians", "2CO":"2 Corinthians", GAL:"Galatians", EPH:"Ephesians",
+  PHP:"Philippians", COL:"Colossians", "1TH":"1 Thessalonians", "2TH":"2 Thessalonians",
+  "1TI":"1 Timothy", "2TI":"2 Timothy", TIT:"Titus", PHM:"Philemon", HEB:"Hebrews",
+  JAS:"James", "1PE":"1 Peter", "2PE":"2 Peter", "1JN":"1 John", "2JN":"2 John",
+  "3JN":"3 John", JUD:"Jude", REV:"Revelation"
+};
+function isHistoricalCatholicAuthor(name: string) {
+  const value = normalize(name);
+  return HISTORICAL_CATHOLIC_AUTHORS.some((author) => value.includes(author));
+}
 
 const BOOK_ALIASES: Record<string, string> = {
   gn:"GEN", ex:"EXO", lv:"LEV", nm:"NUM", dt:"DEU", js:"JOS", jz:"JDG", rt:"RUT",
@@ -147,6 +182,9 @@ export function FidesBibleLibrary({
   const [studyNotes, setStudyNotes] = useState<BibleStudyNote[]>([]);
   const [selectionStart, setSelectionStart] = useState<number | null>(null);
   const [selectionEnd, setSelectionEnd] = useState<number | null>(null);
+  const [logiaChapter, setLogiaChapter] = useState<LogiaChapter | null>(null);
+  const [logiaLoading, setLogiaLoading] = useState(false);
+  const [logiaError, setLogiaError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -199,6 +237,37 @@ export function FidesBibleLibrary({
       .catch(() => { if (active) setStudyNotes([]); });
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    if (!readerOpen || !selectedBookId) {
+      setLogiaChapter(null);
+      setLogiaLoading(false);
+      return;
+    }
+    const controller = new AbortController();
+    setLogiaChapter(null);
+    setLogiaError("");
+    setLogiaLoading(true);
+    fetch(LOGIA_CHAPTER_API + selectedBookId + "." + selectedChapter + ".json", {
+      signal: controller.signal,
+      headers: { Accept: "application/json" },
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Não há comentário público indexado para este capítulo nesta fonte.");
+        return await response.json() as LogiaChapter;
+      })
+      .then((data) => {
+        if (!controller.signal.aborted) setLogiaChapter(data);
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        setLogiaError(error instanceof Error ? error.message : "Não foi possível consultar a fonte histórica.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLogiaLoading(false);
+      });
+    return () => controller.abort();
+  }, [readerOpen, selectedBookId, selectedChapter]);
 
   const selectedBook = index?.books.find((book) => book.id === selectedBookId) ?? null;
 
@@ -278,6 +347,25 @@ export function FidesBibleLibrary({
     setReaderOpen(true);
     setLoadError("");
   }
+
+  const historicalCommentaries = useMemo(() => {
+    if (!selectedVerseRange || !logiaChapter?.verses || !logiaChapter.excerpts) return [];
+    return logiaChapter.verses
+      .filter((verse) => verse.verse >= selectedVerseRange.start && verse.verse <= selectedVerseRange.end)
+      .flatMap((verse) => (verse.excerpts ?? []).map((id) => ({
+        verse: verse.verse,
+        id,
+        excerpt: logiaChapter.excerpts?.[id],
+      })))
+      .filter((item) =>
+        item.excerpt &&
+        item.excerpt.status !== "ai_draft" &&
+        isHistoricalCatholicAuthor(item.excerpt.author_name ?? item.excerpt.author ?? "")
+      )
+      .slice(0, 12);
+  }, [logiaChapter, selectedVerseRange?.start, selectedVerseRange?.end]);
+
+  const openBibleJerusalemNote = "As notas e os paralelos editoriais da Bíblia de Jerusalém são protegidos por direitos autorais. O Fides não os reproduz nem atribui a outras fontes a identidade de aparato da Bíblia de Jerusalém. As referências públicas abaixo são um recurso auxiliar independente.";
 
   const visibleBooks = useMemo(() => (index?.books ?? []).filter((book) =>
     book.testament === testamentFilter &&
@@ -404,19 +492,62 @@ export function FidesBibleLibrary({
               <button type="button" onClick={() => { setSelectionStart(null); setSelectionEnd(null); }} aria-label="Limpar seleção">Limpar</button>
             </div>
             <p className="fides-bible-selection-help">{selectionEnd === null ? "Versículo selecionado. Toque em outro versículo para formar um intervalo." : "Intervalo selecionado. As notas abaixo mostram referências que se relacionam com esta passagem."}</p>
-            {matchingStudyNotes.length === 0
-              ? <div className="fides-bible-note-empty"><strong>Nota editorial ainda não disponível para este trecho.</strong><p>Este primeiro acervo reúne comentários e paralelos de passagens centrais. A ausência de nota aqui não significa ausência de interpretação na Tradição; use a pesquisa e as referências do Catecismo para continuar o estudo.</p><a href="https://www.vatican.va/archive/cathechism_po/index_new/prima-pagina-cic_po.html" target="_blank" rel="noreferrer">Consultar o Catecismo da Igreja Católica</a></div>
-              : matchingStudyNotes.map((note) => <article className="fides-bible-study-note" key={note.id}>
-                <h4>{note.title}</h4>
-                <p>{note.comment}</p>
-                <p className="fides-bible-tradition-note">{note.tradition}</p>
-                <small>{note.catechism}</small>
-                <a href={note.catechismUrl} target="_blank" rel="noreferrer">Aprofundar no Catecismo</a>
-                <div className="fides-bible-parallels"><strong>Passagens paralelas</strong>
-                  {note.parallels.map((parallel) => <button type="button" key={parallel.reference} onClick={() => openParallel(parallel.reference)}>{parallel.label} <ArrowRight size={13} /></button>)}
+            {matchingStudyNotes.map((note) => <article className="fides-bible-study-note" key={note.id}>
+              <h4>{note.title}</h4>
+              <p>{note.comment}</p>
+              <p className="fides-bible-tradition-note">{note.tradition}</p>
+              <small>{note.catechism}</small>
+              <a href={note.catechismUrl} target="_blank" rel="noreferrer">Aprofundar no Catecismo</a>
+              <div className="fides-bible-parallels"><strong>Passagens paralelas editoriais</strong>
+                {note.parallels.map((parallel) => <button type="button" key={parallel.reference} onClick={() => openParallel(parallel.reference)}>{parallel.label} <ArrowRight size={13} /></button>)}
+              </div>
+            </article>)}
+
+            <section className="fides-bible-historical">
+              <div className="fides-bible-study-head">
+                <div><span className="fides-overline">TRADIÇÃO CRISTÃ · FONTES HISTÓRICAS</span><h4>Comentários de autores antigos</h4></div>
+                <span className="fides-bible-source-count">{logiaLoading ? "Consultando acervo…" : historicalCommentaries.length ? historicalCommentaries.length + " comentário(s)" : "Acervo consultado"}</span>
+              </div>
+              <p className="fides-bible-historical-intro">
+                A consulta procura comentários históricos publicamente disponibilizados de autores cristãos antigos e católicos, com identificação do autor e da obra. Os textos são apresentados no idioma da fonte e não representam, por si só, uma definição magisterial.
+              </p>
+              {historicalCommentaries.length > 0 ? historicalCommentaries.map((item) => {
+                const excerpt = item.excerpt!;
+                const author = excerpt.author_name ?? excerpt.author ?? "Autor histórico";
+                return <article className="fides-bible-historical-excerpt" key={item.id}>
+                  <div className="fides-bible-historical-meta">
+                    <strong>{author}</strong><span>{selectedBook.abbrev} {selectedChapter}:{item.verse}</span>
+                  </div>
+                  <h5>{excerpt.title ?? excerpt.work ?? "Comentário histórico"}</h5>
+                  {excerpt.locus && <small>{excerpt.locus}</small>}
+                  <p>{excerpt.text}</p>
+                  {excerpt.url && <a href={excerpt.url} target="_blank" rel="noreferrer">Consultar a fonte original</a>}
+                </article>;
+              }) : (
+                <div className="fides-bible-note-empty">
+                  <strong>{logiaLoading ? "Carregando comentários históricos…" : "Não foi localizada uma nota histórica católica para esta seleção."}</strong>
+                  <p>{logiaError || "A coleção pública é parcial. A ausência de um comentário aqui não significa ausência de interpretação na Tradição da Igreja."}</p>
+                  <a href="https://logia.faith/open-data/" target="_blank" rel="noreferrer">Ver cobertura, autores e fontes do acervo</a>
                 </div>
-              </article>)}
-            <small className="fides-bible-notes-disclaimer">Acervo inicial de notas editoriais; textos de síntese próprios, não citações literais de autores patrísticos ou documentos.</small>
+              )}
+            </section>
+
+            {selectedBook && OPENBIBLE_BOOK_NAMES[selectedBook.id] && (
+              <div className="fides-bible-crossref-source">
+                <strong>Referências cruzadas externas</strong>
+                <p>Consulta independente ao repertório público do OpenBible / Treasury of Scripture Knowledge. Não é o aparato da Bíblia de Jerusalém.</p>
+                <a
+                  href={"https://www.openbible.info/labs/cross-references/search?q=" + encodeURIComponent(OPENBIBLE_BOOK_NAMES[selectedBook.id] + " " + selectedChapter + ":" + selectedVerseRange.start)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Pesquisar paralelos para {selectedBook.abbrev} {selectedChapter}:{selectedVerseRange.start} <ArrowRight size={14} />
+                </a>
+              </div>
+            )}
+            <small className="fides-bible-notes-disclaimer">
+              {openBibleJerusalemNote}
+            </small>
           </aside>}
           {loadError && <p className="fides-bible-error">{loadError}</p>}
           <div className="fides-bible-chapter-nav">
