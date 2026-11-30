@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
-  ArrowLeft, ArrowRight, BookMarked, BookOpen, Bookmark, BookmarkCheck,
-  Check, ChevronRight, Cross, GraduationCap, Home, LogOut, Mail, Menu,
+  ArrowLeft, ArrowRight, BookOpen, Bookmark, BookmarkCheck,
+  ChevronRight, Cross, Home, LogOut, Mail, Menu,
   MoonStar, Search, ShieldCheck, UserRound, X, Eye, EyeOff,
 } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
@@ -13,8 +13,6 @@ import "@/styles/fides-et-oratio.css";
 type Area = "today" | "study" | "prayers" | "journey";
 type Reading = { kind: "study" | "prayer"; id: string };
 type Progress = {
-  completedStudies: string[];
-  completedPrayers: string[];
   favorites: string[];
 };
 
@@ -26,14 +24,7 @@ type Study = {
   reference: string;
   summary: string;
   sections: { heading: string; body: string }[];
-  reflection: string;
   source: string;
-  question?: {
-    prompt: string;
-    options: string[];
-    correctIndex: number;
-    explanation: string;
-  };
 };
 
 type Prayer = {
@@ -62,13 +53,6 @@ const STUDIES: Study[] = [
       { heading: "Jesus Cristo é a plenitude da Revelação", body: "A fé católica reconhece em Jesus Cristo o Mediador e a plenitude de toda a Revelação. Por isso, não se espera uma nova revelação pública que complete aquilo que Deus manifestou em Cristo; cabe à Igreja aprofundar sua compreensão ao longo do tempo." },
       { heading: "A Revelação é transmitida", body: "O que Cristo confiou aos Apóstolos foi transmitido à Igreja. A Sagrada Escritura e a Sagrada Tradição estão intimamente unidas e comunicam o único depósito da Palavra de Deus, confiado à Igreja." },
     ],
-    reflection: "O que muda na minha relação com Deus quando compreendo que é Ele quem toma a iniciativa de se aproximar de mim?",
-    question: {
-      prompt: "Segundo a fé católica, em quem a Revelação divina alcança sua plenitude?",
-      options: ["Na soma de todas as experiências religiosas", "Em Jesus Cristo", "Em uma nova revelação pública depois dos Apóstolos"],
-      correctIndex: 1,
-      explanation: "Jesus Cristo é o Mediador e a plenitude da Revelação. A Igreja aprofunda ao longo do tempo a compreensão do único depósito da fé recebido dos Apóstolos.",
-    },
     source: CATECHISM_HOME,
   },
   {
@@ -83,13 +67,6 @@ const STUDIES: Study[] = [
       { heading: "Uma fé pessoal e eclesial", body: "A Igreja crê primeiro e sustenta a fé de cada batizado. O cristão diz «eu creio» dentro da fé da Igreja, que recebeu dos Apóstolos e transmite de geração em geração." },
       { heading: "A fé atravessa provações", body: "A fé pode ser provada pelo sofrimento, pelo mal e por perguntas difíceis. O Catecismo apresenta Abraão e Maria como testemunhas que confiaram em Deus mesmo quando não viam claramente o caminho." },
     ],
-    reflection: "Qual aspecto da fé ainda preciso compreender melhor para confiar mais plenamente em Deus?",
-    question: {
-      prompt: "O que caracteriza a obediência da fé?",
-      options: ["Entregar-se livremente a Deus e acolher sua Revelação", "Apenas aceitar costumes sem compreender seu sentido", "Confiar somente nos próprios sentimentos"],
-      correctIndex: 0,
-      explanation: "A fé é uma resposta livre da pessoa a Deus, que se revela. Ela envolve a inteligência e a vontade e é vivida dentro da fé da Igreja.",
-    },
     source: "https://www.vatican.va/archive/cathechism_po/index_new/p1s1c3_142-184_po.html",
   },
   {
@@ -104,13 +81,6 @@ const STUDIES: Study[] = [
       { heading: "O Magistério serve à Palavra", body: "A interpretação autêntica da Palavra de Deus, escrita ou transmitida, foi confiada ao Magistério vivo da Igreja. Esse serviço não está acima da Palavra: está a seu serviço, ensinando somente o que foi transmitido." },
       { heading: "Ler a Bíblia na Igreja", body: "A leitura católica da Sagrada Escritura considera a unidade de toda a Escritura, a Tradição viva da Igreja e a analogia da fé. O estudo bíblico é, portanto, unido à oração e à vida da Igreja." },
     ],
-    reflection: "Como posso aproximar minha leitura da Bíblia da fé que a Igreja recebeu e transmite?",
-    question: {
-      prompt: "Como a Sagrada Escritura e a Sagrada Tradição se relacionam?",
-      options: ["São caminhos concorrentes", "A Tradição torna a Escritura desnecessária", "Procedem da mesma fonte divina e comunicam o único depósito da Palavra de Deus"],
-      correctIndex: 2,
-      explanation: "Escritura e Tradição estão intimamente ligadas. O Magistério serve à Palavra de Deus e a interpreta autenticamente, sem estar acima dela.",
-    },
     source: CATECHISM_HOME,
   },
   {
@@ -125,13 +95,6 @@ const STUDIES: Study[] = [
       { heading: "Corpo de Cristo", body: "Pela união com Cristo, os batizados formam um só corpo. Cristo é a Cabeça e os membros participam, cada um segundo sua vocação, da vida e da missão desse corpo." },
       { heading: "Povo de Deus e templo do Espírito", body: "A Igreja é Povo de Deus, Corpo de Cristo e templo do Espírito Santo. Essas imagens revelam dimensões complementares de seu mistério e de sua missão no mundo." },
     ],
-    reflection: "O que significa, concretamente, pertencer à Igreja e participar de sua missão?",
-    question: {
-      prompt: "Quais imagens bíblicas expressam dimensões complementares do mistério da Igreja?",
-      options: ["Povo de Deus, Corpo de Cristo e templo do Espírito Santo", "Somente uma organização social", "Apenas um edifício destinado ao culto"],
-      correctIndex: 0,
-      explanation: "O Catecismo apresenta a Igreja como Povo de Deus, Corpo de Cristo e templo do Espírito Santo. Nenhuma dessas imagens, isoladamente, esgota seu mistério.",
-    },
     source: CATECHISM_HOME,
   },
   {
@@ -146,13 +109,6 @@ const STUDIES: Study[] = [
       { heading: "Sete sacramentos", body: "A Igreja celebra sete sacramentos: Batismo, Confirmação, Eucaristia, Penitência e Reconciliação, Unção dos Enfermos, Ordem e Matrimônio. Eles acompanham as etapas e os momentos importantes da vida cristã." },
       { heading: "Celebrados na Igreja", body: "Os sacramentos pertencem à Igreja: são por ela e para ela, pois manifestam e comunicam o mistério da comunhão com Deus e com os irmãos." },
     ],
-    reflection: "Qual sacramento desejo estudar com mais profundidade? Por quê?",
-    question: {
-      prompt: "Quantos sacramentos a Igreja Católica reconhece?",
-      options: ["Cinco", "Sete", "Nove"],
-      correctIndex: 1,
-      explanation: "A Igreja celebra sete sacramentos: Batismo, Confirmação, Eucaristia, Penitência e Reconciliação, Unção dos Enfermos, Ordem e Matrimônio.",
-    },
     source: CATECHISM_HOME,
   },
   {
@@ -167,13 +123,6 @@ const STUDIES: Study[] = [
       { heading: "Relação com o Deus vivo", body: "A oração cristã é uma relação viva e pessoal dos filhos de Deus com o Pai, com Jesus Cristo e com o Espírito Santo. Não é apenas repetir palavras: é entrar em comunhão com Deus." },
       { heading: "A oração de Jesus", body: "Jesus ensina a rezar e convida os discípulos a dirigir-se a Deus como Pai. O Pai-Nosso, oração do Senhor, ocupa lugar central na vida da Igreja e reúne os pedidos fundamentais da oração cristã." },
     ],
-    reflection: "Tenho reservado um momento de silêncio para estar diante de Deus, sem pressa?",
-    question: {
-      prompt: "Como o Catecismo descreve a oração cristã?",
-      options: ["Uma técnica para controlar os acontecimentos", "Uma relação viva e pessoal dos filhos de Deus com o Pai, por Cristo, no Espírito Santo", "Somente a repetição de fórmulas"],
-      correctIndex: 1,
-      explanation: "A oração cristã é relação e comunhão com o Deus vivo. As fórmulas tradicionais ajudam a rezar, mas não substituem a entrega do coração.",
-    },
     source: "https://www.vatican.va/archive/cathechism_po/index_new/p4-intr_2558-2565_po.html",
   },
   {
@@ -188,13 +137,6 @@ const STUDIES: Study[] = [
       { heading: "A Assunção", body: "A Igreja professa que, ao terminar o curso de sua vida terrestre, Maria foi elevada em corpo e alma à glória celeste. Nela, a Igreja contempla antecipadamente o destino ao qual é chamada." },
       { heading: "Modelo de fé", body: "Maria é modelo de fé e caridade para a Igreja. A devoção mariana autêntica não diminui a adoração devida somente a Deus; conduz os fiéis a conhecer, amar e seguir mais plenamente Cristo." },
     ],
-    reflection: "Como o exemplo de Maria pode ajudar-me a escutar e acolher a Palavra de Deus?",
-    question: {
-      prompt: "Para onde deve conduzir a devoção mariana autêntica?",
-      options: ["À adoração de Maria como se fosse Deus", "A separar Maria da missão de Cristo", "A conhecer, amar e seguir mais plenamente Jesus Cristo"],
-      correctIndex: 2,
-      explanation: "A adoração é devida somente a Deus. A verdadeira devoção a Maria reconhece sua missão singular e conduz os fiéis ao Filho.",
-    },
     source: CATECHISM_HOME,
   },
 
@@ -210,13 +152,6 @@ const STUDIES: Study[] = [
       { heading: "O mistério central da fé", body: "A Santíssima Trindade é o mistério central da fé e da vida cristã. Ela não é uma ideia abstrata: revela quem Deus é em sua vida íntima e ilumina todos os outros mistérios da fé." },
       { heading: "Chamados à comunhão", body: "Pelo Batismo, somos batizados em nome do Pai, do Filho e do Espírito Santo e chamados a participar da vida divina. A oração e a vida sacramental nos educam a viver essa relação com o Deus uno e trino." },
     ],
-    reflection: "Quando faço o Sinal da Cruz, lembro que sou chamado a viver em comunhão com o Pai, o Filho e o Espírito Santo?",
-    question: {
-      prompt: "O que a Igreja confessa sobre a Santíssima Trindade?",
-      options: ["Três deuses que trabalham juntos", "Um só Deus em três Pessoas distintas", "Um Deus que apenas muda de aparência"],
-      correctIndex: 1,
-      explanation: "A fé católica não divide a divindade nem confunde as Pessoas: o Pai, o Filho e o Espírito Santo são o único Deus.",
-    },
     source: "https://www.vatican.va/archive/cathechism_po/index_new/p1s2c1_198-421_po.html",
   },
   {
@@ -231,13 +166,6 @@ const STUDIES: Study[] = [
       { heading: "O mistério da Encarnação", body: "O Filho de Deus assumiu uma verdadeira natureza humana sem deixar de ser Deus. Jesus Cristo é verdadeiro Deus e verdadeiro homem: uma só Pessoa divina em duas naturezas, divina e humana, sem confusão nem separação." },
       { heading: "Para nossa salvação", body: "A Encarnação está ligada à missão salvadora de Cristo. Por sua vida, ensinamento, paixão, morte e ressurreição, Jesus realiza a obra da redenção e abre à humanidade o caminho da comunhão com o Pai." },
     ],
-    reflection: "O que significa para minha vida saber que Deus assumiu verdadeiramente a nossa humanidade em Jesus?",
-    question: {
-      prompt: "Como a Igreja ensina que devemos confessar Jesus Cristo?",
-      options: ["Como um homem que recebeu poderes divinos", "Como duas pessoas separadas, uma divina e outra humana", "Como uma só Pessoa divina, verdadeiro Deus e verdadeiro homem"],
-      correctIndex: 2,
-      explanation: "Jesus Cristo é uma só Pessoa, o Filho de Deus, que possui a natureza divina e a natureza humana. A humanidade de Cristo é real e completa.",
-    },
     source: "https://www.vatican.va/archive/cathechism_po/index_new/p1s2cap2_422-682_po.html",
   },
   {
@@ -252,13 +180,6 @@ const STUDIES: Study[] = [
       { heading: "O Espírito suscita a fé", body: "É pelo Espírito Santo que podemos confessar Jesus como Senhor. Ele precede e desperta a fé, conduz os fiéis à verdade e os une a Cristo. Na vida sacramental, comunica a graça de Deus." },
       { heading: "Dons para a vida cristã", body: "O Espírito Santo concede seus dons e produz frutos na vida dos fiéis. Ele fortalece a caridade, sustenta a missão da Igreja e ajuda cada batizado a crescer na santidade e no testemunho cristão." },
     ],
-    reflection: "Em que aspecto da minha vida preciso pedir a luz e a força do Espírito Santo?",
-    question: {
-      prompt: "Qual é a missão do Espírito Santo na vida cristã?",
-      options: ["Substituir Jesus Cristo", "Conduzir os fiéis a Cristo, suscitar a fé e comunicar a graça", "Atuar apenas no momento do Batismo"],
-      correctIndex: 1,
-      explanation: "O Espírito Santo age na Igreja e no coração dos fiéis, conduzindo-os a Cristo e tornando possível a vida nova recebida de Deus.",
-    },
     source: "https://www.vatican.va/archive/cathechism_po/index_new/p1s2cap3_683-1065_po.html",
   },
   {
@@ -273,13 +194,6 @@ const STUDIES: Study[] = [
       { heading: "Água e Palavra", body: "O sinal essencial do Batismo é a lavagem com água, por imersão ou infusão, acompanhada da invocação do Pai, do Filho e do Espírito Santo. O sinal visível comunica a graça que significa: o novo nascimento em Cristo." },
       { heading: "Uma marca permanente", body: "O Batismo imprime na alma um caráter espiritual indelével; por isso, não pode ser repetido. A graça batismal chama o cristão a viver como filho de Deus, membro de Cristo e templo do Espírito Santo." },
     ],
-    reflection: "Como posso viver hoje a dignidade e a responsabilidade que recebi no meu Batismo?",
-    question: {
-      prompt: "Qual é um dos efeitos fundamentais do Batismo?",
-      options: ["A incorporação à Igreja e o nascimento para a vida nova em Cristo", "A garantia de que a pessoa nunca mais será tentada", "A substituição de todos os demais sacramentos"],
-      correctIndex: 0,
-      explanation: "O Batismo perdoa os pecados, dá nascimento à vida nova e incorpora o batizado à Igreja. A vida cristã continua a exigir conversão e crescimento na graça.",
-    },
     source: "https://www.vatican.va/archive/cathechism_po/index_new/p2s2cap1_1210-1419_po.html",
   },
   {
@@ -294,13 +208,6 @@ const STUDIES: Study[] = [
       { heading: "Sacrifício e memorial", body: "A Missa não é uma simples recordação simbólica da Última Ceia. É o memorial sacramental do único sacrifício de Cristo, tornado presente na liturgia da Igreja. A assembleia participa da ação de graças e da oferta de Cristo ao Pai." },
       { heading: "Presença real de Cristo", body: "Pela consagração, ocorre a transubstanciação: o pão e o vinho tornam-se o Corpo e o Sangue de Cristo, permanecendo as aparências do pão e do vinho. Cristo está presente de modo verdadeiro, real e substancial na Eucaristia." },
     ],
-    reflection: "Como minha participação na Missa pode expressar mais profundamente fé, reverência e união com Cristo?",
-    question: {
-      prompt: "O que a Igreja ensina sobre a presença de Cristo na Eucaristia?",
-      options: ["É apenas uma lembrança simbólica da Última Ceia", "Cristo está presente de modo verdadeiro, real e substancial", "A presença depende somente do sentimento de cada pessoa"],
-      correctIndex: 1,
-      explanation: "A doutrina da transubstanciação afirma que, pela consagração, o pão e o vinho se tornam o Corpo e o Sangue de Cristo. Essa presença é real e substancial.",
-    },
     source: "https://www.vatican.va/archive/cathechism_po/index_new/p2s2cap1_1210-1419_po.html",
   },
   {
@@ -315,13 +222,6 @@ const STUDIES: Study[] = [
       { heading: "Conversão e verdade", body: "O sacramento é chamado de conversão, penitência, confissão, perdão e reconciliação. O penitente é chamado ao arrependimento sincero, à confissão dos pecados e ao propósito de reparar o mal e mudar de vida, com a ajuda da graça." },
       { heading: "Perdão e comunhão", body: "Pela absolvição sacramental, Deus concede o perdão e a paz. A reconciliação com Deus está ligada à reconciliação com a Igreja, ferida pelo pecado. O sacramento não é apenas um desabafo: é uma ação de Cristo confiada ao ministério da Igreja." },
     ],
-    reflection: "Há algo de que preciso me arrepender, reparar ou apresentar a Deus no sacramento da Reconciliação?",
-    question: {
-      prompt: "Quais são os atos fundamentais do penitente no sacramento da Reconciliação?",
-      options: ["Arrependimento, confissão dos pecados e satisfação ou reparação", "Somente uma oração pessoal, sem confissão", "Apenas cumprir uma penitência, sem arrependimento"],
-      correctIndex: 0,
-      explanation: "O Catecismo apresenta os atos do penitente — contrição, confissão e satisfação — unidos à absolvição sacramental do sacerdote.",
-    },
     source: "https://www.vatican.va/archive/cathechism_po/index_new/p2s2cap1_1420-1532_po.html",
   },
   {
@@ -336,13 +236,6 @@ const STUDIES: Study[] = [
       { heading: "Uma lógica diferente", body: "Pobres em espírito, mansos, misericordiosos, puros de coração e construtores da paz: Jesus proclama felizes aqueles que acolhem a ação de Deus e ordenam a vida segundo o Reino. Essa promessa sustenta a esperança mesmo nas tribulações." },
       { heading: "A felicidade em Deus", body: "O desejo de felicidade foi colocado por Deus no coração humano. As Bem-aventuranças purificam esse desejo e mostram que a felicidade plena não se encontra no poder, na riqueza ou na glória humana, mas em Deus, nosso fim último." },
     ],
-    reflection: "Qual Bem-aventurança mais desafia minhas escolhas concretas neste momento da vida?",
-    question: {
-      prompt: "O que as Bem-aventuranças revelam, segundo o Catecismo?",
-      options: ["Uma promessa de ausência de sofrimento", "O rosto de Cristo e as atitudes características da vida cristã", "Uma lista de regras apenas para os primeiros discípulos"],
-      correctIndex: 1,
-      explanation: "As Bem-aventuranças retratam o rosto de Jesus, exprimem sua caridade e definem atitudes próprias da vida cristã, sustentando a esperança.",
-    },
     source: "https://www.vatican.va/archive/cathechism_po/index_new/p3s1cap1_1699-1876_po.html",
   },
   {
@@ -357,13 +250,6 @@ const STUDIES: Study[] = [
       { heading: "Não basta seguir qualquer opinião", body: "A dignidade humana exige uma consciência reta e verdadeira. A pessoa deve obedecer ao juízo certo de sua consciência, mas também tem o dever de procurar a verdade e corrigir os erros que podem nascer da ignorância, de influências negativas ou de uma formação insuficiente." },
       { heading: "Formar a consciência", body: "A formação da consciência é tarefa para toda a vida. A Palavra de Deus, a oração, o exame de consciência, os dons do Espírito Santo, os conselhos prudentes e o ensinamento da Igreja ajudam a discernir o bem e a decidir com responsabilidade." },
     ],
-    reflection: "Que meios concretos posso cultivar para formar minha consciência à luz da Palavra de Deus e do ensinamento da Igreja?",
-    question: {
-      prompt: "O que é a consciência moral, segundo o Catecismo?",
-      options: ["Um sentimento que sempre indica automaticamente o que é certo", "Um juízo da razão sobre a qualidade moral de um ato concreto", "Uma opinião pessoal que não precisa ser formada"],
-      correctIndex: 1,
-      explanation: "A consciência moral é um juízo da razão. Por isso, deve ser respeitada e também formada continuamente à luz da verdade e do bem.",
-    },
     source: "https://www.vatican.va/archive/cathechism_po/index_new/p3s1cap1_1699-1876_po.html",
   },
 ];
@@ -481,10 +367,10 @@ const PRAYERS: Prayer[] = [
 ];
 
 const AREAS: { id: Area; label: string; icon: typeof Home }[] = [
-  { id: "today", label: "Hoje", icon: Home },
-  { id: "study", label: "Estudar", icon: BookOpen },
-  { id: "prayers", label: "Rezar", icon: MoonStar },
-  { id: "journey", label: "Jornada", icon: BookMarked },
+  { id: "today", label: "Início", icon: Home },
+  { id: "study", label: "Biblioteca", icon: BookOpen },
+  { id: "prayers", label: "Orações", icon: MoonStar },
+  { id: "journey", label: "Salvos", icon: Bookmark },
 ];
 
 const CATEGORIES = ["Todas", ...Array.from(new Set(STUDIES.map((item) => item.category)))];
@@ -510,8 +396,6 @@ function getPrayerOfTheDay(date = new Date()): Prayer {
 
 
 type ProgressRecord = {
-  completed_studies: string[];
-  completed_prayers: string[];
   favorites: string[];
 };
 type ProgressResult<T> = { data: T | null; error: { message: string } | null };
@@ -534,22 +418,18 @@ function progressStore(): ProgressStore {
 async function saveProgressToAccount(userId: string, progress: Progress): Promise<void> {
   const { error } = await progressStore().upsert({
     user_id: userId,
-    completed_studies: progress.completedStudies,
-    completed_prayers: progress.completedPrayers,
     favorites: progress.favorites,
   }, { onConflict: "user_id" });
   if (error) throw new Error(error.message);
 }
 
 function readProgress(userId: string): Progress {
-  const empty: Progress = { completedStudies: [], completedPrayers: [], favorites: [] };
+  const empty: Progress = { favorites: [] };
   try {
     const raw = window.localStorage.getItem("fides-et-oratio:progress:" + userId);
     if (!raw) return empty;
     const parsed = JSON.parse(raw) as Partial<Progress>;
     return {
-      completedStudies: Array.isArray(parsed.completedStudies) ? parsed.completedStudies.filter((id): id is string => typeof id === "string") : [],
-      completedPrayers: Array.isArray(parsed.completedPrayers) ? parsed.completedPrayers.filter((id): id is string => typeof id === "string") : [],
       favorites: Array.isArray(parsed.favorites) ? parsed.favorites.filter((id): id is string => typeof id === "string") : [],
     };
   } catch {
@@ -1050,9 +930,8 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
   const [prayerCategory, setPrayerCategory] = useState("Todas");
   const [search, setSearch] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
-  const [progress, setProgress] = useState<Progress>({ completedStudies: [], completedPrayers: [], favorites: [] });
+  const [progress, setProgress] = useState<Progress>({ favorites: [] });
   const [progressLoaded, setProgressLoaded] = useState(false);
-  const [studyAnswers, setStudyAnswers] = useState<Record<string, number>>({});
   const dailyPrayer = useMemo(() => getPrayerOfTheDay(), []);
 
 
@@ -1064,7 +943,7 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
     async function loadAccountProgress() {
       try {
         const { data, error } = await progressStore()
-          .select("completed_studies,completed_prayers,favorites")
+          .select("favorites")
           .eq("user_id", userId)
           .maybeSingle();
         if (error) throw new Error(error.message);
@@ -1072,16 +951,10 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
         if (data) {
           if (active) {
             setProgress({
-              completedStudies: Array.isArray(data.completed_studies) ? data.completed_studies : [],
-              completedPrayers: Array.isArray(data.completed_prayers) ? data.completed_prayers : [],
               favorites: Array.isArray(data.favorites) ? data.favorites : [],
             });
           }
-        } else if (
-          localProgress.completedStudies.length ||
-          localProgress.completedPrayers.length ||
-          localProgress.favorites.length
-        ) {
+        } else if (localProgress.favorites.length) {
           await saveProgressToAccount(userId, localProgress);
         }
       } catch (cause) {
@@ -1114,11 +987,8 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
   const normalizedSearch = normalizeSearchText(search.trim());
   const visibleStudies = useMemo(() => STUDIES.filter((item) => {
     const searchableText = normalizeSearchText([
-      item.title, item.category, item.duration, item.reference, item.summary, item.reflection,
+      item.title, item.category, item.duration, item.reference, item.summary,
       ...item.sections.flatMap((section) => [section.heading, section.body]),
-      item.question?.prompt ?? "",
-      ...(item.question?.options ?? []),
-      item.question?.explanation ?? "",
     ].join(" "));
     return (studyCategory === "Todas" || item.category === studyCategory)
       && (!normalizedSearch || searchableText.includes(normalizedSearch));
@@ -1134,11 +1004,9 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
 
   const currentStudy = reading?.kind === "study" ? STUDIES.find((item) => item.id === reading.id) : null;
   const currentPrayer = reading?.kind === "prayer" ? PRAYERS.find((item) => item.id === reading.id) : null;
-  const completedCount = progress.completedStudies.length;
-  const favoriteCount = progress.favorites.length;
   const displayName = typeof session.user.user_metadata?.full_name === "string" ? session.user.user_metadata.full_name.split(" ")[0] : "";
-  const nextStudy = STUDIES.find((study) => !progress.completedStudies.includes(study.id)) ?? STUDIES[0];
-  const quickStudies = STUDIES.filter((study) => study.id !== nextStudy.id).slice(0, 3);
+  const featuredStudy = STUDIES[0];
+  const quickStudies = STUDIES.slice(1, 4);
 
 
   function toggleFavorite(id: string) {
@@ -1146,21 +1014,6 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
       ...current,
       favorites: current.favorites.includes(id) ? current.favorites.filter((item) => item !== id) : [...current.favorites, id],
     }));
-  }
-
-  function toggleCompleted(kind: "study" | "prayer", id: string) {
-    setProgress((current) => {
-      if (kind === "study") {
-        const completedStudies = current.completedStudies.includes(id)
-          ? current.completedStudies.filter((item) => item !== id)
-          : [...current.completedStudies, id];
-        return { ...current, completedStudies };
-      }
-      const completedPrayers = current.completedPrayers.includes(id)
-        ? current.completedPrayers.filter((item) => item !== id)
-        : [...current.completedPrayers, id];
-      return { ...current, completedPrayers };
-    });
   }
 
   function navigate(next: Area) {
@@ -1176,13 +1029,12 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
   }
 
   const readingIsFavorite = reading ? progress.favorites.includes(reading.kind + ":" + reading.id) : false;
-  const readingIsCompleted = reading ? (reading.kind === "study" ? progress.completedStudies : progress.completedPrayers).includes(reading.id) : false;
 
   return (
     <div className="fides-app">
       <aside className="fides-sidebar">
         <button className="fides-brand fides-sidebar-brand" onClick={() => navigate("today")} aria-label="Fides et Oratio — início"><FidesMark size={42} /><span>Fides <i>et</i> Oratio</span></button>
-        <span className="fides-nav-caption">SEU CAMINHO</span>
+        <span className="fides-nav-caption">BIBLIOTECA PESSOAL</span>
         <nav className="fides-nav" aria-label="Navegação principal">
           {AREAS.map((item) => { const Icon = item.icon; return <button key={item.id} className={area === item.id && !reading ? "is-active" : ""} onClick={() => navigate(item.id)}><Icon size={19} /><span>{item.label}</span></button>; })}
         </nav>
@@ -1205,59 +1057,11 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
         <main className="fides-content">
           {reading && currentStudy && (
             <article className="fides-reader">
-              <button className="fides-back-link" onClick={() => setReading(null)}><ArrowLeft size={16} /> Voltar aos estudos</button>
-              <div className="fides-reader-header"><span className="fides-overline">{currentStudy.category}</span><div className="fides-reader-title-row"><h1>{currentStudy.title}</h1><button className={readingIsFavorite ? "fides-icon-button is-saved" : "fides-icon-button"} onClick={toggleReadingFavorite} aria-label={readingIsFavorite ? "Remover dos salvos" : "Salvar estudo"}>{readingIsFavorite ? <BookmarkCheck size={20} /> : <Bookmark size={20} />}</button></div><div className="fides-reader-meta"><span><BookOpen size={14} /> {currentStudy.reference}</span><span>{currentStudy.duration} de leitura</span></div><p className="fides-reader-summary">{currentStudy.summary}</p></div>
-              <div className="fides-reader-body">{currentStudy.sections.map((section, index) => <section key={section.heading}><span className="fides-section-number">0{index + 1}</span><div><h2>{section.heading}</h2><p>{section.body}</p></div></section>)}
-                <div className="fides-reflection"><span>PARA MEDITAR</span><p>{currentStudy.reflection}</p></div>
-                <div className="fides-source"><span>PARA APROFUNDAR</span><p>Leia os parágrafos indicados diretamente no Catecismo da Igreja Católica.</p><a href={currentStudy.source} target="_blank" rel="noreferrer">Consultar fonte oficial da Santa Sé <ArrowUpRightIcon /></a></div>
+              <button className="fides-back-link" onClick={() => setReading(null)}><ArrowLeft size={16} /> Voltar à biblioteca</button>
+              <div className="fides-reader-header"><span className="fides-overline">{currentStudy.category}</span><div className="fides-reader-title-row"><h1>{currentStudy.title}</h1><button className={readingIsFavorite ? "fides-icon-button is-saved" : "fides-icon-button"} onClick={toggleReadingFavorite} aria-label={readingIsFavorite ? "Remover dos salvos" : "Salvar estudo"}>{readingIsFavorite ? <BookmarkCheck size={20} /> : <Bookmark size={20} />}</button></div><div className="fides-reader-meta"><span><BookOpen size={14} /> {currentStudy.reference}</span></div><p className="fides-reader-summary">{currentStudy.summary}</p></div>
+              <div className="fides-reader-body">{currentStudy.sections.map((section) => <section key={section.heading}><div><h2>{section.heading}</h2><p>{section.body}</p></div></section>)}
+                <div className="fides-source"><span>FONTE PARA CONSULTA</span><p>Consulte a edição oficial do Catecismo da Igreja Católica e aprofunde o tema a partir do texto da própria Igreja.</p><a href={currentStudy.source} target="_blank" rel="noreferrer">Abrir o Catecismo no site do Vaticano <ArrowUpRightIcon /></a></div>
               </div>
-              {currentStudy.question && (
-                <section className="fides-knowledge-check" aria-labelledby="fides-knowledge-check-title">
-                  <div className="fides-knowledge-check-heading">
-                    <span>REVISÃO DA LEITURA</span>
-                    <h2 id="fides-knowledge-check-title">Confira o que você compreendeu.</h2>
-                    <p>{currentStudy.question.prompt}</p>
-                  </div>
-                  <div className="fides-knowledge-options">
-                    {currentStudy.question.options.map((option, index) => {
-                      const selected = studyAnswers[currentStudy.id] === index;
-                      const hasAnswered = studyAnswers[currentStudy.id] !== undefined;
-                      const isCorrect = index === currentStudy.question?.correctIndex;
-                      return (
-                        <button
-                          key={option}
-                          type="button"
-                          className={[
-                            "fides-knowledge-option",
-                            selected ? "is-selected" : "",
-                            hasAnswered && selected && isCorrect ? "is-correct" : "",
-                            hasAnswered && selected && !isCorrect ? "is-incorrect" : "",
-                          ].filter(Boolean).join(" ")}
-                          aria-pressed={selected}
-                          onClick={() => setStudyAnswers((current) => ({ ...current, [currentStudy.id]: index }))}
-                        >
-                          <span className="fides-knowledge-option-letter">{String.fromCharCode(65 + index)}</span>
-                          <span>{option}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {studyAnswers[currentStudy.id] !== undefined && (
-                    <div
-                      className={studyAnswers[currentStudy.id] === currentStudy.question.correctIndex ? "fides-knowledge-feedback is-correct" : "fides-knowledge-feedback is-review"}
-                      role="status"
-                      aria-live="polite"
-                    >
-                      <strong>{studyAnswers[currentStudy.id] === currentStudy.question.correctIndex ? "Resposta correta." : "Vamos rever esse ponto."}</strong>
-                      <p>{currentStudy.question.explanation}</p>
-                      {studyAnswers[currentStudy.id] !== currentStudy.question.correctIndex && (
-                        <span>Resposta indicada: {currentStudy.question.options[currentStudy.question.correctIndex]}</span>
-                      )}
-                    </div>
-                  )}
-                </section>
-              )}
-              <div className="fides-reader-footer"><span>{readingIsCompleted ? "Estudo concluído" : "Você já terminou esta leitura?"}</span><button className={readingIsCompleted ? "fides-complete-button is-complete" : "fides-complete-button"} onClick={() => toggleCompleted("study", currentStudy.id)}>{readingIsCompleted ? <Check size={17} /> : <BookMarked size={17} />}{readingIsCompleted ? "Concluído" : "Marcar como estudado"}</button></div>
             </article>
           )}
 
@@ -1269,30 +1073,29 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
               {currentPrayer.note && <p className="fides-prayer-note">{currentPrayer.note}</p>}
               {currentPrayer.source && <a className="fides-prayer-source" href={currentPrayer.source} target="_blank" rel="noreferrer">Consultar fonte: {currentPrayer.sourceLabel ?? "texto de referência"} <ArrowUpRightIcon /></a>}
               <div className="fides-prayer-invitation"><Cross size={19} /><p>Reze com atenção, fé e recolhimento. Não tenha pressa: este é um momento de encontro com Deus.</p></div>
-              <div className="fides-reader-footer"><span>{readingIsCompleted ? "Oração concluída" : "Terminou de rezar?"}</span><button className={readingIsCompleted ? "fides-complete-button is-complete" : "fides-complete-button"} onClick={() => toggleCompleted("prayer", currentPrayer.id)}>{readingIsCompleted ? <Check size={17} /> : <MoonStar size={17} />}{readingIsCompleted ? "Concluída" : "Marcar como rezada"}</button></div>
             </article>
           )}
 
           {!reading && area === "today" && (
             <section className="fides-today">
               <div className="fides-welcome">
-                <div><span className="fides-overline">UM PASSO DE CADA VEZ</span><h1>Alimente a fé.<br /><em>Cuide da oração.</em></h1><p>Conheça melhor aquilo em que a Igreja crê e reserve um tempo para estar com Deus.</p><div className="fides-welcome-actions"><button className="fides-primary-button" onClick={() => setReading({ kind: "study", id: "revelation" })}>Começar a estudar <ArrowRight size={17} /></button><button className="fides-text-button" onClick={() => navigate("prayers")}>Ir para as orações</button></div></div>
+                <div><span className="fides-overline">BIBLIOTECA · FORMAÇÃO · ORAÇÃO</span><h1>Aprofunde a fé.<br /><em>Leia a tradição da Igreja.</em></h1><p>Um espaço de leitura e pesquisa para conhecer a doutrina católica, consultar as fontes da Igreja e cultivar a oração.</p><div className="fides-welcome-actions"><button className="fides-primary-button" onClick={() => navigate("study")}>Explorar a biblioteca <ArrowRight size={17} /></button><button className="fides-text-button" onClick={() => navigate("prayers")}>Ver orações</button></div></div>
                 <div className="fides-welcome-art" aria-hidden="true"><div className="fides-art-halo" /><div className="fides-art-cross"><span /><i /></div><div className="fides-art-book"><span /><span /></div><small>FÉ · VERDADE · VIDA</small></div>
               </div>
               <div className="fides-today-grid">
-                <div className="fides-feature-study"><div className="fides-card-topline"><span>{progress.completedStudies.length ? "PRÓXIMO ESTUDO" : "COMECE SUA FORMAÇÃO"}</span><span><GraduationCap size={15} /> {nextStudy.duration}</span></div><span className="fides-feature-kicker">{nextStudy.category.toLocaleUpperCase("pt-BR")}</span><h2>{nextStudy.title}</h2><p>{nextStudy.summary}</p><button onClick={() => setReading({ kind: "study", id: nextStudy.id })}>{progress.completedStudies.includes(nextStudy.id) ? "Revisitar estudo" : "Abrir próximo estudo"} <ChevronRight size={16} /></button><div className="fides-feature-index">{String(STUDIES.findIndex((study) => study.id === nextStudy.id) + 1).padStart(2, "0")}</div></div>
+                <div className="fides-feature-study"><div className="fides-card-topline"><span>LEITURA EM DESTAQUE</span><span><BookOpen size={15} /> {featuredStudy.reference}</span></div><span className="fides-feature-kicker">{featuredStudy.category.toLocaleUpperCase("pt-BR")}</span><h2>{featuredStudy.title}</h2><p>{featuredStudy.summary}</p><button onClick={() => setReading({ kind: "study", id: featuredStudy.id })}>Abrir leitura <ChevronRight size={16} /></button><div className="fides-feature-index">{String(STUDIES.findIndex((study) => study.id === featuredStudy.id) + 1).padStart(2, "0")}</div></div>
                 <div className="fides-prayer-of-day"><div className="fides-card-topline"><span>ORAÇÃO DO DIA</span><MoonStar size={16} /></div><div className="fides-prayer-day-mark"><Cross size={20} /></div><h2>{dailyPrayer.title}</h2><p>{dailyPrayer.summary}</p><button onClick={() => setReading({ kind: "prayer", id: dailyPrayer.id })}>Rezar agora <ArrowRight size={16} /></button></div>
               </div>
-              <div className="fides-section-heading"><div><span className="fides-overline">CONTINUE SUA FORMAÇÃO</span><h2>Outros caminhos de estudo</h2></div><button onClick={() => navigate("study")}>Ver todos <ArrowRight size={15} /></button></div>
+              <div className="fides-section-heading"><div><span className="fides-overline">EXPLORE OUTROS ASSUNTOS</span><h2>Leituras para descobrir</h2></div><button onClick={() => navigate("study")}>Ver biblioteca <ArrowRight size={15} /></button></div>
               <div className="fides-quick-studies">{quickStudies.map((study, index) => <button className="fides-quick-study" key={study.id} onClick={() => setReading({ kind: "study", id: study.id })}><span className="fides-quick-index">{String(STUDIES.findIndex((item) => item.id === study.id) + 1).padStart(2, "0")}</span><span className="fides-quick-copy"><small>{study.category}</small><strong>{study.title}</strong><span>{study.reference}</span></span><ChevronRight size={18} /></button>)}</div>
             </section>
           )}
 
           {!reading && area === "study" && (
             <section className="fides-library">
-              <div className="fides-page-intro"><span className="fides-overline">APRENDER PARA CRER MELHOR</span><h1>Estudar a fé.</h1><p>Conteúdos organizados a partir do Catecismo e das fontes oficiais da Igreja.</p></div>
-              <div className="fides-library-tools"><FidesSearchField value={search} onChange={setSearch} placeholder="Buscar um tema ou assunto…" /><div className="fides-filter-row">{CATEGORIES.map((category) => <button key={category} className={studyCategory === category ? "is-selected" : ""} onClick={() => setStudyCategory(category)}>{category}</button>)}</div></div>
-              <div className="fides-study-list">{visibleStudies.map((study, index) => <article className="fides-study-row" key={study.id}><span className="fides-study-row-index">{String(index + 1).padStart(2, "0")}</span><div className="fides-study-row-main"><span>{study.category}</span><h2>{study.title}</h2><p>{study.summary}</p><small>{study.reference} · {study.duration}</small></div><div className="fides-study-row-actions">{progress.completedStudies.includes(study.id) && <span className="fides-done-label"><Check size={13} /> Estudado</span>}<button onClick={() => setReading({ kind: "study", id: study.id })} aria-label={"Abrir " + study.title}><ArrowRight size={19} /></button></div></article>)}</div>
+              <div className="fides-page-intro"><span className="fides-overline">FONTES E TEMAS DA FÉ CATÓLICA</span><h1>Biblioteca.</h1><p>Pesquise assuntos, consulte referências e aprofunde a leitura a partir dos textos e ensinamentos da Igreja.</p></div>
+              <div className="fides-library-tools"><FidesSearchField value={search} onChange={setSearch} placeholder="Buscar tema, obra ou assunto…" /><div className="fides-filter-row">{CATEGORIES.map((category) => <button key={category} className={studyCategory === category ? "is-selected" : ""} onClick={() => setStudyCategory(category)}>{category}</button>)}</div></div>
+              <div className="fides-study-list">{visibleStudies.map((study, index) => <article className="fides-study-row" key={study.id}><span className="fides-study-row-index">{String(index + 1).padStart(2, "0")}</span><div className="fides-study-row-main"><span>{study.category}</span><h2>{study.title}</h2><p>{study.summary}</p><small>{study.reference}</small></div><div className="fides-study-row-actions"><button className={progress.favorites.includes("study:" + study.id) ? "is-saved" : ""} onClick={() => toggleFavorite("study:" + study.id)} aria-label={progress.favorites.includes("study:" + study.id) ? "Remover dos salvos" : "Salvar " + study.title} title={progress.favorites.includes("study:" + study.id) ? "Remover dos salvos" : "Salvar leitura"}>{progress.favorites.includes("study:" + study.id) ? <BookmarkCheck size={17} /> : <Bookmark size={17} />}</button><button onClick={() => setReading({ kind: "study", id: study.id })} aria-label={"Abrir " + study.title} title="Abrir leitura"><ArrowRight size={19} /></button></div></article>)}</div>
               {visibleStudies.length === 0 && <p className="fides-empty">Nenhum estudo encontrado com esses filtros.</p>}
             </section>
           )}
@@ -1301,17 +1104,30 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
             <section className="fides-library">
               <div className="fides-page-intro fides-prayers-intro"><span className="fides-overline">UM TEMPO COM DEUS</span><h1>Aprender a rezar.</h1><p>Orações tradicionais da Igreja para acompanhar sua vida espiritual.</p></div>
               <div className="fides-library-tools"><FidesSearchField value={search} onChange={setSearch} placeholder="Buscar uma oração…" /><div className="fides-filter-row">{PRAYER_CATEGORIES.map((category) => <button key={category} className={prayerCategory === category ? "is-selected" : ""} onClick={() => setPrayerCategory(category)}>{category}</button>)}</div></div>
-              <div className="fides-prayer-list">{visiblePrayers.map((prayer) => <button className="fides-prayer-row" key={prayer.id} onClick={() => setReading({ kind: "prayer", id: prayer.id })}><span className="fides-prayer-row-icon"><MoonStar size={19} /></span><span className="fides-prayer-row-main"><small>{prayer.category}</small><strong>{prayer.title}</strong><span>{prayer.summary}</span></span><span className="fides-prayer-row-end">{progress.completedPrayers.includes(prayer.id) && <Check size={16} />}<ChevronRight size={18} /></span></button>)}</div>
+              <div className="fides-prayer-list">{visiblePrayers.map((prayer) => <button className="fides-prayer-row" key={prayer.id} onClick={() => setReading({ kind: "prayer", id: prayer.id })}><span className="fides-prayer-row-icon"><MoonStar size={19} /></span><span className="fides-prayer-row-main"><small>{prayer.category}</small><strong>{prayer.title}</strong><span>{prayer.summary}</span></span><span className="fides-prayer-row-end">{progress.favorites.includes("prayer:" + prayer.id) && <BookmarkCheck size={16} />}<ChevronRight size={18} /></span></button>)}</div>
               {visiblePrayers.length === 0 && <p className="fides-empty">Nenhuma oração encontrada com esses filtros.</p>}
             </section>
           )}
 
           {!reading && area === "journey" && (
-            <section className="fides-journey">
-              <div className="fides-page-intro"><span className="fides-overline">SEU CAMINHO PESSOAL</span><h1>Minha jornada.</h1><p>Um registro simples do que você já estudou e das orações que concluiu.</p></div>
-              <div className="fides-progress-summary"><div><span>ESTUDOS CONCLUÍDOS</span><strong>{completedCount}<small> / {STUDIES.length}</small></strong><div className="fides-progress-track"><i style={{ width: (completedCount / STUDIES.length * 100) + "%" }} /></div></div><div><span>ORAÇÕES REZADAS</span><strong>{progress.completedPrayers.length}<small> / {PRAYERS.length}</small></strong><div className="fides-progress-track"><i style={{ width: (progress.completedPrayers.length / PRAYERS.length * 100) + "%" }} /></div></div><div><span>ITENS SALVOS</span><strong>{favoriteCount}</strong><small>Para revisitar depois</small></div></div>
-              <div className="fides-journey-columns"><section><div className="fides-section-heading"><div><span className="fides-overline">SEU HISTÓRICO</span><h2>Estudos</h2></div><span>{completedCount} concluídos</span></div>{STUDIES.map((study) => <button key={study.id} className="fides-journey-item" onClick={() => { setArea("study"); setReading({ kind: "study", id: study.id }); }}><span className={progress.completedStudies.includes(study.id) ? "fides-check-circle is-done" : "fides-check-circle"}>{progress.completedStudies.includes(study.id) ? <Check size={13} /> : null}</span><span><strong>{study.title}</strong><small>{study.reference}</small></span><ChevronRight size={16} /></button>)}</section><section><div className="fides-section-heading"><div><span className="fides-overline">PARA VOLTAR</span><h2>Salvos</h2></div><span>{favoriteCount} itens</span></div>{progress.favorites.length === 0 ? <div className="fides-journey-empty"><Bookmark size={20} /><p>Seus estudos e orações salvos aparecerão aqui.</p></div> : progress.favorites.map((id) => { const [kind, itemId] = id.split(":"); const study = kind === "study" ? STUDIES.find((item) => item.id === itemId) : null; const prayer = kind === "prayer" ? PRAYERS.find((item) => item.id === itemId) : null; const item = study ?? prayer; if (!item) return null; return <button key={id} className="fides-journey-item" onClick={() => { setArea(kind === "study" ? "study" : "prayers"); setReading({ kind: kind as "study" | "prayer", id: itemId }); }}><BookmarkCheck size={17} /><span><strong>{item.title}</strong><small>{study ? study.reference : prayer?.category}</small></span><ChevronRight size={16} /></button>; })}</section></div>
-              <p className="fides-local-note"><ShieldCheck size={15} /> Seu progresso pertence a esta conta e é mantido localmente para continuar disponível neste dispositivo.</p>
+            <section className="fides-saved">
+              <div className="fides-page-intro"><span className="fides-overline">SEU ACERVO PESSOAL</span><h1>Leituras salvas.</h1><p>Reúna aqui os textos, temas e orações que deseja consultar novamente.</p></div>
+              <div className="fides-saved-list">
+                {progress.favorites.length === 0
+                  ? <div className="fides-saved-empty"><Bookmark size={22} /><p>Ao salvar uma leitura ou oração, ela aparecerá aqui para você voltar a ela quando desejar.</p></div>
+                  : progress.favorites.map((id) => {
+                    const [kind, itemId] = id.split(":");
+                    const study = kind === "study" ? STUDIES.find((item) => item.id === itemId) : null;
+                    const prayer = kind === "prayer" ? PRAYERS.find((item) => item.id === itemId) : null;
+                    const item = study ?? prayer;
+                    if (!item) return null;
+                    return <button key={id} className="fides-saved-item" onClick={() => { setArea(kind === "study" ? "study" : "prayers"); setReading({ kind: kind as "study" | "prayer", id: itemId }); }}>
+                      <span className="fides-saved-icon"><BookmarkCheck size={17} /></span>
+                      <span><strong>{item.title}</strong><small>{study ? study.reference : prayer?.category}</small></span>
+                      <ChevronRight size={16} />
+                    </button>;
+                  })}
+              </div>
             </section>
           )}
         </main>

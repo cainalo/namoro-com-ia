@@ -661,7 +661,7 @@
 .fides-quick-copy > span { color: #8a8b80; font-size: 9px; }
 .fides-quick-study > svg { flex: 0 0 auto; color: #9b9c8e; }
 
-/* Study and prayer libraries */
+/* Reading library and prayers */
 .fides-page-intro { margin-bottom: 25px; }
 .fides-page-intro h1 {
   margin: 7px 0 8px;
@@ -711,7 +711,7 @@
 .fides-study-row-actions { display: flex; align-items: center; gap: 12px; }
 .fides-study-row-actions > button { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid var(--fides-line); border-radius: 50%; background: var(--fides-surface); color: var(--fides-forest); }
 .fides-study-row-actions > button:hover { border-color: var(--fides-gold); }
-.fides-done-label { display: inline-flex; align-items: center; gap: 4px; color: var(--fides-leaf); font-size: 9px; font-weight: 700; }
+.fides-study-row-actions > button.is-saved { border-color: #c8b58d; background: #f3ead6; color: var(--fides-clay); }
 .fides-empty { border: 1px dashed #cfc5b4; border-radius: 10px; padding: 26px; color: var(--fides-muted); font-size: 12px; text-align: center; }
 .fides-prayer-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .fides-prayer-row {
@@ -746,7 +746,7 @@
 .fides-prayer-row-end { display: flex; flex: 0 0 auto; align-items: center; gap: 5px; color: #969687; }
 .fides-prayer-row-end > svg:first-child:not(:last-child) { color: var(--fides-leaf); }
 
-/* Reader */
+/* Long-form reader */
 .fides-reader { width: min(100%, 820px); margin: 0 auto; }
 .fides-back-link { display: inline-flex; align-items: center; gap: 7px; border: 0; background: transparent; padding: 0; color: var(--fides-clay); font-size: 11px; font-weight: 800; }
 .fides-reader-header { margin: 31px 0 25px; border-bottom: 1px solid var(--fides-line); padding-bottom: 24px; }
@@ -759,44 +759,14 @@
 .fides-reader-meta span { display: inline-flex; align-items: center; gap: 5px; }
 .fides-reader-summary { max-width: 700px; margin: 15px 0 0; color: #6d7268; font-size: 14px; line-height: 1.7; }
 .fides-reader-body { display: grid; gap: 22px; }
-.fides-reader-body > section { display: grid; grid-template-columns: 37px minmax(0, 1fr); gap: 12px; }
-.fides-section-number { padding-top: 3px; color: #b18d50; font: 500 18px "Fraunces", Georgia, serif; }
+.fides-reader-body > section { display: block; }
 .fides-reader-body h2 { margin: 0 0 8px; color: var(--fides-forest); font: 500 22px "Fraunces", Georgia, serif; }
 .fides-reader-body p { margin: 0; color: #555e55; font-size: 13px; line-height: 1.85; }
-.fides-reflection,
 .fides-source { border: 1px solid var(--fides-line); border-radius: 10px; background: #eee7d9; padding: 18px 20px; }
-.fides-reflection > span,
 .fides-source > span { display: block; margin-bottom: 8px; color: var(--fides-clay); font-size: 9px; font-weight: 800; letter-spacing: .13em; }
-.fides-reflection p { color: #465649; font: italic 17px/1.55 "Fraunces", Georgia, serif; }
 .fides-source { background: var(--fides-surface); }
 .fides-source p { margin-bottom: 10px; color: #7a7d72; font-size: 11px; }
 .fides-source a { display: inline-flex; align-items: center; gap: 5px; color: var(--fides-clay); font-size: 11px; font-weight: 800; text-decoration: none; }
-.fides-reader-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 28px;
-  border-top: 1px solid var(--fides-line);
-  padding-top: 16px;
-  color: #777b70;
-  font-size: 11px;
-}
-.fides-complete-button {
-  display: inline-flex;
-  min-height: 42px;
-  align-items: center;
-  gap: 7px;
-  border: 1px solid var(--fides-forest);
-  border-radius: 8px;
-  background: var(--fides-forest);
-  padding: 0 14px;
-  color: #fffaf0;
-  font-size: 11px;
-  font-weight: 800;
-}
-.fides-complete-button.is-complete { border-color: #b9c6ad; background: #e5eddd; color: #36563d; }
 .fides-prayer-reader-head { display: grid; justify-items: center; margin: 30px 0 24px; text-align: center; }
 .fides-prayer-emblem { display: grid; width: 61px; height: 61px; place-items: center; margin-bottom: 16px; border: 1px solid #d2c09a; border-radius: 50%; background: #eee5d3; color: var(--fides-clay); }
 .fides-prayer-reader-head .fides-overline { color: var(--fides-clay); }
@@ -811,46 +781,29 @@
 .fides-prayer-invitation { display: flex; width: min(100%, 690px); align-items: start; gap: 11px; margin: 17px auto 0; color: var(--fides-clay); }
 .fides-prayer-invitation p { margin: 0; color: #77776d; font-size: 11px; line-height: 1.65; }
 
-/* Journey */
-.fides-progress-summary {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 26px 0 34px;
-}
-.fides-progress-summary > div { min-width: 0; border: 1px solid var(--fides-line); border-radius: 11px; background: var(--fides-surface); padding: 17px; }
-.fides-progress-summary > div > span { display: block; color: #858679; font-size: 8px; font-weight: 800; letter-spacing: .1em; }
-.fides-progress-summary strong { display: block; margin: 7px 0 8px; color: var(--fides-forest); font: 500 29px "Fraunces", Georgia, serif; }
-.fides-progress-summary strong small { color: #919286; font: 400 13px "IBM Plex Sans", sans-serif; }
-.fides-progress-summary > div > small { color: #929386; font-size: 9px; }
-.fides-progress-track { height: 5px; overflow: hidden; border-radius: 10px; background: #e9e3d8; }
-.fides-progress-track i { display: block; height: 100%; border-radius: inherit; background: #668166; }
-.fides-journey-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; }
-.fides-journey-columns .fides-section-heading { margin: 0 0 12px; }
-.fides-journey-columns .fides-section-heading h2 { font-size: 23px; }
-.fides-journey-columns .fides-section-heading > span { color: #898b7f; font-size: 10px; }
-.fides-journey-item {
+/* Saved reading shelf */
+.fides-saved { width: min(100%, 900px); margin: 0 auto; }
+.fides-saved-list { display: grid; }
+.fides-saved-item {
   display: flex;
   width: 100%;
   min-width: 0;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   border: 0;
   border-bottom: 1px solid var(--fides-line);
   background: transparent;
-  padding: 12px 2px;
+  padding: 15px 3px;
   color: var(--fides-forest);
   text-align: left;
 }
-.fides-journey-item > span:nth-child(2) { display: grid; min-width: 0; flex: 1; gap: 3px; }
-.fides-journey-item strong { overflow: hidden; color: #39483b; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
-.fides-journey-item small { color: #8a8c80; font-size: 9px; }
-.fides-check-circle { display: grid; width: 21px; height: 21px; flex: 0 0 auto; place-items: center; border: 1px solid #d0c9ba; border-radius: 50%; color: #fff; }
-.fides-check-circle.is-done { border-color: #617b5d; background: #617b5d; }
-.fides-journey-empty { display: grid; min-height: 120px; place-content: center; justify-items: center; border: 1px dashed #d2c9b8; border-radius: 10px; color: #9a9a8d; }
-.fides-journey-empty p { max-width: 210px; margin: 8px 0 0; font-size: 10px; line-height: 1.5; text-align: center; }
-.fides-local-note { display: flex; align-items: start; gap: 8px; margin: 31px 0 0; color: #8b8d80; font-size: 10px; line-height: 1.6; }
-.fides-local-note svg { flex: 0 0 auto; color: var(--fides-leaf); }
+.fides-saved-item:hover { background: rgb(255 253 247 / 55%); }
+.fides-saved-icon { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border: 1px solid #d8c7a4; border-radius: 50%; background: #f1eadb; color: var(--fides-clay); }
+.fides-saved-item > span:nth-child(2) { display: grid; min-width: 0; flex: 1; gap: 4px; }
+.fides-saved-item strong { overflow: hidden; color: #39483b; font: 500 16px "Fraunces", Georgia, serif; text-overflow: ellipsis; }
+.fides-saved-item small { color: #8a8c80; font-size: 10px; }
+.fides-saved-empty { display: grid; min-height: 150px; place-content: center; justify-items: center; border: 1px dashed #d2c9b8; border-radius: 10px; color: #9a9a8d; padding: 20px; }
+.fides-saved-empty p { max-width: 300px; margin: 10px 0 0; color: var(--fides-muted); font-size: 12px; line-height: 1.6; }
 
 /* Responsive */
 @media (max-width: 940px) {
@@ -913,23 +866,15 @@
   .fides-study-row { grid-template-columns: 27px minmax(0, 1fr) auto; gap: 8px; padding: 16px 0; }
   .fides-study-row-main h2 { font-size: 19px; }
   .fides-study-row-main p { font-size: 10px; }
-  .fides-study-row-actions { flex-direction: column; justify-content: center; gap: 5px; }
-  .fides-done-label { font-size: 0; }
+  .fides-study-row-actions { justify-content: center; gap: 5px; }
   .fides-study-row-actions > button { width: 32px; height: 32px; }
   .fides-prayer-list { grid-template-columns: 1fr; }
   .fides-prayer-row { min-height: 90px; padding: 12px; }
   .fides-reader-header { margin-top: 23px; }
   .fides-reader-title-row h1 { font-size: 35px; }
-  .fides-reader-body > section { grid-template-columns: 27px minmax(0, 1fr); gap: 8px; }
   .fides-reader-body h2 { font-size: 20px; }
   .fides-reader-body p { font-size: 12px; line-height: 1.8; }
-  .fides-reader-footer { align-items: stretch; flex-direction: column; }
-  .fides-complete-button { justify-content: center; }
   .fides-prayer-reader-head .fides-reader-title-row h1 { font-size: 34px; }
-  .fides-progress-summary { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 19px; }
-  .fides-progress-summary > div { padding: 13px; }
-  .fides-progress-summary > div:last-child { grid-column: 1 / -1; }
-  .fides-journey-columns { grid-template-columns: 1fr; gap: 30px; }
   .fides-bottom-nav {
     position: fixed;
     z-index: 40;
@@ -958,8 +903,6 @@
   .fides-auth-panel { padding-inline: 17px; }
   .fides-content { padding-inline: 12px; }
   .fides-welcome { padding: 20px 16px; }
-  .fides-progress-summary { grid-template-columns: 1fr; }
-  .fides-progress-summary > div:last-child { grid-column: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .fides-app *,
@@ -1069,93 +1012,11 @@
 }
 .fides-prayer-text p,
 .fides-reader-body p,
-.fides-reflection p,
 .fides-source p,
 .fides-prayer-note,
 .fides-prayer-invitation p,
 .fides-prayer-reader-head > p,
-.fides-journey-empty p {
+.fides-saved-empty p {
   text-align: justify;
   text-justify: inter-word;
-}
-
-/* Pergunta de revisão ao final de cada estudo. */
-.fides-knowledge-check {
-  margin-top: 25px;
-  border: 1px solid #d9cfbc;
-  border-radius: 13px;
-  background: #eee8dc;
-  padding: clamp(18px, 3vw, 25px);
-}
-.fides-knowledge-check-heading > span {
-  color: var(--fides-clay);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: .14em;
-}
-.fides-knowledge-check-heading h2 {
-  margin: 7px 0 9px;
-  color: var(--fides-forest-deep);
-  font: 500 24px/1.2 "Fraunces", Georgia, serif;
-}
-.fides-knowledge-check-heading p {
-  margin: 0;
-  color: #505a50;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.6;
-}
-.fides-knowledge-options {
-  display: grid;
-  gap: 8px;
-  margin-top: 17px;
-}
-.fides-knowledge-option {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 11px;
-  border: 1px solid #d8cfbd;
-  border-radius: 9px;
-  background: #fffdf7;
-  padding: 11px 13px;
-  color: #38473a;
-  text-align: left;
-  font-size: 12px;
-  line-height: 1.5;
-  transition: border-color .15s ease, background .15s ease;
-}
-.fides-knowledge-option:hover { border-color: #a9956d; }
-.fides-knowledge-option.is-selected { border-color: #9f8a60; background: #f5efdf; }
-.fides-knowledge-option.is-correct { border-color: #71896a; background: #edf3e8; }
-.fides-knowledge-option.is-incorrect { border-color: #b87967; background: #fff0eb; }
-.fides-knowledge-option-letter {
-  display: grid;
-  width: 25px;
-  height: 25px;
-  flex: 0 0 25px;
-  place-items: center;
-  border: 1px solid #d8cfbd;
-  border-radius: 50%;
-  color: #816b43;
-  font-size: 10px;
-  font-weight: 800;
-}
-.fides-knowledge-feedback {
-  margin-top: 13px;
-  border-radius: 9px;
-  background: #fffdf7;
-  padding: 13px 15px;
-  color: #435044;
-}
-.fides-knowledge-feedback.is-correct { border: 1px solid #bacbb0; }
-.fides-knowledge-feedback.is-review { border: 1px solid #ddc2b4; }
-.fides-knowledge-feedback strong { display: block; margin-bottom: 5px; font-size: 12px; }
-.fides-knowledge-feedback p { margin: 0; color: #62695e; font-size: 11px; line-height: 1.65; }
-.fides-knowledge-feedback > span { display: block; margin-top: 8px; color: #81503e; font-size: 10px; font-weight: 700; }
-
-@media (max-width: 700px) {
-  .fides-knowledge-check { margin-top: 20px; padding: 16px; }
-  .fides-knowledge-check-heading h2 { font-size: 21px; }
-  .fides-knowledge-option { align-items: flex-start; }
 }
