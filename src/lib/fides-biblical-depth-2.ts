@@ -87,7 +87,7 @@ export const FIDES_BIBLICAL_DEPTH_2 = {
       ]}
     ],
     magisterium: [
-      { title: "Catecismo da Igreja Católica", reference: "nn. 1996–2005; 2010–2029", url: "https://www.vatican.va/archive/cathechism_po/index_new/p3s1cap3_1699-2051_po.html", note: "A graça como participação na vida divina, a justificação, o mérito cristão e a santidade." },
+      { title: "Catecismo da Igreja Católica", reference: "nn. 1996–2005; 2010–2029", url: "https://www.vatican.va/archive/cathechism_po/index_new/p3s1cap3_1949-2051_po.html", note: "A graça como participação na vida divina, a justificação, o mérito cristão e a santidade." },
       { title: "Dei Verbum", reference: "n. 5", url: "https://www.vatican.va/archive/hist_councils/ii_vatican_council/documents/vat-ii_const_19651118_dei-verbum_po.html", note: "A resposta de fé à Revelação é possível pela graça que move e auxilia o ser humano." }
     ],
     tradition: [
