@@ -1263,3 +1263,519 @@
 .fides-rosary-settings{grid-template-columns:1fr}.fides-rosary-step{min-height:230px}.fides-rosary-navigation{align-items:stretch}.fides-rosary-navigation button{flex:1;justify-content:center}
 .fides-entry-grid{grid-template-columns:1fr}
 }
+
+
+/* The existing home hero is now the one and only daily carousel. */
+.fides-daily-carousel-hero {
+  margin: 0 0 22px;
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgb(48 61 44 / 7%);
+}
+.fides-daily-carousel-hero .fides-daily-slide {
+  min-height: 338px;
+  padding: clamp(30px,5vw,48px);
+}
+.fides-daily-carousel-hero .fides-daily-slide h2 {
+  max-width: 720px;
+  font-size: clamp(34px,5vw,48px);
+}
+.fides-daily-carousel-hero .fides-daily-slide > p:not(.fides-daily-date):not(.fides-daily-kicker) {
+  max-width: 670px;
+  font-size: 13px;
+}
+.fides-daily-carousel-hero .fides-daily-controls {
+  min-height: 54px;
+  background: #fffdf8;
+}
+
+/* Full-screen, linear Rosary flow. */
+.fides-rosary-page {
+  display: flex;
+  width: min(100%, 920px);
+  min-height: min(760px, calc(100vh - 150px));
+  flex-direction: column;
+  gap: 16px;
+  margin: 0 auto;
+  padding: clamp(12px,2.3vw,24px) 0 30px;
+}
+.fides-rosary-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.fides-rosary-page-title {
+  margin: 0 auto;
+  padding: clamp(9px,2vw,20px) 0 2px;
+  text-align: center;
+}
+.fides-rosary-page-title h1 {
+  margin: 9px 0 8px;
+  color: var(--fides-forest);
+  font: 500 clamp(30px,5vw,46px)/1.12 "Fraunces",Georgia,serif;
+  letter-spacing: -.035em;
+}
+.fides-rosary-page-title p {
+  max-width: 650px;
+  margin: 0 auto;
+  color: #74776d;
+  font-size: 12px;
+  line-height: 1.75;
+  text-align: justify;
+}
+.fides-rosary-page .fides-rosary-step-full {
+  display: flex;
+  min-height: 320px;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #dfd5c4;
+  border-radius: 17px;
+  background: linear-gradient(145deg,#fbf8f0 0%,#f3eddf 100%);
+  padding: clamp(24px,5vw,55px);
+  box-shadow: 0 12px 32px rgb(54 66 49 / 5%);
+  text-align: center;
+}
+.fides-rosary-step-full h2 {
+  max-width: 680px;
+  margin: 12px 0 9px;
+  color: #304635;
+  font: 500 clamp(27px,4.6vw,38px)/1.16 "Fraunces",Georgia,serif;
+  letter-spacing: -.025em;
+}
+.fides-rosary-step-full .fides-rosary-instruction {
+  max-width: 600px;
+  color: #74776d;
+  font-size: 12px;
+  text-align: center;
+}
+.fides-rosary-step-full blockquote {
+  max-width: 720px;
+  margin: 25px 0 0;
+  color: #344338;
+  font: 400 clamp(17px,2.3vw,21px)/1.95 "Fraunces",Georgia,serif;
+  text-align: justify;
+  text-justify: inter-word;
+}
+.fides-rosary-page .fides-rosary-count {
+  margin-top: -8px;
+  color: #898578;
+  text-align: right;
+}
+.fides-rosary-page .fides-rosary-navigation {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 12px;
+}
+.fides-rosary-page .fides-rosary-navigation button {
+  min-height: 48px;
+  padding: 0 19px;
+  font-size: 12px;
+}
+.fides-rosary-page .fides-rosary-navigation button:disabled {
+  opacity: .32;
+}
+.fides-rosary-page .fides-rosary-source {
+  max-width: 720px;
+  margin: 0 auto;
+  color: #919082;
+  font-size: 10px;
+  line-height: 1.65;
+  text-align: center;
+}
+.fides-rosary-finished {
+  display: grid;
+  min-height: 480px;
+  flex: 1 1 auto;
+  align-content: center;
+  justify-items: center;
+  gap: 13px;
+  border: 1px solid #dfd5c4;
+  border-radius: 17px;
+  background: #f8f4eb;
+  padding: 32px;
+  text-align: center;
+}
+.fides-rosary-finished-mark {
+  display: grid;
+  width: 62px;
+  height: 62px;
+  place-items: center;
+  border: 1px solid #9baf91;
+  border-radius: 50%;
+  color: #557457;
+}
+.fides-rosary-finished h1 {
+  margin: 0;
+  color: #304635;
+  font: 500 38px "Fraunces",Georgia,serif;
+}
+.fides-rosary-finished p {
+  max-width: 530px;
+  color: #74776d;
+  font-size: 12px;
+  line-height: 1.75;
+  text-align: justify;
+}
+.fides-rosary-finished .fides-primary-button,
+.fides-rosary-finished .fides-text-button {
+  min-height: 44px;
+}
+
+/* Caminho Neocatecumenal: official repertoire and local celebration planning. */
+.fides-way-center {
+  display: grid;
+  gap: 18px;
+}
+.fides-way-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  border-bottom: 1px solid var(--fides-line);
+  padding-bottom: 12px;
+}
+.fides-way-tabs button {
+  min-height: 39px;
+  border: 1px solid var(--fides-line);
+  border-radius: 24px;
+  background: transparent;
+  padding: 0 15px;
+  color: #74776d;
+  font-size: 11px;
+  font-weight: 700;
+}
+.fides-way-tabs button.is-active {
+  border-color: #6c8468;
+  background: #e9ecdf;
+  color: #38523c;
+}
+.fides-way-catalogue {
+  display: grid;
+  gap: 15px;
+}
+.fides-way-catalogue-copy,
+.fides-way-portal,
+.fides-way-rights-note,
+.fides-celebration-planner {
+  border: 1px solid var(--fides-line);
+  border-radius: 13px;
+  background: var(--fides-surface);
+  padding: clamp(16px,3vw,24px);
+}
+.fides-way-catalogue-copy h2,
+.fides-celebration-planner-intro h2 {
+  margin: 6px 0;
+  color: var(--fides-forest);
+  font: 500 28px/1.16 "Fraunces",Georgia,serif;
+}
+.fides-way-catalogue-copy p,
+.fides-celebration-planner-intro p {
+  max-width: 780px;
+  margin: 7px 0 16px;
+  color: #74776d;
+  font-size: 12px;
+  line-height: 1.75;
+  text-align: justify;
+}
+.fides-way-stage-picker {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 8px;
+}
+.fides-way-stage-picker button {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  border: 1px solid var(--fides-line);
+  border-radius: 9px;
+  background: #fbf8f1;
+  padding: 11px;
+  color: #405743;
+  text-align: left;
+}
+.fides-way-stage-picker button.is-active {
+  border-color: #a48c61;
+  background: #eee6d6;
+}
+.fides-way-stage-picker strong {
+  font: 500 14px "Fraunces",Georgia,serif;
+}
+.fides-way-stage-picker small {
+  color: #89877a;
+  font-size: 9px;
+}
+.fides-way-store-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px 16px;
+  margin-top: 15px;
+}
+.fides-way-store-links a,
+.fides-way-portal-heading a,
+.fides-way-rights-note a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #956c49;
+  font-size: 10px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.fides-way-portal {
+  overflow: hidden;
+  padding: 0;
+}
+.fides-way-portal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--fides-line);
+  background: #eee8dc;
+  padding: 13px 16px;
+}
+.fides-way-portal-heading span {
+  color: #38523c;
+  font: 500 18px "Fraunces",Georgia,serif;
+}
+.fides-way-portal iframe {
+  display: block;
+  width: 100%;
+  height: 650px;
+  border: 0;
+  background: #fffdf8;
+}
+.fides-way-rights-note {
+  background: #eee8dc;
+}
+.fides-way-rights-note strong {
+  color: #405944;
+  font: 500 17px "Fraunces",Georgia,serif;
+}
+.fides-way-rights-note p {
+  margin: 7px 0;
+  color: #73776c;
+  font-size: 11px;
+  line-height: 1.7;
+  text-align: justify;
+}
+.fides-celebration-planner {
+  display: grid;
+  gap: 16px;
+}
+.fides-celebration-details {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 10px;
+}
+.fides-celebration-details label,
+.fides-celebration-reading-main label,
+.fides-celebration-stage,
+.fides-celebration-chants label,
+.fides-celebration-notes {
+  display: grid;
+  gap: 6px;
+  color: #77796e;
+  font-size: 10px;
+  font-weight: 800;
+}
+.fides-celebration-details input,
+.fides-celebration-details select,
+.fides-celebration-reading-main input,
+.fides-celebration-reading-main select,
+.fides-celebration-stage select,
+.fides-celebration-chants input,
+.fides-celebration-notes input {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--fides-line);
+  border-radius: 8px;
+  background: #fffdf8;
+  padding: 0 11px;
+  color: #354a3b;
+  font: 400 12px "IBM Plex Sans",sans-serif;
+}
+.fides-celebration-section-heading {
+  border-top: 1px solid var(--fides-line);
+  padding-top: 15px;
+}
+.fides-celebration-section-heading h3 {
+  margin: 4px 0;
+  color: #354a3b;
+  font: 500 22px "Fraunces",Georgia,serif;
+}
+.fides-celebration-section-heading p {
+  max-width: 760px;
+  margin: 5px 0 0;
+  color: #858477;
+  font-size: 10px;
+  line-height: 1.65;
+  text-align: justify;
+}
+.fides-celebration-readings {
+  display: grid;
+  gap: 8px;
+}
+.fides-celebration-reading {
+  display: grid;
+  grid-template-columns: 33px minmax(0,1fr);
+  gap: 11px;
+  border: 1px solid var(--fides-line);
+  border-radius: 10px;
+  background: #fbf8f1;
+  padding: 13px;
+}
+.fides-celebration-reading-number {
+  display: grid;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  border-radius: 50%;
+  background: #eee5d3;
+  color: #936d47;
+  font: 500 14px "Fraunces",Georgia,serif;
+}
+.fides-celebration-reading-main {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+.fides-celebration-reading-main h4 {
+  margin: 2px 0;
+  color: #354a3b;
+  font: 500 16px "Fraunces",Georgia,serif;
+}
+.fides-celebration-reference-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.fides-celebration-open-reading {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: #956c49;
+  font-size: 10px;
+  font-weight: 800;
+}
+.fides-celebration-stage {
+  max-width: 400px;
+}
+.fides-celebration-chants {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.fides-celebration-save-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.fides-celebration-save-row button,
+.fides-celebration-save-row a {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px;
+  text-decoration: none;
+}
+.fides-saved-celebrations {
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid var(--fides-line);
+  padding-top: 15px;
+}
+.fides-saved-celebration {
+  border: 1px solid var(--fides-line);
+  border-radius: 10px;
+  background: #fbf8f1;
+  padding: 14px;
+}
+.fides-saved-celebration-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.fides-saved-celebration-head span {
+  color: #9b8057;
+  font-size: 9px;
+  text-transform: capitalize;
+}
+.fides-saved-celebration-head h4 {
+  margin: 4px 0;
+  color: #354a3b;
+  font: 500 17px "Fraunces",Georgia,serif;
+}
+.fides-saved-celebration-head button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid var(--fides-line);
+  border-radius: 50%;
+  background: #fffdf8;
+  color: #9a6850;
+}
+.fides-saved-celebration-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-top: 10px;
+}
+.fides-saved-celebration-grid > div {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+}
+.fides-saved-celebration-grid strong {
+  color: #8b7d61;
+  font-size: 9px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.fides-saved-celebration-grid button {
+  width: fit-content;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: #526d50;
+  font-size: 10px;
+  font-weight: 700;
+}
+.fides-saved-celebration-grid p,
+.fides-saved-celebration-notes {
+  margin: 0;
+  color: #73776c;
+  font-size: 10px;
+  line-height: 1.6;
+  text-align: justify;
+}
+@media(max-width:850px) {
+  .fides-way-stage-picker { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .fides-celebration-details { grid-template-columns: 1fr 1fr; }
+  .fides-celebration-details label:first-child { grid-column: 1 / -1; }
+}
+@media(max-width:700px) {
+  .fides-daily-carousel-hero .fides-daily-slide { min-height: 310px; padding: 25px 20px; }
+  .fides-daily-carousel-hero .fides-daily-slide h2 { font-size: 31px; }
+  .fides-rosary-page { min-height: calc(100vh - 150px); padding-top: 0; }
+  .fides-rosary-page .fides-rosary-step-full { min-height: 390px; padding: 24px 18px; }
+  .fides-rosary-page .fides-rosary-navigation { align-items: stretch; }
+  .fides-rosary-page .fides-rosary-navigation button { flex: 1; justify-content: center; padding: 0 10px; }
+  .fides-way-stage-picker { grid-template-columns: 1fr 1fr; }
+  .fides-way-portal iframe { height: 560px; }
+  .fides-celebration-details { grid-template-columns: 1fr; }
+  .fides-celebration-details label:first-child { grid-column: auto; }
+  .fides-celebration-reference-fields,
+  .fides-celebration-chants,
+  .fides-saved-celebration-grid { grid-template-columns: 1fr; }
+}
