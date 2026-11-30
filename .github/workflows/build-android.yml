@@ -1,4 +1,4 @@
-name: Build Morados Capacitor Android APK
+name: Build Fides et Oratio Capacitor Android APK
 
 on:
   push:
@@ -22,7 +22,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: morados-capacitor-android-${{ github.ref }}
+  group: fides-et-oratio-capacitor-android-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -114,7 +114,7 @@ jobs:
           path = Path("android/app/build.gradle")
           content = path.read_text()
           content, code_count = re.subn(r"(?m)^(\s*versionCode)\s*=?\s*(\d+)", lambda match: f"{match.group(1)} {int(match.group(2)) + 1}", content, count=1)
-          content, name_count = re.subn(r'(?m)^(\s*versionName)\s*=?\s*"[^"]+"', r'\1 "1.4.4"', content)
+          content, name_count = re.subn(r'(?m)^(\s*versionName)\s*=?\s*"[^"]+"', r'\1 "2.0.0"', content)
           content = re.sub(r"(?m)^(\s*targetSdk(?:Version)?)\s*=?\s*\d+", r"\1 36", content)
           if code_count == 0 or name_count == 0:
               raise SystemExit("Não foi possível atualizar versionCode/versionName no Gradle.")
@@ -165,38 +165,38 @@ jobs:
       - name: Prepare APK release files
         run: |
           mkdir -p release
-          cp android/app/build/outputs/apk/debug/app-debug.apk release/Morados-Android.apk
-          sha256sum release/Morados-Android.apk | tee release/Morados-Android.apk.sha256
+          cp android/app/build/outputs/apk/debug/app-debug.apk release/Fides-et-Oratio-Android.apk
+          sha256sum release/Fides-et-Oratio-Android.apk | tee release/Fides-et-Oratio-Android.apk.sha256
 
       - name: Upload APK as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Morados-Capacitor-Android-APK
+          name: Fides-et-Oratio-Capacitor-Android-APK
           path: |
-            release/Morados-Android.apk
-            release/Morados-Android.apk.sha256
+            release/Fides-et-Oratio-Android.apk
+            release/Fides-et-Oratio-Android.apk.sha256
           if-no-files-found: error
           retention-days: 30
 
       - name: Publish APK download release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: morados-capacitor-${{ github.run_number }}
-          name: Morados Android nativo 1.4.4 — build ${{ github.run_number }}
+          tag_name: fides-et-oratio-capacitor-${{ github.run_number }}
+          name: Fides et Oratio Android nativo 2.0.0 — build ${{ github.run_number }}
           body: |
-            APK Android do Morados construído com Capacitor.
+            APK Android do Fides et Oratio, aplicativo individual de formação católica e oração, construído com Capacitor.
 
             - Pacote Android: com.morados.app.capacitor
             - Interface e assets web empacotados dentro do APK.
-            - O login no APK utiliza EditText nativos do Android; o fluxo Supabase, as contas existentes e os dados do aplicativo são preservados.
-            - Navegação por toque capturado: deslizar para a esquerda no Feed abre a conversa; deslizar para a direita retorna.
+            - Autenticação individual por e-mail e senha com Supabase Auth.
+            - Navegação principal: Hoje, Estudar, Rezar e Jornada.
             - SystemBars do Capacitor inicia oculto, usa insets nativos e revela as barras temporariamente por gesto do sistema.
             - Campos HTML usam a correção upstream do Capacitor (PR #8619), aplicada ao código travado no lockfile; adjustNothing evita o redimensionamento duplo da WebView e o foco rola o campo acima do teclado.
-            - No APK, a escrita de mensagens usa EditText nativo do Android, sem campo de texto HTML no WebView.
-            - Autenticação e sincronização usam os serviços online do Morados.
+            - O progresso e os favoritos são vinculados ao usuário autenticado e mantidos localmente para contingência offline.
+            - Autenticação e sincronização do progresso usam os serviços online do Fides et Oratio.
           files: |
-            release/Morados-Android.apk
-            release/Morados-Android.apk.sha256
+            release/Fides-et-Oratio-Android.apk
+            release/Fides-et-Oratio-Android.apk.sha256
           make_latest: true
           fail_on_unmatched_files: true
         env:

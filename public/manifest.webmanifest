@@ -1,28 +1,29 @@
 {
   "id": "/",
-  "name": "Morados",
-  "short_name": "Morados",
-  "description": "Um espaço privado para duas pessoas.",
+  "name": "Fides et Oratio",
+  "short_name": "Fides",
+  "description": "Formação católica e oração. Conhecer a fé. Aprender a rezar.",
   "lang": "pt-BR",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
-  "background_color": "#F7EFDF",
-  "theme_color": "#0F4C5C",
-  "categories": ["lifestyle", "social"],
+  "background_color": "#F4EFE4",
+  "theme_color": "#1D3428",
+  "categories": ["education", "books", "lifestyle"],
   "icons": [
     {
-      "src": "/morados-icon.svg",
+      "src": "/fides-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "/morados-icon.svg",
+      "src": "/fides-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "maskable"
     }
-  ]}
+  ]
+}

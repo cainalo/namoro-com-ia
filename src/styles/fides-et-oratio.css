@@ -1,0 +1,1007 @@
+/* Fides et Oratio — identidade própria sobre a base visual do antigo Morados */
+.fides-app,
+.fides-auth,
+.fides-loading {
+  --fides-forest: #294536;
+  --fides-forest-deep: #1d3428;
+  --fides-leaf: #617a5c;
+  --fides-gold: #b18d50;
+  --fides-clay: #a85c45;
+  --fides-ink: #2d332d;
+  --fides-muted: #73766c;
+  --fides-paper: #f4efe4;
+  --fides-surface: #fffdf7;
+  --fides-line: #e3dacb;
+  color: var(--fides-ink);
+  font-family: "IBM Plex Sans", sans-serif;
+}
+.fides-app *,
+.fides-auth *,
+.fides-loading * { box-sizing: border-box; }
+.fides-app button,
+.fides-auth button { font: inherit; cursor: pointer; }
+.fides-app button:focus-visible,
+.fides-auth button:focus-visible,
+.fides-app a:focus-visible,
+.fides-auth a:focus-visible,
+.fides-app input:focus-visible,
+.fides-auth input:focus-visible {
+  outline: 3px solid #bd995b;
+  outline-offset: 3px;
+}
+.fides-loading {
+  display: grid;
+  min-height: 100dvh;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  background: var(--fides-paper);
+  color: var(--fides-forest);
+}
+.fides-loading > span { font: 600 25px "Fraunces", Georgia, serif; }
+.fides-loading p { margin: 0; color: var(--fides-muted); font-size: 13px; }
+
+/* Authentication */
+.fides-auth {
+  display: grid;
+  min-height: 100dvh;
+  grid-template-columns: minmax(0, 1.05fr) minmax(390px, .95fr);
+  background: var(--fides-paper);
+}
+.fides-auth-visual {
+  position: relative;
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  overflow: hidden;
+  justify-content: space-between;
+  padding: clamp(32px, 5vw, 74px);
+  background: var(--fides-forest-deep);
+  color: #f5f0e5;
+}
+.fides-brand,
+.fides-mobile-brand,
+.fides-auth-panel-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: inherit;
+  font: 600 24px "Fraunces", Georgia, serif;
+  letter-spacing: -.035em;
+}
+.fides-brand i,
+.fides-mobile-brand i,
+.fides-auth-panel-brand i { color: #c8a46a; font-weight: 400; }
+.fides-auth-copy {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 620px);
+  margin: auto 0;
+  padding: 65px 0 35px;
+}
+.fides-overline {
+  display: inline-block;
+  color: var(--fides-leaf);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .15em;
+  line-height: 1.5;
+}
+.fides-auth-visual .fides-overline { color: #d0b477; }
+.fides-auth-copy h1 {
+  margin: 22px 0 18px;
+  color: #fff9ec;
+  font: 500 clamp(43px, 5.4vw, 76px)/1.04 "Fraunces", Georgia, serif;
+  letter-spacing: -.045em;
+}
+.fides-auth-copy h1 em { color: #d9bd8a; font-weight: 400; }
+.fides-auth-copy p {
+  max-width: 480px;
+  margin: 0;
+  color: #d2d5c9;
+  font-size: 16px;
+  line-height: 1.8;
+}
+.fides-auth-symbol {
+  position: relative;
+  display: grid;
+  width: fit-content;
+  justify-items: center;
+  gap: 10px;
+  margin: 10px auto 4px;
+  color: #e7d9bb;
+  font: italic 17px "Fraunces", Georgia, serif;
+}
+.fides-auth-symbol small { color: #c3ad82; font: 700 10px "IBM Plex Sans", sans-serif; letter-spacing: .12em; }
+.fides-window {
+  position: relative;
+  width: 122px;
+  height: 148px;
+  overflow: hidden;
+  border: 5px solid #b89a69;
+  border-radius: 62px 62px 3px 3px;
+  background: #496653;
+}
+.fides-window::before,
+.fides-window::after {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  border-color: #b89a69;
+  border-style: solid;
+  content: "";
+}
+.fides-window::before { left: 0; border-width: 0 1px 0 0; }
+.fides-window::after { right: 0; border-width: 0 0 0 1px; }
+.fides-window-cross {
+  position: absolute;
+  z-index: 1;
+  top: 27px;
+  left: 50%;
+  width: 4px;
+  height: 55px;
+  transform: translateX(-50%);
+  border-radius: 3px;
+  background: #e9dfc9;
+}
+.fides-window-cross::after {
+  position: absolute;
+  top: 14px;
+  left: -13px;
+  width: 30px;
+  height: 4px;
+  border-radius: 3px;
+  background: #e9dfc9;
+  content: "";
+}
+.fides-window-book {
+  position: absolute;
+  right: 0;
+  bottom: 14px;
+  left: 0;
+  height: 34px;
+  border-top: 2px solid #d9c49d;
+  background: rgb(255 250 240 / 10%);
+}
+.fides-window-book::before {
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  height: 34px;
+  border-left: 1px solid #d9c49d;
+  content: "";
+}
+.fides-auth-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #c7ccb9;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.fides-auth-panel {
+  display: flex;
+  width: 100%;
+  max-width: 650px;
+  min-height: 100dvh;
+  flex-direction: column;
+  justify-content: center;
+  margin: auto;
+  padding: clamp(28px, 6vw, 84px);
+}
+.fides-auth-panel-brand {
+  display: none;
+  margin-bottom: 36px;
+  color: var(--fides-forest);
+}
+.fides-auth-heading { margin: 0 0 30px; }
+.fides-auth-heading .fides-overline { color: var(--fides-clay); }
+.fides-auth-heading h2 {
+  margin: 12px 0 9px;
+  color: var(--fides-forest-deep);
+  font: 500 clamp(32px, 3.4vw, 46px)/1.12 "Fraunces", Georgia, serif;
+  letter-spacing: -.035em;
+}
+.fides-auth-heading p {
+  max-width: 390px;
+  margin: 0;
+  color: var(--fides-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.fides-auth-form { display: grid; gap: 18px; }
+.fides-auth-form label {
+  display: grid;
+  gap: 9px;
+  color: #62675e;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.fides-auth-form input {
+  width: 100%;
+  min-width: 0;
+  height: 49px;
+  border: 1px solid #dcd4c6;
+  border-radius: 9px;
+  background: #fffdf8;
+  padding: 0 14px;
+  color: var(--fides-ink);
+  font: 400 14px "IBM Plex Sans", sans-serif;
+  letter-spacing: 0;
+}
+.fides-auth-form input::placeholder { color: #a3a296; }
+.fides-auth-input {
+  display: flex;
+  min-height: 49px;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #dcd4c6;
+  border-radius: 9px;
+  background: #fffdf8;
+  padding: 0 13px;
+}
+.fides-auth-input > svg { flex: 0 0 auto; color: #8a8d7c; }
+.fides-auth-input input {
+  height: 47px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  outline: 0;
+  box-shadow: none;
+}
+.fides-auth-input input:focus-visible { outline: 0; }
+.fides-auth-input button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: #777c70;
+}
+.fides-auth-form small { color: var(--fides-muted); font-size: 11px; font-weight: 400; letter-spacing: 0; }
+.fides-primary-button {
+  display: inline-flex;
+  min-height: 49px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid var(--fides-forest);
+  border-radius: 9px;
+  background: var(--fides-forest);
+  padding: 0 19px;
+  color: #fffaf0;
+  font-size: 13px;
+  font-weight: 700;
+  transition: background .18s ease, transform .18s ease;
+}
+.fides-primary-button:hover { transform: translateY(-1px); background: var(--fides-forest-deep); }
+.fides-primary-button:disabled { cursor: wait; opacity: .65; }
+.fides-auth-form .fides-primary-button { justify-content: space-between; margin-top: 3px; }
+.fides-auth-switch {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 24px;
+  color: var(--fides-muted);
+  font-size: 13px;
+}
+.fides-auth-switch button,
+.fides-forgot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--fides-forest);
+  font-size: 13px;
+  font-weight: 700;
+}
+.fides-forgot { margin-top: 17px; color: var(--fides-clay); font-size: 12px; }
+.fides-auth-footnote {
+  margin: 35px 0 0;
+  border-top: 1px solid var(--fides-line);
+  padding-top: 15px;
+  color: #85867a;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.fides-feedback {
+  margin: 0;
+  border-radius: 8px;
+  padding: 11px 13px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.fides-feedback.is-error { border: 1px solid #e3b6a9; background: #fff0eb; color: #873d2c; }
+.fides-feedback.is-notice { border: 1px solid #c9d5bd; background: #f0f4e9; color: #38533a; }
+
+/* Main workspace */
+.fides-app {
+  display: grid;
+  min-height: 100dvh;
+  grid-template-columns: 248px minmax(0, 1fr);
+  background: var(--fides-paper);
+}
+.fides-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  height: 100dvh;
+  flex-direction: column;
+  border-right: 1px solid rgb(255 255 255 / 9%);
+  background: var(--fides-forest-deep);
+  padding: 28px 17px 18px;
+  color: #f4efe3;
+}
+.fides-sidebar-brand {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 4px 8px 38px;
+  text-align: left;
+}
+.fides-sidebar-brand span { font-size: 21px; }
+.fides-sidebar-brand i { color: #d1b27b; }
+.fides-nav-caption {
+  padding: 0 12px 12px;
+  color: #aeb7a5;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+.fides-nav { display: grid; gap: 5px; }
+.fides-nav button {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  gap: 13px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  padding: 0 13px;
+  color: #d4d9cf;
+  text-align: left;
+  font-size: 13px;
+  transition: background .18s ease, color .18s ease;
+}
+.fides-nav button:hover { background: rgb(255 255 255 / 7%); color: #fff; }
+.fides-nav button.is-active {
+  border-color: rgb(219 196 151 / 25%);
+  background: #354e3d;
+  color: #f3dfb8;
+}
+.fides-nav button.is-active svg { color: #d6b57c; }
+.fides-sidebar-bottom { display: grid; gap: 18px; margin-top: auto; }
+.fides-sidebar-quote {
+  border-top: 1px solid rgb(255 255 255 / 15%);
+  border-bottom: 1px solid rgb(255 255 255 / 15%);
+  padding: 18px 11px;
+  color: #d4bb8b;
+}
+.fides-sidebar-quote p {
+  margin: 9px 0 6px;
+  color: #e4e5d9;
+  font: italic 15px/1.45 "Fraunces", Georgia, serif;
+}
+.fides-sidebar-quote small { color: #b9bfae; font-size: 10px; }
+.fides-account {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  padding: 3px 3px 0;
+}
+.fides-account-avatar {
+  display: grid;
+  width: 33px;
+  height: 33px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 50%;
+  background: #3b5945;
+  color: #ead8b6;
+}
+.fides-account-email {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: #d0d7cd;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fides-account button,
+.fides-account-button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #d3d7ca;
+}
+.fides-account button:hover,
+.fides-account-button:hover { border-color: rgb(255 255 255 / 18%); background: rgb(255 255 255 / 6%); }
+.fides-main-shell { display: flex; min-width: 0; min-height: 100dvh; flex-direction: column; }
+.fides-topbar {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  display: flex;
+  min-height: 66px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-bottom: 1px solid var(--fides-line);
+  background: rgb(244 239 228 / 96%);
+  padding: 0 clamp(22px, 4vw, 54px);
+  backdrop-filter: blur(10px);
+}
+.fides-topbar-context {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #88897d;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.fides-topbar-context strong { color: var(--fides-forest); font-size: 11px; letter-spacing: .02em; }
+.fides-topbar-divider { color: #c3bba9; }
+.fides-topbar-actions { display: flex; align-items: center; gap: 12px; }
+.fides-user-greeting { max-width: 190px; overflow: hidden; color: #777b71; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.fides-account-button { border-color: var(--fides-line); color: var(--fides-forest); }
+.fides-mobile-brand,
+.fides-mobile-menu,
+.fides-mobile-menu-panel { display: none; }
+.fides-content {
+  width: min(100%, 1200px);
+  flex: 1;
+  margin: 0 auto;
+  padding: clamp(26px, 4vw, 52px) clamp(20px, 4vw, 54px) 42px;
+}
+.fides-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  border-top: 1px solid var(--fides-line);
+  padding: 17px clamp(20px, 4vw, 54px) 22px;
+  color: #85867c;
+  font-size: 10px;
+}
+.fides-footer span:first-child { color: var(--fides-forest); font: 600 14px "Fraunces", Georgia, serif; }
+.fides-footer a { display: inline-flex; align-items: center; gap: 5px; color: var(--fides-clay); text-decoration: none; }
+
+/* Today */
+.fides-welcome {
+  position: relative;
+  display: grid;
+  min-height: 306px;
+  grid-template-columns: minmax(0, 1.35fr) minmax(250px, .65fr);
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid #dfd5c2;
+  border-radius: 16px;
+  background: #eee6d6;
+  padding: clamp(27px, 4vw, 48px);
+}
+.fides-welcome h1 {
+  margin: 12px 0 12px;
+  color: var(--fides-forest-deep);
+  font: 500 clamp(36px, 4vw, 53px)/1.03 "Fraunces", Georgia, serif;
+  letter-spacing: -.045em;
+}
+.fides-welcome h1 em { color: var(--fides-clay); font-weight: 400; }
+.fides-welcome p { max-width: 490px; margin: 0; color: #71736a; font-size: 13px; line-height: 1.75; }
+.fides-welcome-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 17px; margin-top: 22px; }
+.fides-welcome-actions .fides-primary-button { min-height: 44px; font-size: 12px; }
+.fides-text-button {
+  border: 0;
+  background: transparent;
+  padding: 8px 0;
+  color: var(--fides-forest);
+  font-size: 12px;
+  font-weight: 700;
+}
+.fides-welcome-art {
+  position: relative;
+  display: grid;
+  min-height: 235px;
+  place-items: center;
+}
+.fides-art-halo {
+  position: absolute;
+  width: 215px;
+  height: 215px;
+  border: 1px solid #c9b990;
+  border-radius: 50%;
+}
+.fides-art-halo::before,
+.fides-art-halo::after {
+  position: absolute;
+  inset: 19px;
+  border: 1px solid #d4c8aa;
+  border-radius: 50%;
+  content: "";
+}
+.fides-art-halo::after { inset: 41px; border-color: #c6b68e; }
+.fides-art-cross {
+  position: absolute;
+  top: 37px;
+  left: 50%;
+  width: 5px;
+  height: 89px;
+  transform: translateX(-50%);
+  border-radius: 4px;
+  background: #9b7949;
+}
+.fides-art-cross::before {
+  position: absolute;
+  top: 22px;
+  left: -19px;
+  width: 43px;
+  height: 5px;
+  border-radius: 4px;
+  background: #9b7949;
+  content: "";
+}
+.fides-art-book {
+  position: absolute;
+  bottom: 40px;
+  display: flex;
+  width: 166px;
+  height: 58px;
+  transform: perspective(120px) rotateX(9deg);
+}
+.fides-art-book span { width: 50%; border: 1px solid #8d7955; background: #faf5e8; }
+.fides-art-book span:first-child { transform: skewY(7deg); border-radius: 4px 1px 2px 8px; }
+.fides-art-book span:last-child { transform: skewY(-7deg); border-radius: 1px 4px 8px 2px; }
+.fides-welcome-art > small { position: absolute; right: 0; bottom: 1px; color: #8f8165; font-size: 8px; font-weight: 800; letter-spacing: .2em; }
+.fides-today-grid { display: grid; grid-template-columns: 1.25fr .75fr; gap: 16px; margin-top: 18px; }
+.fides-feature-study,
+.fides-prayer-of-day {
+  position: relative;
+  min-height: 220px;
+  overflow: hidden;
+  border: 1px solid var(--fides-line);
+  border-radius: 13px;
+  background: var(--fides-surface);
+  padding: 22px 24px;
+}
+.fides-feature-study { background: #334d3c; color: #fff9ea; }
+.fides-card-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #8b8c80; font-size: 9px; font-weight: 800; letter-spacing: .13em; }
+.fides-feature-study .fides-card-topline { color: #d5d9cb; }
+.fides-card-topline span:last-child { display: inline-flex; align-items: center; gap: 6px; }
+.fides-feature-kicker { display: block; margin-top: 25px; color: #d8bd8c; font-size: 9px; font-weight: 800; letter-spacing: .13em; }
+.fides-feature-study h2,
+.fides-prayer-of-day h2 {
+  position: relative;
+  z-index: 1;
+  margin: 8px 0;
+  font: 500 27px/1.08 "Fraunces", Georgia, serif;
+  letter-spacing: -.025em;
+}
+.fides-feature-study p,
+.fides-prayer-of-day p { position: relative; z-index: 1; max-width: 470px; margin: 0; color: #d5dbd1; font-size: 11px; line-height: 1.65; }
+.fides-feature-study button,
+.fides-prayer-of-day button {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  margin-top: 18px;
+  padding: 0;
+  color: #e7c991;
+  font-size: 11px;
+  font-weight: 800;
+}
+.fides-feature-index {
+  position: absolute;
+  right: 8px;
+  bottom: -48px;
+  color: rgb(255 255 255 / 5%);
+  font: 700 190px/1 "Fraunces", Georgia, serif;
+}
+.fides-prayer-of-day { background: #e7ddc9; }
+.fides-prayer-of-day .fides-card-topline { color: #77766a; }
+.fides-prayer-day-mark {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  margin-top: 15px;
+  border: 1px solid #c8b590;
+  border-radius: 50%;
+  color: var(--fides-forest);
+}
+.fides-prayer-of-day h2 { color: var(--fides-forest-deep); }
+.fides-prayer-of-day p { color: #72736a; }
+.fides-prayer-of-day button { color: var(--fides-clay); }
+.fides-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 35px 0 13px;
+}
+.fides-section-heading h2 { margin: 5px 0 0; color: var(--fides-forest-deep); font: 500 25px "Fraunces", Georgia, serif; letter-spacing: -.02em; }
+.fides-section-heading > button { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; padding: 0 0 4px; color: var(--fides-clay); font-size: 11px; font-weight: 800; }
+.fides-quick-studies { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.fides-quick-study {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--fides-line);
+  border-radius: 10px;
+  background: var(--fides-surface);
+  padding: 15px 13px;
+  color: var(--fides-forest);
+  text-align: left;
+}
+.fides-quick-study:hover { border-color: #b9a987; }
+.fides-quick-index { color: #b18d50; font: 500 22px "Fraunces", Georgia, serif; }
+.fides-quick-copy { display: grid; min-width: 0; flex: 1; gap: 3px; }
+.fides-quick-copy small { overflow: hidden; color: var(--fides-clay); font-size: 8px; font-weight: 800; text-overflow: ellipsis; text-transform: uppercase; }
+.fides-quick-copy strong { overflow: hidden; color: var(--fides-forest-deep); font: 500 15px "Fraunces", Georgia, serif; text-overflow: ellipsis; }
+.fides-quick-copy > span { color: #8a8b80; font-size: 9px; }
+.fides-quick-study > svg { flex: 0 0 auto; color: #9b9c8e; }
+
+/* Study and prayer libraries */
+.fides-page-intro { margin-bottom: 25px; }
+.fides-page-intro h1 {
+  margin: 7px 0 8px;
+  color: var(--fides-forest-deep);
+  font: 500 clamp(35px, 4vw, 49px)/1.05 "Fraunces", Georgia, serif;
+  letter-spacing: -.04em;
+}
+.fides-page-intro p { margin: 0; color: var(--fides-muted); font-size: 13px; line-height: 1.7; }
+.fides-library-tools { display: grid; gap: 14px; margin-bottom: 15px; }
+.fides-search {
+  display: flex;
+  width: min(100%, 500px);
+  min-height: 43px;
+  align-items: center;
+  gap: 9px;
+  border-bottom: 1px solid #cfc5b4;
+  color: #838578;
+}
+.fides-search input { width: 100%; height: 42px; border: 0; outline: 0; background: transparent; color: var(--fides-ink); font: 13px "IBM Plex Sans", sans-serif; }
+.fides-search input:focus-visible { outline: 0; }
+.fides-search input::placeholder { color: #999a8e; }
+.fides-filter-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.fides-filter-row button {
+  min-height: 31px;
+  border: 1px solid #d8d0c1;
+  border-radius: 999px;
+  background: transparent;
+  padding: 0 12px;
+  color: #72766a;
+  font-size: 10px;
+  font-weight: 700;
+}
+.fides-filter-row button.is-selected { border-color: var(--fides-forest); background: var(--fides-forest); color: #fff9ef; }
+.fides-study-list { border-top: 1px solid var(--fides-line); }
+.fides-study-row {
+  display: grid;
+  grid-template-columns: 39px minmax(0, 1fr) auto;
+  gap: 14px;
+  border-bottom: 1px solid var(--fides-line);
+  padding: 20px 5px;
+}
+.fides-study-row-index { padding-top: 3px; color: #b18d50; font: 500 21px "Fraunces", Georgia, serif; }
+.fides-study-row-main > span { color: var(--fides-clay); font-size: 9px; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+.fides-study-row-main h2 { margin: 4px 0 5px; color: var(--fides-forest-deep); font: 500 21px "Fraunces", Georgia, serif; }
+.fides-study-row-main p { max-width: 700px; margin: 0 0 6px; color: #74776c; font-size: 11px; line-height: 1.6; }
+.fides-study-row-main small { color: #969487; font-size: 9px; }
+.fides-study-row-actions { display: flex; align-items: center; gap: 12px; }
+.fides-study-row-actions > button { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid var(--fides-line); border-radius: 50%; background: var(--fides-surface); color: var(--fides-forest); }
+.fides-study-row-actions > button:hover { border-color: var(--fides-gold); }
+.fides-done-label { display: inline-flex; align-items: center; gap: 4px; color: var(--fides-leaf); font-size: 9px; font-weight: 700; }
+.fides-empty { border: 1px dashed #cfc5b4; border-radius: 10px; padding: 26px; color: var(--fides-muted); font-size: 12px; text-align: center; }
+.fides-prayer-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.fides-prayer-row {
+  display: flex;
+  min-width: 0;
+  min-height: 104px;
+  align-items: center;
+  gap: 13px;
+  border: 1px solid var(--fides-line);
+  border-radius: 11px;
+  background: var(--fides-surface);
+  padding: 16px;
+  color: var(--fides-ink);
+  text-align: left;
+}
+.fides-prayer-row:hover { border-color: #bfae8c; background: #fffef9; }
+.fides-prayer-row-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #d8c7a4;
+  border-radius: 50%;
+  background: #f1eadb;
+  color: var(--fides-clay);
+}
+.fides-prayer-row-main { display: grid; min-width: 0; flex: 1; gap: 4px; }
+.fides-prayer-row-main small { color: var(--fides-clay); font-size: 8px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.fides-prayer-row-main strong { color: var(--fides-forest-deep); font: 500 19px "Fraunces", Georgia, serif; }
+.fides-prayer-row-main > span { display: -webkit-box; overflow: hidden; color: #777a70; font-size: 10px; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.fides-prayer-row-end { display: flex; flex: 0 0 auto; align-items: center; gap: 5px; color: #969687; }
+.fides-prayer-row-end > svg:first-child:not(:last-child) { color: var(--fides-leaf); }
+
+/* Reader */
+.fides-reader { width: min(100%, 820px); margin: 0 auto; }
+.fides-back-link { display: inline-flex; align-items: center; gap: 7px; border: 0; background: transparent; padding: 0; color: var(--fides-clay); font-size: 11px; font-weight: 800; }
+.fides-reader-header { margin: 31px 0 25px; border-bottom: 1px solid var(--fides-line); padding-bottom: 24px; }
+.fides-reader-header .fides-overline { color: var(--fides-clay); }
+.fides-reader-title-row { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
+.fides-reader-title-row h1 { margin: 8px 0 10px; color: var(--fides-forest-deep); font: 500 clamp(34px, 4vw, 47px)/1.08 "Fraunces", Georgia, serif; letter-spacing: -.04em; }
+.fides-icon-button { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; margin-top: 9px; border: 1px solid var(--fides-line); border-radius: 50%; background: var(--fides-surface); color: #777c70; }
+.fides-icon-button.is-saved { border-color: #c8b58d; background: #f3ead6; color: var(--fides-clay); }
+.fides-reader-meta { display: flex; flex-wrap: wrap; gap: 12px; color: #848579; font-size: 10px; }
+.fides-reader-meta span { display: inline-flex; align-items: center; gap: 5px; }
+.fides-reader-summary { max-width: 700px; margin: 15px 0 0; color: #6d7268; font-size: 14px; line-height: 1.7; }
+.fides-reader-body { display: grid; gap: 22px; }
+.fides-reader-body > section { display: grid; grid-template-columns: 37px minmax(0, 1fr); gap: 12px; }
+.fides-section-number { padding-top: 3px; color: #b18d50; font: 500 18px "Fraunces", Georgia, serif; }
+.fides-reader-body h2 { margin: 0 0 8px; color: var(--fides-forest); font: 500 22px "Fraunces", Georgia, serif; }
+.fides-reader-body p { margin: 0; color: #555e55; font-size: 13px; line-height: 1.85; }
+.fides-reflection,
+.fides-source { border: 1px solid var(--fides-line); border-radius: 10px; background: #eee7d9; padding: 18px 20px; }
+.fides-reflection > span,
+.fides-source > span { display: block; margin-bottom: 8px; color: var(--fides-clay); font-size: 9px; font-weight: 800; letter-spacing: .13em; }
+.fides-reflection p { color: #465649; font: italic 17px/1.55 "Fraunces", Georgia, serif; }
+.fides-source { background: var(--fides-surface); }
+.fides-source p { margin-bottom: 10px; color: #7a7d72; font-size: 11px; }
+.fides-source a { display: inline-flex; align-items: center; gap: 5px; color: var(--fides-clay); font-size: 11px; font-weight: 800; text-decoration: none; }
+.fides-reader-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 28px;
+  border-top: 1px solid var(--fides-line);
+  padding-top: 16px;
+  color: #777b70;
+  font-size: 11px;
+}
+.fides-complete-button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--fides-forest);
+  border-radius: 8px;
+  background: var(--fides-forest);
+  padding: 0 14px;
+  color: #fffaf0;
+  font-size: 11px;
+  font-weight: 800;
+}
+.fides-complete-button.is-complete { border-color: #b9c6ad; background: #e5eddd; color: #36563d; }
+.fides-prayer-reader-head { display: grid; justify-items: center; margin: 30px 0 24px; text-align: center; }
+.fides-prayer-emblem { display: grid; width: 61px; height: 61px; place-items: center; margin-bottom: 16px; border: 1px solid #d2c09a; border-radius: 50%; background: #eee5d3; color: var(--fides-clay); }
+.fides-prayer-reader-head .fides-overline { color: var(--fides-clay); }
+.fides-prayer-reader-head .fides-reader-title-row { width: 100%; justify-content: center; }
+.fides-prayer-reader-head .fides-reader-title-row h1 { margin: 8px 0; }
+.fides-prayer-reader-head .fides-icon-button { margin-top: 8px; }
+.fides-prayer-reader-head > p { max-width: 530px; margin: 0; color: #74776d; font-size: 12px; line-height: 1.7; }
+.fides-reader-duration { margin-top: 10px; color: #979588; font-size: 10px; }
+.fides-prayer-text { display: grid; gap: 14px; width: min(100%, 690px); margin: 0 auto; border: 1px solid var(--fides-line); border-radius: 13px; background: var(--fides-surface); padding: clamp(22px, 4vw, 40px); }
+.fides-prayer-text p { margin: 0; color: #394b3d; font: 500 clamp(17px, 2vw, 22px)/1.75 "Fraunces", Georgia, serif; text-align: center; }
+.fides-prayer-note { max-width: 680px; margin: 14px auto 0; color: #777a70; font-size: 11px; line-height: 1.65; }
+.fides-prayer-invitation { display: flex; width: min(100%, 690px); align-items: start; gap: 11px; margin: 17px auto 0; color: var(--fides-clay); }
+.fides-prayer-invitation p { margin: 0; color: #77776d; font-size: 11px; line-height: 1.65; }
+
+/* Journey */
+.fides-progress-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 26px 0 34px;
+}
+.fides-progress-summary > div { min-width: 0; border: 1px solid var(--fides-line); border-radius: 11px; background: var(--fides-surface); padding: 17px; }
+.fides-progress-summary > div > span { display: block; color: #858679; font-size: 8px; font-weight: 800; letter-spacing: .1em; }
+.fides-progress-summary strong { display: block; margin: 7px 0 8px; color: var(--fides-forest); font: 500 29px "Fraunces", Georgia, serif; }
+.fides-progress-summary strong small { color: #919286; font: 400 13px "IBM Plex Sans", sans-serif; }
+.fides-progress-summary > div > small { color: #929386; font-size: 9px; }
+.fides-progress-track { height: 5px; overflow: hidden; border-radius: 10px; background: #e9e3d8; }
+.fides-progress-track i { display: block; height: 100%; border-radius: inherit; background: #668166; }
+.fides-journey-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; }
+.fides-journey-columns .fides-section-heading { margin: 0 0 12px; }
+.fides-journey-columns .fides-section-heading h2 { font-size: 23px; }
+.fides-journey-columns .fides-section-heading > span { color: #898b7f; font-size: 10px; }
+.fides-journey-item {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-bottom: 1px solid var(--fides-line);
+  background: transparent;
+  padding: 12px 2px;
+  color: var(--fides-forest);
+  text-align: left;
+}
+.fides-journey-item > span:nth-child(2) { display: grid; min-width: 0; flex: 1; gap: 3px; }
+.fides-journey-item strong { overflow: hidden; color: #39483b; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.fides-journey-item small { color: #8a8c80; font-size: 9px; }
+.fides-check-circle { display: grid; width: 21px; height: 21px; flex: 0 0 auto; place-items: center; border: 1px solid #d0c9ba; border-radius: 50%; color: #fff; }
+.fides-check-circle.is-done { border-color: #617b5d; background: #617b5d; }
+.fides-journey-empty { display: grid; min-height: 120px; place-content: center; justify-items: center; border: 1px dashed #d2c9b8; border-radius: 10px; color: #9a9a8d; }
+.fides-journey-empty p { max-width: 210px; margin: 8px 0 0; font-size: 10px; line-height: 1.5; text-align: center; }
+.fides-local-note { display: flex; align-items: start; gap: 8px; margin: 31px 0 0; color: #8b8d80; font-size: 10px; line-height: 1.6; }
+.fides-local-note svg { flex: 0 0 auto; color: var(--fides-leaf); }
+
+/* Responsive */
+@media (max-width: 940px) {
+  .fides-app { grid-template-columns: 210px minmax(0, 1fr); }
+  .fides-sidebar { padding-inline: 12px; }
+  .fides-content { padding-inline: 24px; }
+  .fides-topbar { padding-inline: 24px; }
+  .fides-welcome { grid-template-columns: minmax(0, 1fr) 210px; }
+  .fides-prayer-list { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .fides-auth { display: block; min-height: 100dvh; }
+  .fides-auth-visual { min-height: 0; padding: 20px 23px 22px; }
+  .fides-auth-visual > .fides-brand { font-size: 20px; }
+  .fides-auth-copy { padding: 35px 0 14px; }
+  .fides-auth-copy h1 { margin: 12px 0 9px; font-size: clamp(37px, 11vw, 52px); }
+  .fides-auth-copy p { font-size: 12px; line-height: 1.6; }
+  .fides-auth-symbol { display: none; }
+  .fides-auth-footer { display: none; }
+  .fides-auth-panel { min-height: auto; max-width: none; padding: 28px 23px 36px; }
+  .fides-auth-panel-brand { display: none; }
+  .fides-auth-heading { margin-bottom: 23px; }
+  .fides-auth-heading h2 { font-size: 34px; }
+  .fides-app { display: block; padding-bottom: calc(69px + env(safe-area-inset-bottom)); }
+  .fides-sidebar { display: none; }
+  .fides-main-shell { min-height: 100dvh; }
+  .fides-topbar { min-height: 58px; padding: 0 17px; }
+  .fides-mobile-brand { display: inline-flex; gap: 7px; border: 0; background: transparent; padding: 0; color: var(--fides-forest); font: 600 18px "Fraunces", Georgia, serif; }
+  .fides-mobile-brand svg { width: 30px; height: 30px; }
+  .fides-topbar-context { display: none; }
+  .fides-topbar-actions { display: none; }
+  .fides-mobile-menu { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid var(--fides-line); border-radius: 8px; background: transparent; color: var(--fides-forest); }
+  .fides-mobile-menu-panel { position: absolute; z-index: 30; top: 58px; right: 12px; display: grid; min-width: 190px; border: 1px solid var(--fides-line); border-radius: 10px; background: var(--fides-surface); padding: 7px; box-shadow: 0 10px 30px rgb(34 43 33 / 14%); }
+  .fides-mobile-menu-panel button { display: flex; align-items: center; gap: 10px; border: 0; border-radius: 7px; background: transparent; padding: 11px; color: var(--fides-forest); font-size: 12px; text-align: left; }
+  .fides-mobile-menu-panel button:hover { background: #f0ebdf; }
+  .fides-content { padding: 20px 16px 30px; }
+  .fides-footer { display: none; }
+  .fides-welcome { min-height: 0; grid-template-columns: minmax(0, 1fr); padding: 24px 21px; }
+  .fides-welcome h1 { font-size: 41px; }
+  .fides-welcome p { font-size: 12px; }
+  .fides-welcome-art { min-height: 180px; margin-top: 16px; }
+  .fides-art-halo { width: 164px; height: 164px; }
+  .fides-art-halo::before { inset: 14px; }
+  .fides-art-halo::after { inset: 30px; }
+  .fides-art-cross { top: 22px; height: 68px; }
+  .fides-art-cross::before { top: 17px; left: -14px; width: 33px; }
+  .fides-art-book { bottom: 29px; width: 135px; height: 43px; }
+  .fides-today-grid { grid-template-columns: 1fr; gap: 11px; }
+  .fides-feature-study,
+  .fides-prayer-of-day { min-height: 195px; padding: 19px; }
+  .fides-feature-kicker { margin-top: 19px; }
+  .fides-quick-studies { grid-template-columns: 1fr; }
+  .fides-quick-study { padding: 13px; }
+  .fides-section-heading { margin-top: 28px; }
+  .fides-section-heading h2 { font-size: 22px; }
+  .fides-page-intro h1 { font-size: 39px; }
+  .fides-library-tools { gap: 11px; }
+  .fides-filter-row { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .fides-filter-row button { flex: 0 0 auto; }
+  .fides-study-row { grid-template-columns: 27px minmax(0, 1fr) auto; gap: 8px; padding: 16px 0; }
+  .fides-study-row-main h2 { font-size: 19px; }
+  .fides-study-row-main p { font-size: 10px; }
+  .fides-study-row-actions { flex-direction: column; justify-content: center; gap: 5px; }
+  .fides-done-label { font-size: 0; }
+  .fides-study-row-actions > button { width: 32px; height: 32px; }
+  .fides-prayer-list { grid-template-columns: 1fr; }
+  .fides-prayer-row { min-height: 90px; padding: 12px; }
+  .fides-reader-header { margin-top: 23px; }
+  .fides-reader-title-row h1 { font-size: 35px; }
+  .fides-reader-body > section { grid-template-columns: 27px minmax(0, 1fr); gap: 8px; }
+  .fides-reader-body h2 { font-size: 20px; }
+  .fides-reader-body p { font-size: 12px; line-height: 1.8; }
+  .fides-reader-footer { align-items: stretch; flex-direction: column; }
+  .fides-complete-button { justify-content: center; }
+  .fides-prayer-reader-head .fides-reader-title-row h1 { font-size: 34px; }
+  .fides-progress-summary { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 19px; }
+  .fides-progress-summary > div { padding: 13px; }
+  .fides-progress-summary > div:last-child { grid-column: 1 / -1; }
+  .fides-journey-columns { grid-template-columns: 1fr; gap: 30px; }
+  .fides-bottom-nav {
+    position: fixed;
+    z-index: 40;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    min-height: calc(62px + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
+    border-top: 1px solid #ddd4c4;
+    background: rgb(255 253 247 / 97%);
+    padding: 5px 7px calc(5px + env(safe-area-inset-bottom));
+    backdrop-filter: blur(10px);
+  }
+  .fides-bottom-nav button { display: grid; min-width: 0; justify-items: center; gap: 3px; border: 0; border-radius: 8px; background: transparent; padding: 5px 2px; color: #85877a; }
+  .fides-bottom-nav button span { font-size: 9px; font-weight: 700; }
+  .fides-bottom-nav button.is-active { color: var(--fides-forest); }
+  .fides-bottom-nav button.is-active svg { color: var(--fides-clay); }
+}
+@media (min-width: 701px) {
+  .fides-bottom-nav { display: none; }
+}
+@media (max-width: 370px) {
+  .fides-auth-visual { padding-inline: 17px; }
+  .fides-auth-panel { padding-inline: 17px; }
+  .fides-content { padding-inline: 12px; }
+  .fides-welcome { padding: 20px 16px; }
+  .fides-progress-summary { grid-template-columns: 1fr; }
+  .fides-progress-summary > div:last-child { grid-column: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fides-app *,
+  .fides-auth * { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+.fides-prayer-source {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  gap: 6px;
+  margin: 14px 0 0;
+  color: var(--fides-clay);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.fides-prayer-source:hover { text-decoration: underline; }
+.fides-recovery {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  background: var(--fides-paper);
+  padding: 24px;
+}
+.fides-recovery-card {
+  display: grid;
+  width: min(100%, 470px);
+  gap: 14px;
+  border: 1px solid var(--fides-line);
+  border-radius: 14px;
+  background: var(--fides-surface);
+  padding: clamp(23px, 5vw, 42px);
+}
+.fides-recovery-card > svg { margin-bottom: 4px; }
+.fides-recovery-card h1 {
+  margin: 0;
+  color: var(--fides-forest-deep);
+  font: 500 34px/1.12 "Fraunces", Georgia, serif;
+}
+.fides-recovery-card > p { margin: 0; color: var(--fides-muted); font-size: 13px; line-height: 1.7; }
+.fides-recovery-card .fides-auth-form { margin-top: 7px; }
+.fides-recovery-return { width: 100%; }

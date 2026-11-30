@@ -11,10 +11,6 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import moradosFeedCss from "../styles/morados-feed.css?url";
-import moradosMemoriesCss from "../styles/morados-memories.css?url";
-import moradosConversationCss from "../styles/morados-conversation.css?url";
-import moradosPlansCss from "../styles/morados-plans.css?url";
 import { Capacitor } from "@capacitor/core";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -83,16 +79,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" },
-      { title: "Morados" },
-      { name: "description", content: "Morados — um espaço privado para duas pessoas." },
-      { property: "og:title", content: "Morados" },
-      { property: "og:description", content: "Morados — um espaço privado para duas pessoas." },
+      { title: "Fides et Oratio" },
+      { name: "description", content: "Fides et Oratio — formação católica e oração." },
+      { property: "og:title", content: "Fides et Oratio" },
+      { property: "og:description", content: "Fides et Oratio — formação católica e oração." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "theme-color", content: "#555f36" },
+      { name: "theme-color", content: "#1d3428" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-title", content: "Morados" },
+      { name: "apple-mobile-web-app-title", content: "Fides et Oratio" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
     ],
     links: [
@@ -100,17 +96,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter+Tight:wght@400;500;600;700;800&family=Libre+Baskerville:wght@400;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap",
       },
       { rel: "stylesheet", href: appCss },
-      { rel: "stylesheet", href: moradosFeedCss },
-      { rel: "stylesheet", href: moradosMemoriesCss },
-      { rel: "stylesheet", href: moradosConversationCss },
-      { rel: "stylesheet", href: moradosPlansCss },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
       { rel: "manifest", href: "/manifest.webmanifest" },
-      { rel: "icon", href: "/morados-icon.svg", type: "image/svg+xml" },
-      { rel: "apple-touch-icon", href: "/morados-icon.svg" },
+      { rel: "icon", href: "/fides-icon.svg", type: "image/svg+xml" },
+      { rel: "apple-touch-icon", href: "/fides-icon.svg" },
     ],
   }),
   shellComponent: RootShell,
@@ -173,9 +165,9 @@ function RootComponent() {
     if (Capacitor.isNativePlatform() || !("serviceWorker" in navigator)) return;
 
     void navigator.serviceWorker
-      .register("/morados-sw.js", { scope: "/" })
+      .register("/fides-sw.js", { scope: "/" })
       .catch((error: unknown) => {
-        console.error("Não foi possível registrar o modo instalável do Morados.", error);
+        console.error("Não foi possível registrar o modo instalável do Fides et Oratio.", error);
       });
   }, []);
 

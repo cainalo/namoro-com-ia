@@ -1,27 +1,48 @@
-# Morados
+# Fides et Oratio
 
-Morados é um aplicativo privado para duas pessoas construírem uma vida compartilhada: conversar, publicar momentos, guardar memórias, organizar planos, explorar uma casa ilustrada e jogar juntas.
+**Conhecer a fé. Aprender a rezar.**
 
-O produto é pensado para funcionar como uma experiência de aplicativo em Android e navegador, com dados e sincronização no projeto Supabase próprio.
+Fides et Oratio é um aplicativo individual de formação católica e oração. Seu conteúdo é apresentado a partir da fé professada pela Igreja Católica, com referências ao Catecismo da Igreja Católica e, sempre que possível, links para fontes oficiais da Santa Sé.
 
-## Módulos
+## Experiência
 
-- **Feed:** publicações, fotos, áudio e conteúdo do casal.
-- **Conversa:** mensagens, anexos, áudio, preferências e interface de chamada.
-- **Memórias:** registros privados e compartilhados.
-- **Planos:** calendário e compromissos.
-- **Casa:** ambiente ilustrado e explorável.
-- **Jogos:** catálogo de jogos individuais, locais e com suporte online.
-- **Perfil e pareamento:** dados pessoais, mídia e vínculo entre as duas contas.
+- **Hoje:** acesso rápido a um estudo em destaque e a uma oração.
+- **Estudar:** biblioteca de temas sobre Revelação, fé, Sagrada Escritura e Tradição, Igreja, sacramentos, vida espiritual e doutrina católica.
+- **Rezar:** orações tradicionais, com leitura confortável e marcação de conclusão.
+- **Jornada:** acompanhamento pessoal de estudos concluídos, orações e itens salvos.
+
+A conta é individual: cada pessoa cria seu próprio acesso com um e-mail e uma senha. Não existe cadastro em casal, pareamento ou dependência de uma segunda conta.
+
+## Conteúdo e fontes
+
+Os roteiros de estudo são introduções editoriais e não substituem a leitura das fontes. Cada tema indica os parágrafos correspondentes do Catecismo da Igreja Católica; o leitor pode abrir o texto oficial no site da Santa Sé.
+
+A seleção inicial de conteúdos inclui:
+- Revelação divina e resposta da fé (CIC 50–73; 142–165).
+- Sagrada Escritura, Sagrada Tradição e Magistério (CIC 74–100).
+- O mistério da Igreja (CIC 748–810).
+- Sacramentos (CIC 1113–1131).
+- Oração cristã (CIC 2558–2565).
+- Maria na vida da Igreja (CIC 963–975).
+
+As orações apresentadas são fórmulas tradicionais da vida da Igreja. O aplicativo deve preservar os textos aprovados e suas formas reconhecidas, distinguindo claramente a oração oficial de qualquer comentário editorial.
+
+## Dados e privacidade
+
+- Supabase Auth mantém uma conta por usuário.
+- O progresso é guardado por usuário em `public.fides_user_progress`, com Row Level Security para permitir que cada conta leia e altere somente o próprio registro.
+- Uma cópia local permite manter o progresso disponível no dispositivo.
+- Não são criados vínculos entre usuários.
+- A migration de progresso está em `supabase/migrations/20261130120000_create_fides_user_progress.sql`. Ela segue o fluxo de integração GitHub → Supabase configurado no repositório e só deve ser considerada aplicada após confirmação do deploy.
 
 ## Stack
 
 - React 19 e TypeScript
 - Vite 8 e Tailwind CSS 4
 - TanStack Router e TanStack Query
-- Supabase para autenticação, dados, mídia e recursos em tempo real
+- Supabase para autenticação e progresso individual
 - Capacitor 8 para Android
-- Vitest e Testing Library para testes automatizados
+- Vitest e Testing Library
 
 ## Desenvolvimento
 
@@ -32,59 +53,31 @@ bun install
 bun run dev
 ```
 
-Comandos de qualidade e compilação:
+Validação e compilação:
 
 ```sh
 bun run test
 bun run lint
 bun run build
 bun run build:android-web
-```
-
-Para sincronizar os assets web e plugins nativos do Capacitor:
-
-```sh
 bun run cap:sync
 ```
 
-A configuração de ambiente deve apontar para o projeto Supabase próprio. Não colocar chaves privadas ou segredos no código do cliente ou no repositório.
-
-## Chamadas WebRTC e TURN
-
-A negociação de chamadas usa Supabase Realtime privado. O áudio e o vídeo são enviados diretamente por WebRTC; o Supabase transporta apenas a sinalização. A função autenticada `get-call-ice-servers` verifica os dois integrantes atuais e entrega credenciais TURN temporárias quando o servidor está configurado.
-
-Para habilitar retransmissão em redes que não aceitam conexão direta, configure no projeto Supabase um servidor TURN compatível com a autenticação REST do Coturn (`--use-auth-secret`). Cadastre os seguintes segredos em **Supabase Edge Function Secrets**; não os coloque no código do aplicativo nem em variáveis `VITE_*`:
-
-- `TURN_URLS`: lista separada por vírgulas de endereços `turn:` ou `turns:` do seu serviço.
-- `TURN_SHARED_SECRET`: segredo compartilhado REST fornecido/configurado no servidor Coturn.
-
-Exemplo de formato (substitua pelo endereço e segredo do seu provedor):
-
-```sh
-supabase secrets set --project-ref jffryzeelzxjqbeagecb \
-  TURN_URLS="turns:turn.exemplo.com:5349?transport=tcp,turn:turn.exemplo.com:3478?transport=udp" \
-  TURN_SHARED_SECRET="SEU_SEGREDO_COTURN"
-```
-
-A função gera usuário e senha temporários HMAC-SHA1 com validade de 12 horas. Sem esses segredos, a chamada continua usando STUN público; isso pode funcionar em conexões diretas, mas não garante conectividade em todas as redes. O projeto não cria nem contrata um servidor TURN automaticamente.
+A configuração do cliente Supabase usa a chave publicável do projeto. Não colocar chaves privadas ou segredos no código do cliente ou no repositório.
 
 ## Android
 
-O APK é gerado pelo workflow [Build Morados Capacitor Android APK](.github/workflows/build-android.yml), acionado por alterações relevantes na branch principal. O workflow constrói os assets web locais, sincroniza o Capacitor, compila e verifica a assinatura do APK antes de publicar a release.
+A versão Android é empacotada com Capacitor. O nome exibido foi alterado para Fides et Oratio. O applicationId foi mantido como `com.morados.app.capacitor` nesta transição para preservar a possibilidade de atualização das instalações Android existentes; uma troca de applicationId exigiria tratar o app como um pacote separado.
 
-As releases Android ficam em [GitHub Releases](https://github.com/cainalo/namoro-com-ia/releases).
+O APK é produzido pelo workflow de build Android do GitHub Actions. Não declarar uma versão Android como validada em aparelho sem executar o build e testar em dispositivo físico.
 
 ## Arquitetura
 
-- `src/routes/`: rotas do aplicativo.
-- `src/components/`: telas e componentes dos módulos.
-- `src/lib/`: regras de negócio, integração e operações de domínio.
-- `src/integrations/supabase/`: clientes e tipos do Supabase.
-- `src/test/` e arquivos `*.test.*`: testes automatizados.
-- `supabase/migrations/`: mudanças versionadas do banco, quando aplicável.
+- `src/routes/`: rotas TanStack.
+- `src/components/FidesEtOratioApp.tsx`: autenticação, navegação e experiência principal.
+- `src/styles/fides-et-oratio.css`: identidade visual isolada.
+- `src/integrations/supabase/`: cliente Supabase e tipos.
+- `supabase/migrations/`: alterações versionadas do banco.
+- `public/manifest.webmanifest`, `public/fides-icon.svg` e `public/fides-sw.js`: identidade PWA.
 
-## Transformação do produto
-
-A auditoria inicial e os princípios de transformação estão documentados em [docs/TRANSFORMACAO_MORADOS.md](docs/TRANSFORMACAO_MORADOS.md). A prioridade é construir uma identidade autoral coerente sem uniformizar os módulos nem comprometer os fluxos existentes.
-
-O desenvolvimento é controlado pelo repositório e pelos workflows do GitHub. Não é necessário depender de geração automática de código por um editor visual.
+O código histórico do produto anterior permanece no repositório, mas não faz parte da navegação nem do fluxo de autenticação da experiência Fides et Oratio.
