@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
-  ArrowLeft, ArrowRight, BookOpen, Bookmark, BookmarkCheck,
-  ChevronRight, Cross, Home, LogOut, Mail, Menu,
+  ArrowLeft, ArrowRight, BookOpen, Bookmark, BookmarkCheck, BookText,
+  CalendarDays, ChevronRight, Cross, Home, LogOut, Mail, Menu,
   MoonStar, Search, ShieldCheck, UserRound, X, Eye, EyeOff,
 } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import { Capacitor } from "@capacitor/core";
 import { NativeAuth } from "@/lib/native-auth";
+import { FidesBibleLibrary } from "@/components/FidesBibleLibrary";
+import { FidesLiturgy } from "@/components/FidesLiturgy";
+import { FidesUpdateNotice } from "@/components/FidesUpdateNotice";
 import { supabase } from "@/integrations/supabase/client";
 import "@/styles/fides-et-oratio.css";
 
-type Area = "today" | "study" | "prayers" | "journey";
+type Area = "today" | "bible" | "study" | "liturgy" | "prayers" | "journey";
 type Reading = { kind: "study" | "prayer"; id: string };
 type Progress = {
   favorites: string[];
@@ -368,7 +371,9 @@ const PRAYERS: Prayer[] = [
 
 const AREAS: { id: Area; label: string; icon: typeof Home }[] = [
   { id: "today", label: "Início", icon: Home },
-  { id: "study", label: "Biblioteca", icon: BookOpen },
+  { id: "bible", label: "Bíblia", icon: BookOpen },
+  { id: "study", label: "Biblioteca", icon: BookText },
+  { id: "liturgy", label: "Liturgia", icon: CalendarDays },
   { id: "prayers", label: "Orações", icon: MoonStar },
   { id: "journey", label: "Salvos", icon: Bookmark },
 ];
@@ -450,6 +455,14 @@ function FidesMark({ size = 38 }: { size?: number }) {
 
 export function FidesEtOratioApp() {
   const [session, setSession] = useState<Session | null>(null);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform() && "serviceWorker" in navigator) {
+      void navigator.serviceWorker.register("/fides-sw.js").catch((error: unknown) => {
+        console.warn("Não foi possível ativar o modo offline do Fides et Oratio.", error);
+      });
+    }
+  }, []);
   const [authChecked, setAuthChecked] = useState(false);
   const [passwordRecovery, setPasswordRecovery] = useState(false);
 
@@ -1065,6 +1078,14 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
             </article>
           )}
 
+          {!reading && area === "bible" && (
+            <FidesBibleLibrary favoriteIds={progress.favorites} onToggleFavorite={toggleFavorite} />
+          )}
+
+          {!reading && area === "liturgy" && (
+            <FidesLiturgy onOpenBible={() => navigate("bible")} />
+          )}
+
           {reading && currentPrayer && (
             <article className="fides-reader fides-prayer-reader">
               <button className="fides-back-link" onClick={() => setReading(null)}><ArrowLeft size={16} /> Voltar às orações</button>
@@ -1078,9 +1099,22 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
 
           {!reading && area === "today" && (
             <section className="fides-today">
+              <FidesUpdateNotice />
               <div className="fides-welcome">
                 <div><span className="fides-overline">BIBLIOTECA · FORMAÇÃO · ORAÇÃO</span><h1>Aprofunde a fé.<br /><em>Leia a tradição da Igreja.</em></h1><p>Um espaço de leitura e pesquisa para conhecer a doutrina católica, consultar as fontes da Igreja e cultivar a oração.</p><div className="fides-welcome-actions"><button className="fides-primary-button" onClick={() => navigate("study")}>Explorar a biblioteca <ArrowRight size={17} /></button><button className="fides-text-button" onClick={() => navigate("prayers")}>Ver orações</button></div></div>
                 <div className="fides-welcome-art" aria-hidden="true"><div className="fides-art-halo" /><div className="fides-art-cross"><span /><i /></div><div className="fides-art-book"><span /><span /></div><small>FÉ · VERDADE · VIDA</small></div>
+              </div>
+              <div className="fides-entry-grid">
+                <button className="fides-entry-card" onClick={() => navigate("bible")}>
+                  <span className="fides-entry-icon"><BookOpen size={20} /></span>
+                  <span><strong>Bíblia Sagrada</strong><small>73 livros · leitura offline</small></span>
+                  <ChevronRight size={18} />
+                </button>
+                <button className="fides-entry-card" onClick={() => navigate("liturgy")}>
+                  <span className="fides-entry-icon"><CalendarDays size={20} /></span>
+                  <span><strong>Liturgia da Igreja</strong><small>Liturgia diária e Liturgia das Horas</small></span>
+                  <ChevronRight size={18} />
+                </button>
               </div>
               <div className="fides-today-grid">
                 <div className="fides-feature-study"><div className="fides-card-topline"><span>LEITURA EM DESTAQUE</span><span><BookOpen size={15} /> {featuredStudy.reference}</span></div><span className="fides-feature-kicker">{featuredStudy.category.toLocaleUpperCase("pt-BR")}</span><h2>{featuredStudy.title}</h2><p>{featuredStudy.summary}</p><button onClick={() => setReading({ kind: "study", id: featuredStudy.id })}>Abrir leitura <ChevronRight size={16} /></button><div className="fides-feature-index">{String(STUDIES.findIndex((study) => study.id === featuredStudy.id) + 1).padStart(2, "0")}</div></div>
@@ -1119,11 +1153,23 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
                     const [kind, itemId] = id.split(":");
                     const study = kind === "study" ? STUDIES.find((item) => item.id === itemId) : null;
                     const prayer = kind === "prayer" ? PRAYERS.find((item) => item.id === itemId) : null;
+                    const isBibleChapter = kind === "bible";
                     const item = study ?? prayer;
-                    if (!item) return null;
-                    return <button key={id} className="fides-saved-item" onClick={() => { setArea(kind === "study" ? "study" : "prayers"); setReading({ kind: kind as "study" | "prayer", id: itemId }); }}>
+                    if (!item && !isBibleChapter) return null;
+                    const title = item?.title ?? "Passagem bíblica";
+                    const detail = study ? study.reference : prayer ? prayer.category : itemId.replace("-", " · capítulo ");
+                    return <button key={id} className="fides-saved-item" onClick={() => {
+                      if (isBibleChapter) {
+                        const parts = itemId.split("-");
+                        window.localStorage.setItem("fides:bible:last-location", parts[0] + ":" + parts[1]);
+                        navigate("bible");
+                      } else {
+                        setArea(kind === "study" ? "study" : "prayers");
+                        setReading({ kind: kind as "study" | "prayer", id: itemId });
+                      }
+                    }}>
                       <span className="fides-saved-icon"><BookmarkCheck size={17} /></span>
-                      <span><strong>{item.title}</strong><small>{study ? study.reference : prayer?.category}</small></span>
+                      <span><strong>{title}</strong><small>{detail}</small></span>
                       <ChevronRight size={16} />
                     </button>;
                   })}

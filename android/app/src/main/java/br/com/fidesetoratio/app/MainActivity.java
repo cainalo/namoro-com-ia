@@ -16,6 +16,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(NativeAuthPlugin.class);
         registerPlugin(DeviceSettingsPlugin.class);
+        registerPlugin(NativeUpdatePlugin.class);
 
         super.onCreate(savedInstanceState);
 

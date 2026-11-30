@@ -84,6 +84,10 @@ jobs:
       - name: Install application dependencies
         run: bun install
 
+      - name: Embed the Android build number for in-app updates
+        run: |
+          printf '{"version":"2.0.0","build":%s}\n' "$GITHUB_RUN_NUMBER" > public/app-build.json
+
       - name: Build the web interface into local Android assets
         run: bun run build:android-web
 
@@ -180,7 +184,11 @@ jobs:
             - Pacote Android: br.com.fidesetoratio.app
             - Interface e assets web empacotados dentro do APK.
             - Autenticação individual por e-mail e senha com Supabase Auth.
-            - Navegação principal: Hoje, Estudar, Rezar e Jornada.
+            - Navegação principal: Início, Bíblia (73 livros offline), Biblioteca, Liturgia, Orações e Salvos.
+            - Bíblia completa integrada ao APK: 73 livros, 1.334 capítulos e 35.816 versículos.
+            - Liturgia Diária do Brasil: calendário, celebrações e referências das leituras de 2026 e 2027, com passagens bíblicas incluídas offline.
+            - Liturgia das Horas: guia das horas canônicas e ligação à edição brasileira disponível na fonte indicada.
+            - Verificação de novas versões dentro do aplicativo; download do APK, conferência SHA-256 e instalação confirmada pelo Android.
             - SystemBars do Capacitor inicia oculto, usa insets nativos e revela as barras temporariamente por gesto do sistema.
             - Campos de texto usam o redimensionamento nativo adjustResize; o Android e o SystemBars adaptam a área da WebView ao teclado, sem reposicionamento manual por JavaScript.
             - O progresso e os favoritos são vinculados ao usuário autenticado e mantidos localmente para contingência offline.
