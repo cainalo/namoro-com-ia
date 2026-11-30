@@ -79,6 +79,10 @@ const BOOK_ALIASES: Record<string, string> = {
   sl:"PSA", pv:"PRO", ecl:"ECC", ct:"SNG", sb:"WIS", eclo:"SIR", is:"ISA", jr:"JER",
   lm:"LAM", br:"BAR", ez:"EZE", dn:"DAN", os:"HOS", jl:"JOE", am:"AMO", abd:"OBA",
   jn:"JON", mq:"MIC", na:"NAH", hab:"HAB", sf:"ZEP", ag:"HAG", zc:"ZEC", ml:"MAL",
+  "1cr":"1CH", "2cr":"2CH", "1mc":"1MA", "2mc":"2MA",
+  "1cor":"1CO", "2cor":"2CO", "1ts":"1TH", "2ts":"2TH",
+  "1tm":"1TI", "2tm":"2TI", "1pd":"1PE", "2pd":"2PE",
+  "1jo":"1JN", "2jo":"2JN", "3jo":"3JN",
   mt:"MAT", mc:"MRK", lc:"LUK", jo:"JHN", at:"ACT", rm:"ROM", "1 cor":"1CO", "2 cor":"2CO",
   gl:"GAL", ef:"EPH", fl:"PHP", cl:"COL", "1 ts":"1TH", "2 ts":"2TH", "1 tm":"1TI",
   "2 tm":"2TI", tt:"TIT", fm:"PHM", hb:"HEB", tg:"JAS", "1 pd":"1PE", "2 pd":"2PE",
@@ -318,6 +322,12 @@ export function FidesBibleLibrary({
     start: Math.min(selectionStart, selectionEnd ?? selectionStart),
     end: Math.max(selectionStart, selectionEnd ?? selectionStart),
   };
+  const selectedVerseText = selectedVerseRange
+    ? verses
+        .filter((verse) => verse.v >= selectedVerseRange.start && verse.v <= selectedVerseRange.end)
+        .map((verse) => verse.t)
+        .join(" ")
+    : "";
   const matchingStudyNotes = useMemo(() => {
     if (!selectedVerseRange) return [];
     return studyNotes.filter((note) =>
@@ -492,6 +502,7 @@ export function FidesBibleLibrary({
               <button type="button" onClick={() => { setSelectionStart(null); setSelectionEnd(null); }} aria-label="Limpar seleção">Limpar</button>
             </div>
             <p className="fides-bible-selection-help">{selectionEnd === null ? "Versículo selecionado. Toque em outro versículo para formar um intervalo." : "Intervalo selecionado. As notas abaixo mostram referências que se relacionam com esta passagem."}</p>
+            {selectedVerseText && <blockquote className="fides-bible-selected-text">{selectedVerseText}</blockquote>}
             {matchingStudyNotes.map((note) => <article className="fides-bible-study-note" key={note.id}>
               <h4>{note.title}</h4>
               <p>{note.comment}</p>
@@ -521,7 +532,8 @@ export function FidesBibleLibrary({
                   <h5>{excerpt.title ?? excerpt.work ?? "Comentário histórico"}</h5>
                   {excerpt.locus && <small>{excerpt.locus}</small>}
                   <p>{excerpt.text}</p>
-                  {excerpt.url && <a href={excerpt.url} target="_blank" rel="noreferrer">Consultar a fonte original</a>}
+                  {excerpt.source && <a href={excerpt.source} target="_blank" rel="noreferrer">Ver publicação de origem</a>}
+                  {excerpt.url && <a href={excerpt.url} target="_blank" rel="noreferrer">Ver transcrição e contexto</a>}
                 </article>;
               }) : (
                 <div className="fides-bible-note-empty">
