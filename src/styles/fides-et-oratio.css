@@ -1150,3 +1150,116 @@
   .fides-update-mark { width: 32px; height: 32px; flex-basis: 32px; }
   .fides-liturgy-reading { align-items: start; flex-direction: column; }
 }
+
+/* Fides et Oratio: minimal monogram and wordmark */
+.fides-mark{display:inline-grid;flex:0 0 auto;place-items:center;border:1px solid currentColor;border-radius:50%;color:inherit;font:italic 500 .68em/1 "Fraunces",Georgia,serif;letter-spacing:-.08em}
+.fides-sidebar .fides-mark,.fides-auth-visual .fides-mark{color:#d8c39a}
+
+/* Daily editorial carousel */
+.fides-daily-carousel{position:relative;overflow:hidden;margin-top:19px;border:1px solid var(--fides-line);border-radius:15px;background:var(--fides-surface)}
+.fides-daily-carousel-track{display:flex;width:100%;transition:transform .65s cubic-bezier(.22,.7,.2,1);will-change:transform}
+.fides-daily-slide{position:relative;display:flex;min-width:100%;min-height:242px;flex:0 0 100%;flex-direction:column;align-items:flex-start;justify-content:center;overflow:hidden;padding:clamp(22px,4vw,35px)}
+.fides-daily-slide-feast{background:#e9e0cf;color:#243c2d}.fides-daily-slide-hours{background:#304b39;color:#fff8eb}.fides-daily-slide-word{background:#deded0;color:#283a2f}.fides-daily-slide-prayer{background:#f1e8d7;color:#3c4338}
+.fides-daily-slide-top{position:absolute;top:22px;right:25px;left:25px;display:flex;align-items:center;justify-content:space-between;color:#8d7957;font-size:9px;font-weight:800;letter-spacing:.15em}
+.fides-daily-slide-hours .fides-daily-slide-top{color:#d4bf96}.fides-daily-slide-word .fides-daily-slide-top{color:#697b66}.fides-daily-slide-prayer .fides-daily-slide-top{color:#9b725e}
+.fides-daily-date{margin:8px 0 3px;color:#7c715e;font-size:11px;font-weight:700;text-transform:capitalize}
+.fides-daily-kicker{display:block;margin:23px 0 4px;color:#a27b4e;font-size:9px;font-weight:800;letter-spacing:.14em}.fides-daily-slide-hours .fides-daily-kicker{color:#d8c396}
+.fides-daily-slide h2{position:relative;z-index:1;max-width:620px;margin:3px 0 7px;font:500 clamp(27px,4vw,38px)/1.12 "Fraunces",Georgia,serif;letter-spacing:-.035em}
+.fides-daily-slide>p:not(.fides-daily-date):not(.fides-daily-kicker){position:relative;z-index:1;max-width:610px;margin:0;color:#6d7166;font-size:12px;line-height:1.75;text-align:justify}.fides-daily-slide-hours>p:not(.fides-daily-date):not(.fides-daily-kicker){color:#d7dfd1}
+.fides-daily-slide button{position:relative;z-index:2;display:inline-flex;align-items:center;gap:7px;margin-top:17px;border:0;background:transparent;padding:0;color:#9b6247;font-size:11px;font-weight:800}.fides-daily-slide-hours button{color:#e1c28a}
+.fides-daily-watermark{position:absolute;right:8%;bottom:-24px;color:rgb(255 255 255 / 7%);transform:rotate(-12deg)}
+.fides-daily-controls{display:flex;min-height:49px;align-items:center;justify-content:center;gap:18px;border-top:1px solid rgb(130 117 91 / 13%);background:#fffdf8}
+.fides-daily-controls>button{display:grid;width:30px;height:30px;place-items:center;border:1px solid var(--fides-line);border-radius:50%;background:transparent;color:var(--fides-forest)}
+.fides-daily-dots{display:flex;align-items:center;gap:7px}.fides-daily-dots button{width:7px;height:7px;border:0;border-radius:50%;background:#cfc8b8;padding:0}.fides-daily-dots button.is-active{width:21px;border-radius:6px;background:var(--fides-forest)}
+
+/* Liturgy of the Hours: local prayer texts */
+.fides-hour-picker{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:17px 0 14px}
+.fides-hour-picker button{display:grid;min-width:0;justify-items:center;gap:5px;border:1px solid var(--fides-line);border-radius:10px;background:var(--fides-surface);padding:12px 5px;color:#70776b}
+.fides-hour-picker button span{color:#354a3b;font-size:11px;font-weight:800}.fides-hour-picker button small{color:#8a8b7e;font-size:8px;text-align:center}
+.fides-hour-picker button.is-active{border-color:#a88d5e;background:#eae1d0;color:#a16a4d}
+.fides-hours-reader{overflow:hidden;border:1px solid var(--fides-line);border-radius:14px;background:var(--fides-surface)}
+.fides-hours-reader-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;border-bottom:1px solid var(--fides-line);background:#e9e0cf;padding:24px clamp(18px,4vw,34px)}
+.fides-hours-reader-head h2{margin:7px 0 5px;color:var(--fides-forest-deep);font:500 31px/1.1 "Fraunces",Georgia,serif}.fides-hours-reader-head p{max-width:620px;margin:0;color:#666c60;font-size:12px;line-height:1.7;text-align:justify}
+.fides-hours-reader-mark{display:grid;width:44px;height:44px;flex:0 0 auto;place-items:center;border:1px solid #c8b68f;border-radius:50%;color:#98764b}
+.fides-office-part,.fides-office-psalm{border-bottom:1px solid var(--fides-line);padding:22px clamp(18px,4vw,34px)}
+.fides-office-part>p,.fides-office-verses p{margin:8px 0;color:#414b40;font:400 15px/1.85 "Fraunces",Georgia,serif;text-align:justify;text-justify:inter-word}
+.fides-office-part>h3{margin:8px 0;color:#314635;font:500 21px "Fraunces",Georgia,serif}.fides-office-hymn{background:#fbf7ed}.fides-office-hymn p{text-align:center}.fides-office-canticle{background:#f6f0e4}
+.fides-office-psalm-head{display:flex;align-items:end;justify-content:space-between;gap:12px}.fides-office-psalm-head h3{margin:4px 0 0;color:#314635;font:500 23px "Fraunces",Georgia,serif}.fides-office-psalm-head>span{color:#a17b4f;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.fides-office-antiphon{margin:12px 0;border-left:2px solid #bd9b61;padding:7px 12px;color:#926c43;font:italic 15px/1.65 "Fraunces",Georgia,serif;text-align:justify}
+.fides-office-verses{display:grid;gap:2px;padding:10px 0}.fides-office-verses sup{margin-right:7px;color:#a47f4c;font:700 9px "IBM Plex Sans",sans-serif}
+.fides-office-part .fides-secondary-button{display:inline-flex;min-height:39px;align-items:center;gap:8px;border:1px solid var(--fides-line);border-radius:8px;background:#fffdf8;padding:0 12px;color:var(--fides-forest);font-size:11px;font-weight:700}
+.fides-office-prayer{background:#f3eddf}.fides-office-prayer p{color:#314635;font-size:17px}
+.fides-office-ending{padding:17px 22px;color:#777a6e;font-size:11px;text-align:center}.fides-office-ending strong{color:#9d714a}
+.fides-office-note,.fides-liturgy-video{margin-top:16px;border:1px solid var(--fides-line);border-radius:11px;background:#eee8dc;padding:17px 19px}
+.fides-office-note>strong{color:var(--fides-forest);font:500 17px "Fraunces",Georgia,serif}.fides-office-note p,.fides-liturgy-video p,.fides-liturgy-video small{margin:8px 0 0;color:#73776c;font-size:11px;line-height:1.7;text-align:justify}
+.fides-office-note a{display:inline-flex;align-items:center;gap:6px;margin-top:10px;color:var(--fides-clay);font-size:11px;font-weight:800;text-decoration:none}
+.fides-liturgy-video{background:var(--fides-surface)}.fides-liturgy-video h2{margin:7px 0 4px;color:var(--fides-forest);font:500 23px "Fraunces",Georgia,serif}
+.fides-video-frame{position:relative;overflow:hidden;width:100%;margin-top:14px;border-radius:9px;aspect-ratio:16/9;background:#202820}.fides-video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+/* Guided Rosary */
+.fides-rosary-guide{width:min(100%,760px);margin:6px auto 0;border:1px solid var(--fides-line);border-radius:14px;background:var(--fides-surface);padding:clamp(17px,3.7vw,30px)}
+.fides-rosary-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}.fides-rosary-toolbar h2{margin:5px 0;color:var(--fides-forest);font:500 26px "Fraunces",Georgia,serif}
+.fides-rosary-reset{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:#8c7856;font-size:10px;font-weight:800}
+.fides-rosary-intro{margin:8px 0 18px;color:#74776d;font-size:11px;line-height:1.7;text-align:justify}
+.fides-rosary-settings{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fides-rosary-settings label{display:grid;gap:6px;color:#7b796d;font-size:9px;font-weight:800;letter-spacing:.08em}
+.fides-rosary-settings select{width:100%;min-height:42px;border:1px solid var(--fides-line);border-radius:8px;background:#fffdf8;padding:0 10px;color:#37473a;font-size:12px;letter-spacing:0}
+.fides-rosary-progress{height:5px;overflow:hidden;margin-top:18px;border-radius:6px;background:#e8e1d4}.fides-rosary-progress span{display:block;height:100%;border-radius:inherit;background:#6b8569;transition:width .2s ease}
+.fides-rosary-count{margin-top:7px;color:#999284;font-size:9px;text-align:right}
+.fides-rosary-step{display:grid;justify-items:center;min-height:255px;align-content:center;margin:12px 0;border:1px solid #e7dfd1;border-radius:12px;background:#f9f5ec;padding:24px 20px;text-align:center}
+.fides-rosary-step h3{margin:9px 0 6px;color:#304635;font:500 clamp(23px,4vw,31px)/1.15 "Fraunces",Georgia,serif}.fides-rosary-instruction{max-width:530px;margin:0;color:#797b70;font-size:11px;line-height:1.7;text-align:center}
+.fides-rosary-step blockquote{max-width:570px;margin:18px 0 0;color:#414b40;font:400 16px/1.8 "Fraunces",Georgia,serif;text-align:justify}
+.fides-rosary-beads{display:flex;align-items:center;gap:7px;margin-top:17px}.fides-rosary-beads span{width:9px;height:9px;border:1px solid #b8a37e;border-radius:50%;background:#fffdf7}.fides-rosary-beads span.is-current{background:#b18d50}
+.fides-rosary-scripture{display:inline-flex;align-items:center;gap:7px;margin-top:14px;border:0;background:transparent;color:#916b45;font-size:11px;font-weight:800}
+.fides-rosary-navigation{display:flex;justify-content:space-between;gap:10px}.fides-rosary-navigation button{min-height:43px;font-size:11px}.fides-rosary-navigation button:disabled{cursor:default;opacity:.4}
+.fides-rosary-mystery-list{display:grid;gap:0;margin-top:22px;border-top:1px solid var(--fides-line);padding-top:17px}
+.fides-rosary-mystery-list>button{display:flex;align-items:center;gap:11px;border:0;border-bottom:1px solid #eee8dd;background:transparent;padding:11px 2px;color:#697266;text-align:left}
+.fides-rosary-mystery-list>button>span:first-child{display:grid;width:26px;height:26px;flex:0 0 auto;place-items:center;border-radius:50%;background:#eee5d3;color:#936d47;font:500 14px "Fraunces",Georgia,serif}
+.fides-rosary-mystery-list>button>span:nth-child(2){display:grid;flex:1;gap:3px}.fides-rosary-mystery-list strong{color:#374b3b;font:500 15px "Fraunces",Georgia,serif}.fides-rosary-mystery-list small{color:#979385;font-size:9px}
+.fides-rosary-source{margin:16px 0 0;color:#858477;font-size:10px;line-height:1.6;text-align:justify}
+
+/* Private session examination of conscience */
+.fides-conscience{display:grid;gap:12px;width:min(100%,760px);margin:8px auto}
+.fides-conscience-intro h2{margin:5px 0;color:var(--fides-forest);font:500 26px "Fraunces",Georgia,serif}
+.fides-conscience-intro p{margin:7px 0 14px;color:#76786d;font-size:11px;line-height:1.7;text-align:justify}
+.fides-conscience-opening,.fides-conscience-ending{border:1px solid var(--fides-line);border-radius:10px;background:#eee8dc;padding:16px 18px}
+.fides-conscience-opening strong,.fides-conscience-ending strong{color:#405944;font:500 17px "Fraunces",Georgia,serif}
+.fides-conscience-opening p,.fides-conscience-ending p{margin:7px 0;color:#74776b;font-size:11px;line-height:1.7;text-align:justify}
+.fides-conscience-group{border:1px solid var(--fides-line);border-radius:10px;background:var(--fides-surface);padding:14px 16px}
+.fides-conscience-group h3{margin:0;color:#354b3a;font:500 17px "Fraunces",Georgia,serif}.fides-conscience-group>div>small{display:block;margin-top:4px;color:#a18255;font-size:9px}
+.fides-conscience-group label{display:flex;align-items:flex-start;gap:10px;margin-top:12px;color:#60695e;font-size:11px;line-height:1.6;text-align:justify}
+.fides-conscience-group input{width:16px;height:16px;flex:0 0 auto;margin:1px 0 0;accent-color:#526f53}.fides-conscience-group label.is-considered span{color:#8c8d82}
+.fides-conscience-ending .fides-secondary-button{display:inline-flex;align-items:center;gap:6px;margin-top:7px;border:1px solid #cfc4b0;border-radius:7px;background:#fffaf0;padding:8px 11px;color:#6f725f;font-size:10px;font-weight:700}
+
+/* Traditional prayers with available Latin formula */
+.fides-language-switch{display:flex;justify-content:center;gap:5px;margin:0 auto 12px}
+.fides-language-switch button{border:1px solid var(--fides-line);border-radius:20px;background:transparent;padding:7px 13px;color:#7c7d70;font-size:10px;font-weight:800}
+.fides-language-switch button.is-active{border-color:#667d5f;background:#e8eadf;color:#344d39}.fides-prayer-text.is-latin p{font-style:italic}
+
+/* Selectable Bible verses, cross-references and commentary panel */
+.fides-bible-verses{display:grid;gap:2px}
+.fides-bible-verse{display:block;width:100%;border:0;border-radius:5px;background:transparent;padding:5px 7px;color:#3b463b;font:400 15px/1.85 "Fraunces",Georgia,serif;text-align:justify;text-justify:inter-word}
+.fides-bible-verse:hover{background:#f5f0e5}.fides-bible-verse.is-target{background:#f2e9d7}.fides-bible-verse.is-selected{background:#e8ecdf;box-shadow:inset 3px 0 #71876a}
+.fides-bible-verse sup{margin-right:7px;color:#a17d4e;font:700 9px "IBM Plex Sans",sans-serif}
+.fides-bible-study-panel{margin:18px 0;border:1px solid #d9cfbd;border-radius:11px;background:#f8f4eb;padding:clamp(15px,3vw,22px)}
+.fides-bible-study-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.fides-bible-study-head h3{margin:4px 0;color:#344a39;font:500 22px "Fraunces",Georgia,serif}
+.fides-bible-study-head>button{border:0;background:transparent;color:#9b6b4b;font-size:10px;font-weight:800}
+.fides-bible-selection-help{margin:5px 0 12px;color:#858477;font-size:10px;line-height:1.6}
+.fides-bible-note-empty{border-top:1px solid #e7dfd2;padding-top:13px}.fides-bible-note-empty strong{color:#435843;font:500 16px "Fraunces",Georgia,serif}
+.fides-bible-note-empty p,.fides-bible-study-note>p{margin:8px 0;color:#666d62;font-size:11px;line-height:1.75;text-align:justify}
+.fides-bible-note-empty a,.fides-bible-study-note>a{display:inline-flex;margin-top:4px;color:#9a654a;font-size:10px;font-weight:800;text-decoration:none}
+.fides-bible-study-note{border-top:1px solid #e7dfd2;padding:14px 0 4px}.fides-bible-study-note h4{margin:0;color:#354b3a;font:500 18px "Fraunces",Georgia,serif}
+.fides-bible-study-note .fides-bible-tradition-note{border-left:2px solid #b99b68;padding-left:11px;color:#79705e;font-style:italic}
+.fides-bible-study-note>small{display:block;color:#9a7b50;font-size:9px;font-weight:800}
+.fides-bible-parallels{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:13px}.fides-bible-parallels>strong{width:100%;color:#66705f;font-size:9px;letter-spacing:.1em;text-transform:uppercase}
+.fides-bible-parallels button{display:inline-flex;align-items:center;gap:5px;border:1px solid #d9cfbd;border-radius:20px;background:#fffdf8;padding:6px 10px;color:#50664f;font-size:10px;font-weight:700}
+.fides-bible-notes-disclaimer{display:block;margin-top:12px;color:#969182;font-size:9px;line-height:1.5}
+
+/* Responsive prayer controls and daily tiles */
+.fides-entry-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:980px){.fides-hour-picker{grid-template-columns:repeat(3,minmax(0,1fr))}.fides-entry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+.fides-daily-slide{min-height:245px;padding:22px 19px}.fides-daily-slide-top{top:17px;right:18px;left:18px}.fides-daily-slide h2{font-size:27px}
+.fides-hour-picker{grid-template-columns:repeat(2,minmax(0,1fr))}.fides-hours-reader-head{padding:19px 16px}.fides-office-part,.fides-office-psalm{padding:19px 16px}
+.fides-rosary-settings{grid-template-columns:1fr}.fides-rosary-step{min-height:230px}.fides-rosary-navigation{align-items:stretch}.fides-rosary-navigation button{flex:1;justify-content:center}
+.fides-entry-grid{grid-template-columns:1fr}
+}
