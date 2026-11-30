@@ -1,48 +1,46 @@
-# Roadmap do Morados
+# Roadmap — Fides et Oratio
 
-Atualizado em 29 de novembro de 2026. A auditoria e a direção inicial da transformação estão em [docs/TRANSFORMACAO_MORADOS.md](docs/TRANSFORMACAO_MORADOS.md).
+Atualizado em 30 de novembro de 2026.
 
-## Transformação do produto
+## Produto
 
-- [x] Auditar módulos, estrutura, estilos, testes e pendências conhecidas.
-- [x] Documentar direção de produto e critérios de qualidade.
-- [ ] Definir e aprovar a identidade visual autoral do Morados.
-- [ ] Construir tokens e documentação do design system.
-- [ ] Mapear e organizar a cascata CSS sem alterar o resultado visual por acidente.
-- [ ] Adicionar testes de interface e regressão para Feed, Conversa, Memórias, Planos e Casa.
-- [x] Implementar pilotos visuais próprios para Feed e Memórias, preservando seus fluxos; validação visual no navegador e Android pendente.
-- [x] Implementar o piloto visual próprio da Conversa, preservando o cabeçalho de ícones e as preferências do casal.
-- [x] Implementar o piloto visual de Planos como agenda responsiva, mantendo calendário, filtros, privacidade e operações existentes; validação visual em navegador e Android pendente.
-- [x] Preparar acesso antecipado do criador a Feed e Conversa em casal pendente; a aplicação da migration no Supabase ainda precisa ser confirmada.
-- [ ] Transformar os demais módulos gradualmente, preservando suas funções e dando a cada um uma linguagem própria.
-- [x] Implementar o piloto visual de Jogos: biblioteca, briefings individuais, escolha de modalidade e pausa; revisão de cada experiência e suas telas de resultado continua pendente.
-- [x] Documentar o padrão permanente de qualidade para design, programação, acessibilidade, testes e playtests de todos os jogos em `docs/PADRAO_QUALIDADE_JOGOS.md`.
-- [ ] Fazer uma revisão completa de cada jogo com ficha de design, teste de usabilidade e validação dos modos.
-- [x] Concluir a revisão funcional automatizada do Lig 4 local: resultados em tela inteira para vitória, derrota e empate; reinício e retorno à biblioteca; empate validado com uma sequência legal de 42 jogadas sem vencedor. Playtest manual ainda pendente.
-- [x] Concluir o piloto do resultado online do Lig 4: vitória/derrota/empate em tela inteira, revisão do tabuleiro, retorno à partida em andamento e nova partida sem apagar o histórico.
-- [x] Revisar Damas brasileiras nos modos individual, presencial e online: tela integral de resultado, identificação correta de modalidade, histórico do motor sincronizado e empates regulamentares.
-- [x] Revisar Isto ou aquilo? nas modalidades individual, presencial e online: perfil de preferências solo consistente; resultado em tela inteira com pontuação e revisão das respostas; passagem do aparelho sem revelar a escolha anterior; validação automática para exigir as duas respostas em todas as perguntas.
-- [x] Ampliar o Desafio do dia local/individual para 20 missões com objetivo e duração sugerida, com encerramento em tela inteira; no online, manter histórico/realtime e apresentar resultado integral quando ambos concluem.
-- [x] Validar automaticamente a conclusão do Desafio do dia nas modalidades local, individual e online, incluindo chegada da confirmação do parceiro por realtime.
-- [ ] Executar playtest manual do Lig 4 solo e presencial, avaliando clareza, equilíbrio, ritmo e controles em tela pequena.
-- [ ] Executar playtest manual das três modalidades do Desafio do dia em dois aparelhos e avaliar clareza das instruções e ritmo das missões.
+- [x] Definir o novo posicionamento: formação católica e oração.
+- [x] Definir identidade Fides et Oratio e linguagem visual própria.
+- [x] Substituir a página inicial do casal por uma experiência individual.
+- [x] Criar autenticação individual com e-mail e senha.
+- [x] Adicionar recuperação de senha.
+- [x] Organizar a navegação em Hoje, Estudar, Rezar e Jornada.
+- [x] Criar uma biblioteca inicial de estudos com referências do Catecismo.
+- [x] Criar uma biblioteca inicial de orações tradicionais.
+- [x] Criar leitura detalhada, marcação de conclusão e favoritos.
+- [x] Criar armazenamento pessoal local e sincronização de progresso no Supabase.
+- [x] Atualizar identidade PWA e rótulos Android.
+- [x] Preservar o código e as tabelas históricas do produto anterior sem carregá-los na experiência principal.
 
-## Confiabilidade e funcionalidades
+## Validação antes da publicação
 
-- [ ] Verificar a aplicação da migration `20261114000000` no Supabase e validar as RPCs relacionadas.
-- [ ] Validar cadastro, pareamento e recuperação de estado com duas contas.
-- [ ] Revisar exclusão segura de conta, perfil, publicações e mídia.
-- [ ] Testar sincronização online de cada jogo, individualmente, com duas contas e dois aparelhos.
-- [x] Implementar no código a negociação de chamadas de áudio/vídeo com `RTCPeerConnection`, sinalização privada por Supabase Realtime e obtenção de servidores ICE por Edge Function autenticada.
-- [ ] Validar chamadas reais entre duas contas e aparelhos (convite, resposta, recusa, encerramento, permissões, reconexão e redes restritivas); confirmar a aplicação da migration `20261117120000_private_couple_call_signaling.sql`, as políticas Realtime e a configuração TURN no projeto de produção.
-- [ ] Implementar notificações push para chamadas recebidas quando a conversa não estiver aberta ou o aplicativo estiver em segundo plano/fechado.
-- [ ] Adicionar testes E2E para os fluxos críticos.
-- [ ] Validar acessibilidade, desempenho e comportamento em telas pequenas, tablets e desktop.
-- [ ] Testar a versão Android em dispositivo físico antes de declarar uma entrega validada em aparelho.
+- [ ] Executar `bun run lint`.
+- [ ] Executar `bun run test`.
+- [ ] Executar `bun run build`.
+- [ ] Executar `bun run build:android-web` e `bun run cap:sync`.
+- [ ] Validar cadastro individual, confirmação de e-mail, login e recuperação de senha no Supabase.
+- [ ] Confirmar o deploy da migration `20261130120000_create_fides_user_progress.sql` na branch principal.
+- [ ] Testar isolamento RLS com dois usuários independentes.
+- [ ] Testar sincronização do progresso em dois dispositivos e fallback offline.
+- [ ] Revisar as fórmulas de oração e as referências doutrinais antes de ampliar a biblioteca.
+- [ ] Validar navegação, contraste, leitura e teclado em Android físico e navegador.
+- [ ] Atualizar o APK e confirmar assinatura e compatibilidade com instalações existentes.
 
-## Entregas já existentes
+## Próximos conteúdos
 
-- [x] Aplicativo React/TypeScript com Supabase próprio e empacotamento Capacitor Android.
-- [x] Navegação principal e módulos Feed, Conversa, Memórias, Planos, Casa, Perfil e Jogos.
-- [x] Catálogo com 14 jogos e fluxo de entrada individual.
-- [x] APK Android build 379 (versão 1.4.4), com assinatura verificada no workflow; release publicada em 22 de novembro de 2026.
+- [ ] Percurso completo pelo Catecismo da Igreja Católica.
+- [ ] Percursos de Sagrada Escritura, história da Igreja, concílios, Padres da Igreja e liturgia.
+- [ ] Orações por intenção e tempos litúrgicos.
+- [ ] Terço com mistérios, meditações e contagem de dezenas.
+- [ ] Liturgia das Horas e calendário litúrgico, com fontes e datas verificáveis.
+- [ ] Anotações pessoais vinculadas a estudos.
+- [ ] Revisão espaçada e questionários de aprendizagem.
+
+## Segurança e dados históricos
+
+O fluxo ativo não utiliza pareamento, convites, mensagens ou dados compartilhados. Módulos, migrations e dados antigos permanecem apenas como histórico técnico; qualquer exclusão definitiva deve ser tratada em uma tarefa separada, com análise de dependências e autorização específica.
