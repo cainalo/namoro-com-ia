@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { FIDES_BIBLICAL_THEMES } from "@/lib/fides-biblical-themes";
+import { FIDES_BIBLICAL_THEMES, type FidesStudySource, type FidesTheme } from "@/lib/fides-biblical-themes";
 import {
   ArrowLeft, ArrowRight, BookOpen, Bookmark, BookmarkCheck, BookText,
   CalendarDays, ChevronRight, Cross, Home, LogOut, Mail, Menu,
@@ -24,18 +24,7 @@ type Progress = {
   favorites: string[];
 };
 
-type Study = {
-  id: string;
-  title: string;
-  category: string;
-  duration: string;
-  reference: string;
-  summary: string;
-  sections: { heading: string; body: string }[];
-  source: string;
-  sourceLabel?: string;
-  video?: { id: string; title: string; source: string; note: string };
-};
+type Study = FidesTheme;
 
 type Prayer = {
   id: string;
@@ -854,7 +843,9 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
   const visibleStudies = useMemo(() => STUDIES.filter((item) => {
     const searchableText = normalizeSearchText([
       item.title, item.category, item.duration, item.reference, item.summary,
-      ...item.sections.flatMap((section) => [section.heading, section.body]),
+      ...item.sections.flatMap((section) => [section.heading, section.body ?? "", ...(section.subsections ?? []).flatMap((subsection) => [subsection.heading, subsection.body])]),
+      ...(item.magisterium ?? []).flatMap((source) => [source.title ?? "", source.reference, source.note]),
+      ...(item.tradition ?? []).flatMap((source) => [source.author ?? "", source.work ?? "", source.reference, source.note]),
     ].join(" "));
     return !normalizedSearch || searchableText.includes(normalizedSearch);
   }), [normalizedSearch]);
@@ -917,7 +908,7 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
       <div className="fides-main-shell">
         <header className="fides-topbar">
           <button className="fides-mobile-brand" onClick={() => navigate("today")}><FidesMark size={33} /><span>Fides <i>et</i> Oratio</span></button>
-          <div className="fides-topbar-context"><span>PALAVRA · LITURGIA · COMUNIDADE</span><span className="fides-topbar-divider">/</span><strong>{reading ? "Leitura" : AREAS.find((item) => item.id === area)?.label}</strong></div>
+          
           <button className="fides-mobile-menu" aria-label="Abrir menu" onClick={() => setMenuOpen((value) => !value)}>{menuOpen ? <X size={21} /> : <Menu size={21} />}</button>
           <div className="fides-topbar-actions"><span className="fides-user-greeting">{displayName ? "Olá, " + displayName : session.user.email}</span><button className="fides-account-button" onClick={() => void supabase.auth.signOut().then(() => onSignOut())} title="Sair da conta" aria-label="Sair da conta"><LogOut size={17} /></button></div>
         </header>
@@ -928,17 +919,16 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
           {reading && currentStudy && (
             <article className="fides-reader">
               <button className="fides-back-link" onClick={() => setReading(null)}><ArrowLeft size={16} /> Voltar à biblioteca</button>
-              <div className="fides-reader-header"><span className="fides-overline">{currentStudy.category}</span><div className="fides-reader-title-row"><h1>{currentStudy.title}</h1><button className={readingIsFavorite ? "fides-icon-button is-saved" : "fides-icon-button"} onClick={toggleReadingFavorite} aria-label={readingIsFavorite ? "Remover dos salvos" : "Salvar estudo"}>{readingIsFavorite ? <BookmarkCheck size={20} /> : <Bookmark size={20} />}</button></div><div className="fides-reader-meta"><span><BookOpen size={14} /> {renderStudyBody(currentStudy.reference, openBibleReference)}</span></div><p className="fides-reader-summary">{currentStudy.summary}</p></div>
-              <div className="fides-reader-body">{currentStudy.sections.map((section) => <section key={section.heading}><div><h2>{section.heading}</h2><p>{renderStudyBody(section.body, openBibleReference)}</p></div></section>)}
+              <div className="fides-reader-header"><div className="fides-reader-title-row"><h1>{currentStudy.title}</h1><button className={readingIsFavorite ? "fides-icon-button is-saved" : "fides-icon-button"} onClick={toggleReadingFavorite} aria-label={readingIsFavorite ? "Remover dos salvos" : "Salvar estudo"}>{readingIsFavorite ? <BookmarkCheck size={20} /> : <Bookmark size={20} />}</button></div><div className="fides-reader-meta"><span><BookOpen size={14} /> {renderStudyBody(currentStudy.reference, openBibleReference)}</span></div></div>
+              <div className="fides-reader-body">{currentStudy.sections.map((section) => <section className="fides-study-testament" key={section.heading}><h2>{section.heading}</h2>{section.body && <p>{renderStudyBody(section.body, openBibleReference)}</p>}{section.subsections?.map((subsection) => <div className="fides-study-subsection" key={subsection.heading}><h3>{subsection.heading}</h3><p>{renderStudyBody(subsection.body, openBibleReference)}</p></div>)}</section>)}
+                {currentStudy.magisterium && currentStudy.magisterium.length > 0 && <section className="fides-study-sources"><h2>Magistério da Igreja</h2>{currentStudy.magisterium.map((source: FidesStudySource) => <article className="fides-study-source-item" key={source.url}><h3>{source.title}</h3><strong>{source.reference}</strong><p>{source.note}</p><a href={source.url} target="_blank" rel="noreferrer">Consultar o documento <ArrowUpRightIcon /></a></article>)}</section>}
+                {currentStudy.tradition && currentStudy.tradition.length > 0 && <section className="fides-study-sources"><h2>Padres e tradição da Igreja</h2>{currentStudy.tradition.map((source: FidesStudySource) => <article className="fides-study-source-item" key={source.url}><h3>{source.author}{source.work ? " — " + source.work : ""}</h3><strong>{source.reference}</strong>{source.quotation && <blockquote>{source.quotation}</blockquote>}<p>{source.note}</p><a href={source.url} target="_blank" rel="noreferrer">Ler a obra <ArrowUpRightIcon /></a></article>)}</section>}
                 {currentStudy.video && <section className="fides-study-video">
-                  <span className="fides-overline">VÍDEO PARA APROFUNDAR · CONTEÚDO EXTERNO</span>
                   <h2>{currentStudy.video.title}</h2>
                   <p>{currentStudy.video.source}. {currentStudy.video.note}</p>
                   <div className="fides-video-frame"><iframe src={"https://www.youtube-nocookie.com/embed/" + currentStudy.video.id + "?rel=0"} title={currentStudy.video.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div>
-                  <small>O player exige conexão com a internet; o texto deste estudo continua disponível offline.</small>
-                  <a href={"https://www.youtube.com/watch?v=" + currentStudy.video.id} target="_blank" rel="noreferrer">Abrir o vídeo no YouTube <ArrowUpRightIcon /></a>
+                  <a href={"https://www.youtube.com/watch?v=" + currentStudy.video.id} target="_blank" rel="noreferrer">Abrir no YouTube <ArrowUpRightIcon /></a>
                 </section>}
-                <div className="fides-source"><span>FONTE PARA CONSULTA</span><p>Este verbete é uma síntese editorial de formação bíblica. Consulte a fonte indicada e confira as referências nas Escrituras e nos documentos da Igreja.</p><a href={currentStudy.source} target="_blank" rel="noreferrer">{currentStudy.sourceLabel ?? "Consultar a fonte de referência"} <ArrowUpRightIcon /></a></div>
               </div>
             </article>
           )}
@@ -964,7 +954,7 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
                 : <FidesPrayerText prayer={currentPrayer} />}
               {currentPrayer.note && currentPrayer.id !== "examination-of-conscience" && <p className="fides-prayer-note">{currentPrayer.note}</p>}
               {currentPrayer.source && <a className="fides-prayer-source" href={currentPrayer.source} target="_blank" rel="noreferrer">Consultar fonte: {currentPrayer.sourceLabel ?? "texto de referência"} <ArrowUpRightIcon /></a>}
-              <div className="fides-prayer-invitation"><Cross size={19} /><p>Reze com atenção, fé e recolhimento. Não tenha pressa: este é um momento de encontro com Deus.</p></div>
+              
             </article>
           )}
 
@@ -1005,7 +995,7 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
 
           {!reading && area === "study" && (
             <section className="fides-library">
-              <div className="fides-page-intro"><span className="fides-overline">VOCABULÁRIO BÍBLICO · FORMAÇÃO NA FÉ</span><h1>Biblioteca.</h1><p>Temas fundamentais da história da salvação, explicados primeiro no Antigo Testamento e depois no Novo, com referências bíblicas para continuar a leitura.</p></div>
+              
               <div className="fides-library-tools"><FidesSearchField value={search} onChange={setSearch} placeholder="Buscar um tema: Aliança, Fé, Cristo, Ressurreição…" /></div>
               <div className="fides-study-list">{visibleStudies.map((study, index) => <article className="fides-study-row" key={study.id}><span className="fides-study-row-index">{String(index + 1).padStart(2, "0")}</span><div className="fides-study-row-main"><span>{study.category}</span><h2>{study.title}</h2><p>{study.summary}</p><small>{renderStudyBody(study.reference, openBibleReference)}</small></div><div className="fides-study-row-actions"><button className={progress.favorites.includes("study:" + study.id) ? "is-saved" : ""} onClick={() => toggleFavorite("study:" + study.id)} aria-label={progress.favorites.includes("study:" + study.id) ? "Remover dos salvos" : "Salvar " + study.title} title={progress.favorites.includes("study:" + study.id) ? "Remover dos salvos" : "Salvar leitura"}>{progress.favorites.includes("study:" + study.id) ? <BookmarkCheck size={17} /> : <Bookmark size={17} />}</button><button onClick={() => setReading({ kind: "study", id: study.id })} aria-label={"Abrir " + study.title} title="Abrir leitura"><ArrowRight size={19} /></button></div></article>)}</div>
               {visibleStudies.length === 0 && <p className="fides-empty">Nenhum estudo encontrado com esses filtros.</p>}
@@ -1018,7 +1008,7 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
 
           {!reading && area === "prayers" && (
             <section className="fides-library">
-              <div className="fides-page-intro fides-prayers-intro"><span className="fides-overline">UM TEMPO COM DEUS</span><h1>Aprender a rezar.</h1><p>Orações tradicionais da Igreja para acompanhar sua vida espiritual.</p></div>
+              
               <div className="fides-library-tools"><FidesSearchField value={search} onChange={setSearch} placeholder="Buscar uma oração…" /><div className="fides-filter-row">{PRAYER_CATEGORIES.map((category) => <button key={category} className={prayerCategory === category ? "is-selected" : ""} onClick={() => setPrayerCategory(category)}>{category}</button>)}</div></div>
               <div className="fides-prayer-list">{visiblePrayers.map((prayer) => <button className="fides-prayer-row" key={prayer.id} onClick={() => setReading({ kind: "prayer", id: prayer.id })}><span className="fides-prayer-row-icon"><MoonStar size={19} /></span><span className="fides-prayer-row-main"><small>{prayer.category}</small><strong>{prayer.title}</strong><span>{prayer.summary}</span></span><span className="fides-prayer-row-end">{progress.favorites.includes("prayer:" + prayer.id) && <BookmarkCheck size={16} />}<ChevronRight size={18} /></span></button>)}</div>
               {visiblePrayers.length === 0 && <p className="fides-empty">Nenhuma oração encontrada com esses filtros.</p>}
@@ -1027,7 +1017,7 @@ function FidesWorkspace({ session, onSignOut }: { session: Session; onSignOut: (
 
           {!reading && area === "journey" && (
             <section className="fides-saved">
-              <div className="fides-page-intro"><span className="fides-overline">SEU ACERVO PESSOAL</span><h1>Leituras salvas.</h1><p>Reúna aqui os textos, temas e orações que deseja consultar novamente.</p></div>
+              
               <div className="fides-saved-list">
                 {progress.favorites.length === 0
                   ? <div className="fides-saved-empty"><Bookmark size={22} /><p>Ao salvar uma leitura ou oração, ela aparecerá aqui para você voltar a ela quando desejar.</p></div>
