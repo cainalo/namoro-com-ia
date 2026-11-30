@@ -1779,3 +1779,122 @@
   .fides-celebration-chants,
   .fides-saved-celebration-grid { grid-template-columns: 1fr; }
 }
+
+
+/* Rosary mode hides the normal navigation: one focused, full-page prayer. */
+.fides-app-rosary {
+  grid-template-columns: minmax(0,1fr);
+}
+.fides-app-rosary .fides-sidebar,
+.fides-app-rosary .fides-topbar,
+.fides-app-rosary .fides-bottom-nav,
+.fides-app-rosary .fides-footer {
+  display: none !important;
+}
+.fides-app-rosary .fides-main-shell {
+  min-height: 100dvh;
+}
+.fides-app-rosary .fides-content {
+  width: min(100%,1100px);
+  max-width: 1100px;
+  padding: clamp(12px,3vw,28px);
+}
+.fides-app-rosary .fides-rosary-page {
+  min-height: calc(100dvh - 56px);
+}
+
+/* Historical commentary loaded from the public Logia archive. */
+.fides-bible-historical {
+  margin-top: 18px;
+  border-top: 1px solid #e7dfd2;
+  padding-top: 16px;
+}
+.fides-bible-source-count {
+  color: #9a8055;
+  font-size: 9px;
+  font-weight: 800;
+}
+.fides-bible-historical-intro {
+  max-width: 740px;
+  margin: 7px 0 12px;
+  color: #7b7c70;
+  font-size: 10px;
+  line-height: 1.7;
+  text-align: justify;
+}
+.fides-bible-historical-excerpt {
+  border-top: 1px solid #e7dfd2;
+  padding: 13px 0 9px;
+}
+.fides-bible-historical-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fides-bible-historical-meta strong {
+  color: #38523c;
+  font: 500 14px "Fraunces",Georgia,serif;
+}
+.fides-bible-historical-meta span {
+  color: #9a8055;
+  font-size: 9px;
+}
+.fides-bible-historical-excerpt h5 {
+  margin: 6px 0 3px;
+  color: #5d6758;
+  font: 500 13px "Fraunces",Georgia,serif;
+}
+.fides-bible-historical-excerpt > small {
+  color: #999183;
+  font-size: 9px;
+}
+.fides-bible-historical-excerpt p {
+  margin: 8px 0;
+  color: #515d50;
+  font: 400 13px/1.75 "Fraunces",Georgia,serif;
+  text-align: justify;
+}
+.fides-bible-historical-excerpt a,
+.fides-bible-crossref-source a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #956c49;
+  font-size: 10px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.fides-bible-crossref-source {
+  display: grid;
+  gap: 6px;
+  margin-top: 15px;
+  border-top: 1px solid #e7dfd2;
+  padding-top: 14px;
+}
+.fides-bible-crossref-source > strong {
+  color: #566a50;
+  font-size: 10px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.fides-bible-crossref-source p {
+  margin: 0;
+  color: #77796e;
+  font-size: 10px;
+  line-height: 1.6;
+  text-align: justify;
+}
+@media(max-width:700px) {
+  .fides-app-rosary .fides-content {
+    padding: 10px 13px 22px;
+  }
+  .fides-app-rosary .fides-rosary-page {
+    min-height: calc(100dvh - 32px);
+  }
+  .fides-bible-historical-meta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+  }
+}
