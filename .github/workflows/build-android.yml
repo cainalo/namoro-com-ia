@@ -186,7 +186,7 @@ jobs:
           body: |
             APK Android do Fides et Oratio, aplicativo individual de formação católica e oração, construído com Capacitor.
 
-            - Pacote Android: com.morados.app.capacitor
+            - Pacote Android: br.com.fidesetoratio.app
             - Interface e assets web empacotados dentro do APK.
             - Autenticação individual por e-mail e senha com Supabase Auth.
             - Navegação principal: Hoje, Estudar, Rezar e Jornada.

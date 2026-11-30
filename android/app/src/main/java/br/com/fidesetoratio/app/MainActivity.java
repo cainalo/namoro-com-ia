@@ -1,4 +1,4 @@
-package com.morados.app.capacitor;
+package br.com.fidesetoratio.app;
 
 import android.os.Bundle;
 
