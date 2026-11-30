@@ -152,16 +152,18 @@ function vulgatePsalmNumber(hebrewNumber: number, verse: number) {
 function normalizeThemeWord(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
 }
+const BIBLE_THEME_BY_TERM = new Map<string, string>();
+BIBLE_THEME_TERMS.forEach((theme) => theme.terms.forEach((term) => {
+  BIBLE_THEME_BY_TERM.set(normalizeThemeWord(term), theme.id);
+}));
 function renderBibleVerseText(text: string, onOpenStudy: (id: string) => void) {
-  const lookup = new Map<string, string>();
-  BIBLE_THEME_TERMS.forEach((theme) => theme.terms.forEach((term) => lookup.set(normalizeThemeWord(term), theme.id)));
   const result: (string | JSX.Element)[] = [];
   const wordPattern = /[\p{L}\p{M}]+/gu;
   let cursor = 0;
   let match: RegExpExecArray | null;
   while ((match = wordPattern.exec(text)) !== null) {
     if (match.index > cursor) result.push(text.slice(cursor, match.index));
-    const topicId = lookup.get(normalizeThemeWord(match[0]));
+    const topicId = BIBLE_THEME_BY_TERM.get(normalizeThemeWord(match[0]));
     if (topicId) result.push(<button type="button" key={match.index} className="fides-bible-theme-link" onClick={() => onOpenStudy(topicId)} title="Abrir o tema na Biblioteca">{match[0]}</button>);
     else result.push(match[0]);
     cursor = match.index + match[0].length;
