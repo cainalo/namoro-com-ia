@@ -8,13 +8,13 @@ type LiturgicalDay = {
   date: string;
   season: { code: string; name: { "pt-BR": string }; week: number | null };
   celebration: { title: { "pt-BR": string }; rank: { name: { "pt-BR": string } }; color: string };
-  alternatives: { title: { "pt-BR": string }; rank: { name: { "pt-BR": string } }[];
+  alternatives: { title: { "pt-BR": string }; rank: { name: { "pt-BR": string } } }[];
   status: { text: { "pt-BR": string }; rule?: { name: string; url: string } } | null;
   readings: LiturgicalReading[];
 };
 type LiturgicalYear = { form: string; calendar: string; year: number; days: LiturgicalDay[] };
 type PsalmVerse = { v: number; t: string };
-type PsalmBook = { chapters: Record<string, PsalmVerse[]> };
+type PsalmBook = { id: string; chapters: Record<string, PsalmVerse[]> };
 type BibleVolume = { books: PsalmBook[] };
 
 type Hour = {
@@ -164,7 +164,7 @@ export function FidesLiturgy({ onOpenBible }: { onOpenBible: (reference: string)
         return await response.json() as BibleVolume;
       })
       .then((data) => {
-        if (active) setPsalmBook(data.books.find((book) => "chapters" in book) ?? null);
+        if (active) setPsalmBook(data.books.find((book) => book.id === "PSA") ?? null);
       })
       .catch((error: unknown) => { if (active) setPsalmError(error instanceof Error ? error.message : "Não foi possível abrir os salmos."); });
     return () => { active = false; };
