@@ -84,15 +84,6 @@ jobs:
       - name: Install application dependencies
         run: bun install
 
-      - name: Apply the upstream Capacitor SystemBars keyboard-insets fix
-        run: python3 scripts/patch-capacitor-systembars.py
-
-      - name: Confirm the SystemBars keyboard-insets fix is applied
-        run: |
-          SYSTEM_BARS="node_modules/@capacitor/android/capacitor/src/main/java/com/getcapacitor/plugin/SystemBars.java"
-          test -f "$SYSTEM_BARS"
-          grep -q "keyboardOverlaysWebView" "$SYSTEM_BARS"
-
       - name: Build the web interface into local Android assets
         run: bun run build:android-web
 
@@ -191,7 +182,7 @@ jobs:
             - Autenticação individual por e-mail e senha com Supabase Auth.
             - Navegação principal: Hoje, Estudar, Rezar e Jornada.
             - SystemBars do Capacitor inicia oculto, usa insets nativos e revela as barras temporariamente por gesto do sistema.
-            - Campos HTML usam a correção upstream do Capacitor (PR #8619), aplicada ao código travado no lockfile; adjustNothing evita o redimensionamento duplo da WebView e o foco rola o campo acima do teclado.
+            - Campos de texto usam o redimensionamento nativo adjustResize; o Android e o SystemBars adaptam a área da WebView ao teclado, sem reposicionamento manual por JavaScript.
             - O progresso e os favoritos são vinculados ao usuário autenticado e mantidos localmente para contingência offline.
             - Autenticação e sincronização do progresso usam os serviços online do Fides et Oratio.
           files: |
