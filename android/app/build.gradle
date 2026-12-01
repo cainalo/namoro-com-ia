@@ -4,7 +4,7 @@ android {
     namespace = "br.com.fidesetoratio.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "br.com.fidesetoratio.app"
+        applicationId "com.morados.app.capacitor"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 268

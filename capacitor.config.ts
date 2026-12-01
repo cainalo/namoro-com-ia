@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
-  appId: "br.com.fidesetoratio.app",
+  appId: "com.morados.app.capacitor",
   appName: "Fides et Oratio",
   webDir: "dist-native",
   backgroundColor: "#F4EFE4",
