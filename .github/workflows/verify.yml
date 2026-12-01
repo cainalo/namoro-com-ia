@@ -27,6 +27,17 @@ jobs:
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
 
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platforms;android-36 build-tools;36.0.0 platform-tools"
+
       - name: Install locked dependencies
         run: bun install --no-save
 
@@ -36,8 +47,12 @@ jobs:
       - name: Build application for the existing Lovable target
         run: bun run build
 
-      - name: Build locally bundled Capacitor web assets
-        run: bun run build:android-web
+      - name: Compile the Android Capacitor application
+        run: |
+          bun run cap:sync
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug --no-daemon
 
       - name: Build application for Netlify
         run: bun run build
