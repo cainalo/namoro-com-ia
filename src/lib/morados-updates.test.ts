@@ -39,6 +39,11 @@ describe("findLatestMoradosUpdate", () => {
     expect(findLatestMoradosUpdate([release("morados-capacitor-380")], 380)).toBeNull();
   });
 
+  it("rejects APKs hosted outside the exact Morados release asset", () => {
+    const item = release("morados-capacitor-381");
+    if (item.assets?.[0]) item.assets[0].browser_download_url = "https://example.com/Morados-Android.apk";
+    expect(findLatestMoradosUpdate([item], 380)).toBeNull();
+  });
   it("rejects a release without an APK digest", () => {
     const item = release("morados-capacitor-381");
     if (item.assets?.[0]) item.assets[0].digest = null;
