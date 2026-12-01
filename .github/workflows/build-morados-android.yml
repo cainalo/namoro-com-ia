@@ -1,0 +1,197 @@
+name: Build Morados Capacitor Android APK
+
+on:
+  push:
+    branches: [prod]
+    paths:
+      - "src/**"
+      - "public/**"
+      - "android/**"
+      - "index.html"
+      - "native.html"
+      - "capacitor.config.ts"
+      - "vite.native.config.ts"
+      - "package.json"
+      - "bun.lock"
+      - "scripts/**"
+  workflow_dispatch:
+    inputs:
+      source_branch:
+        description: Branch do Morados a compilar
+        required: true
+        type: choice
+        default: prod
+        options: [prod]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: morados-capacitor-android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-android:
+    name: Build Morados from prod
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TARGET_BRANCH: ${{ github.event_name == 'workflow_dispatch' && inputs.source_branch || github.ref_name }}
+    steps:
+      - name: Check out Morados source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.source_branch || github.ref_name }}
+          fetch-depth: 0
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platforms;android-36 build-tools;36.0.0 platform-tools"
+
+      # Reuse the original certificate. Never generate a replacement key in CI.
+      - name: Restore the established Morados signing key
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: morados-capacitor-debug-keystore-v1
+
+      - name: Validate the established signing key and app identity
+        run: |
+          if [ ! -s "$HOME/.android/debug.keystore" ]; then
+            echo "::error::A chave de assinatura original do Morados não foi recuperada. A compilação foi interrompida para não publicar um APK incompatível."
+            exit 1
+          fi
+          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
+          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -v | grep "SHA256:"
+          grep -Fq 'appId: "com.morados.app.capacitor"' capacitor.config.ts
+          grep -Fq 'applicationId "com.morados.app.capacitor"' android/app/build.gradle
+
+      - name: Install application dependencies
+        run: bun install
+
+      - name: Embed the Morados release channel and build ID
+        run: |
+          mkdir -p public
+          printf '{"channel":"morados","version":"1.4.5","build":%s}\n' "$GITHUB_RUN_ID" > public/app-build.json
+
+      - name: Apply Capacitor SystemBars keyboard-insets fix
+        run: python3 scripts/patch-capacitor-systembars.py
+
+      - name: Confirm the SystemBars fix
+        run: |
+          SYSTEM_BARS="node_modules/@capacitor/android/capacitor/src/main/java/com/getcapacitor/plugin/SystemBars.java"
+          test -f "$SYSTEM_BARS"
+          grep -q "keyboardOverlaysWebView" "$SYSTEM_BARS"
+
+      - name: Build local Android web assets
+        run: bun run build:android-web
+
+      - name: Generate Capacitor Android platform when needed
+        run: |
+          if [ ! -f android/capacitor.settings.gradle ]; then
+            rm -rf android
+            bunx cap add android
+          fi
+
+      - name: Sync web assets and native plugins
+        run: bunx cap sync android
+
+      - name: Set monotonic Android version
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          import re
+          path = Path("android/app/build.gradle")
+          content = path.read_text()
+          match = re.search(r"(?m)^\s*versionCode\s*=?\s*(\d+)", content)
+          if not match:
+              raise SystemExit("Não foi possível localizar versionCode no Gradle.")
+          run_number = int(os.environ["GITHUB_RUN_NUMBER"])
+          next_code = max(int(match.group(1)) + 1, 270 + run_number)
+          content, code_count = re.subn(r"(?m)^(\s*versionCode)\s*=?\s*\d+", lambda item: f"{item.group(1)} {next_code}", content, count=1)
+          content, name_count = re.subn(r'(?m)^(\s*versionName)\s*=?\s*"[^"]+"', r'\1 "1.4.5"', content, count=1)
+          content = re.sub(r"(?m)^(\s*targetSdk(?:Version)?)\s*=?\s*\d+", r"\1 36", content)
+          if code_count != 1 or name_count != 1:
+              raise SystemExit("Não foi possível atualizar versionCode/versionName no Gradle.")
+          path.write_text(content)
+          print(f"Morados versionName=1.4.5 versionCode={next_code}")
+          PY
+
+      - name: Build Android APK
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Verify APK package identity
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          ACTUAL="$ANDROID_HOME/build-tools/36.0.0/aapt dump badging "$APK" | awk -F"'" '/^package: name=/{print $2; exit}'"
+          echo "applicationId do APK: $ACTUAL"
+          if [ "$ACTUAL" != "com.morados.app.capacitor" ]; then
+            echo "::error::O APK não pertence ao pacote Morados; publicação cancelada."
+            exit 1
+          fi
+
+      - name: Verify APK signing certificate
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          EXPECTED="$(keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -v | awk '/SHA256:/{print $2; exit}' | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          ACTUAL="$("$APKSIGNER" verify --print-certs "$APK" | awk -F': ' '/Signer #1 certificate SHA-256 digest:/{print $2; exit}' | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          echo "Fingerprint esperada: $EXPECTED"
+          echo "Fingerprint do APK:  $ACTUAL"
+          if [ -z "$EXPECTED" ] || [ -z "$ACTUAL" ] || [ "$EXPECTED" != "$ACTUAL" ]; then
+            echo "::error::O APK não usa a chave original do Morados; publicação cancelada."
+            exit 1
+          fi
+
+      - name: Prepare Morados release assets
+        run: |
+          mkdir -p release
+          cp android/app/build/outputs/apk/debug/app-debug.apk release/Morados-Android.apk
+          sha256sum release/Morados-Android.apk | tee release/Morados-Android.apk.sha256
+
+      - name: Upload APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Morados-Capacitor-Android-APK
+          path: |
+            release/Morados-Android.apk
+            release/Morados-Android.apk.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish Morados-only release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: morados-capacitor-${{ github.run_id }}
+          target_commitish: ${{ env.TARGET_BRANCH }}
+          name: Morados Android nativo 1.4.5 — build ${{ github.run_number }}
+          body: |
+            APK Android nativo do Morados.
+
+            - Canal: Morados (não Fides et Oratio).
+            - Pacote Android: com.morados.app.capacitor.
+            - Build ID: ${{ github.run_id }}.
+            - VersionCode monotônico, validado antes da publicação.
+            - O certificado é comparado ao keystore persistente; a publicação é bloqueada se divergir.
+            - O SHA-256 do APK é anexado para conferência antes da instalação.
+          files: |
+            release/Morados-Android.apk
+            release/Morados-Android.apk.sha256
+          make_latest: false
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
