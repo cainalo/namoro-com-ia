@@ -1,0 +1,60 @@
+.morados-update-notice {
+  position: relative;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 28px;
+  align-items: start;
+  gap: 12px;
+  width: min(100% - 28px, 760px);
+  margin: 14px auto 6px;
+  padding: 15px 14px;
+  border: 1px solid color-mix(in srgb, var(--color-foreground, #26352b) 14%, transparent);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--color-card, #fffdf7) 96%, #d9dfcc);
+  color: var(--color-foreground, #26352b);
+  box-shadow: 0 8px 24px -20px rgb(30 45 35 / 28%);
+}
+
+.morados-update-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: #e9e4d5;
+  color: #5b6744;
+}
+
+.morados-update-copy { min-width: 0; display: grid; gap: 6px; }
+.morados-update-eyebrow { font-size: 10px; font-weight: 800; letter-spacing: .17em; color: #68734f; }
+.morados-update-copy strong { font-family: var(--font-display, Georgia, serif); font-size: 17px; line-height: 1.25; }
+.morados-update-copy p { margin: 0; color: color-mix(in srgb, currentColor 72%, transparent); font-size: 13px; line-height: 1.45; }
+.morados-update-copy small { color: #7a4b2b; font-size: 12px; line-height: 1.4; }
+.morados-update-copy button {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 5px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #234a3d;
+  color: #fffdf7;
+  font-size: 13px;
+  font-weight: 700;
+}
+.morados-update-copy button:disabled { opacity: .62; cursor: wait; }
+.morados-update-dismiss {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+}
+@media (max-width: 420px) {
+  .morados-update-notice { width: calc(100% - 20px); padding: 13px 11px; gap: 9px; }
+  .morados-update-copy strong { font-size: 16px; }
+}

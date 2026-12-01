@@ -70,9 +70,11 @@ A função gera usuário e senha temporários HMAC-SHA1 com validade de 12 horas
 
 ## Android
 
-O APK é gerado pelo workflow [Build Morados Capacitor Android APK](.github/workflows/build-android.yml), acionado por alterações relevantes na branch principal. O workflow constrói os assets web locais, sincroniza o Capacitor, compila e verifica a assinatura do APK antes de publicar a release.
+O APK do Morados é compilado a partir da branch `prod` pelo workflow dedicado [Build Morados Capacitor Android APK](https://github.com/cainalo/namoro-com-ia/actions/workflows/build-morados-android.yml). A definição do workflow fica na branch padrão apenas para permitir que o GitHub Actions observe os pushes em `prod`; o checkout e o build usam o código de `prod`.
 
-As releases Android ficam em [GitHub Releases](https://github.com/cainalo/namoro-com-ia/releases).
+O pacote Android permanece `com.morados.app.capacitor`. O workflow recupera a chave de assinatura persistente e compara o fingerprint do APK antes de publicar. Se a chave original não estiver disponível ou o certificado divergir, a publicação é interrompida em vez de gerar uma atualização incompatível.
+
+O aviso de atualização dentro do app consulta exclusivamente releases `morados-capacitor-*`, baixa `Morados-Android.apk` e valida o SHA-256 antes de abrir o instalador do Android. Releases do Fides et Oratio são ignoradas. As releases ficam em [GitHub Releases](https://github.com/cainalo/namoro-com-ia/releases).
 
 ## Arquitetura
 

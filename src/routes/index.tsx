@@ -37,6 +37,7 @@ import { listCouplePlanEvents, type CouplePlanEvent } from "@/lib/couple-plan-ev
 import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
 import { MoradosMark } from "@/components/MoradosMark";
 import { InlineMenu } from "@/components/InlineMenu";
+import { MoradosUpdateNotice } from "@/components/MoradosUpdateNotice";
 
 type SectionId = "home" | "messages" | "memories" | "organize" | "universe" | "games" | "profile" | "create-post";
 
@@ -345,6 +346,7 @@ function Index() {
           )}
 
           <PairingStatusBanner userId={session.user.id} />
+          {activeSection !== "messages" && activeSection !== "create-post" && <MoradosUpdateNotice />}
 
           <main className={activeSection === "messages" ? "app-main app-main-conversation" : activeSection === "create-post" ? "app-main app-main-post-composer" : "app-main"}>
             {activeSection === "messages" ? (
