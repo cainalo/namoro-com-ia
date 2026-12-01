@@ -1,6 +1,6 @@
 # Roadmap — Fides et Oratio
 
-Atualizado em 30 de novembro de 2026.
+Atualizado em 1º de dezembro de 2026.
 
 ## Produto
 
@@ -23,14 +23,15 @@ Atualizado em 30 de novembro de 2026.
 - [x] Executar `bun run test` — GitHub Actions, PR #49.
 - [x] Executar `bun run build` — GitHub Actions, PR #49.
 - [x] Executar `bun run build:android-web` — GitHub Actions, PR #49.
-- [ ] Executar `bun run cap:sync` e validar o APK Android nativo.
+- [x] Executar `bun run cap:sync` e validar o APK Android nativo — workflow 46642308154, build 436.
 - [ ] Validar cadastro individual, confirmação de e-mail, login e recuperação de senha no Supabase.
-- [ ] Confirmar o deploy da migration `20261130120000_create_fides_user_progress.sql` na branch `prod` (workflow Supabase).
+- [ ] Confirmar o deploy da migration `20261130120000_create_fides_user_progress.sql` na branch `prod` (workflow Supabase). A execução 46446802595 falhou em `supabase db push` porque o runner não alcança o banco por IPv6; é necessário configurar a URL de conexão pooler IPv4 no fluxo de deploy.
 - [ ] Testar isolamento RLS com dois usuários independentes.
 - [ ] Testar sincronização do progresso em dois dispositivos e fallback offline.
 - [ ] Revisar as fórmulas de oração e as referências doutrinais antes de ampliar a biblioteca.
 - [ ] Validar navegação, contraste, leitura e teclado em Android físico e navegador.
-- [ ] Atualizar o APK e confirmar assinatura e compatibilidade com instalações existentes.
+- [x] Gerar APK 2.0.0 build 436; o CI confirmou `applicationId` `com.morados.app.capacitor`, certificado persistente e SHA-256 do artefato.
+- [ ] Instalar o build 436 sobre a instalação anterior em um Android físico e confirmar a atualização sem desinstalar.
 
 ## Próximos conteúdos
 
