@@ -51,7 +51,7 @@ class _FidesLiturgyScreenState extends State<FidesLiturgyScreen> {
           _date.day.toString().padLeft(2, '0');
       for (final item in (calendar['days'] as List? ?? const []).whereType<Map>()) {
         if (item['date'] == key) {
-          day = item;
+          day = Map<String, dynamic>.from(item);
           break;
         }
       }
