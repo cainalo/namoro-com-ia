@@ -1,6 +1,6 @@
 # Roadmap do Morados
 
-Atualizado em 29 de novembro de 2026. A auditoria e a direção inicial da transformação estão em [docs/TRANSFORMACAO_MORADOS.md](docs/TRANSFORMACAO_MORADOS.md).
+Atualizado em 1º de dezembro de 2026. A auditoria e a direção inicial da transformação estão em [docs/TRANSFORMACAO_MORADOS.md](docs/TRANSFORMACAO_MORADOS.md).
 
 ## Transformação do produto
 
@@ -28,6 +28,12 @@ Atualizado em 29 de novembro de 2026. A auditoria e a direção inicial da trans
 - [ ] Executar playtest manual das três modalidades do Desafio do dia em dois aparelhos e avaliar clareza das instruções e ritmo das missões.
 
 ## Confiabilidade e funcionalidades
+
+- [x] Criar um atualizador Android nativo exclusivo do canal Morados, com SHA-256 antes da instalação e filtro que ignora releases do Fides et Oratio.
+- [x] Separar a lógica de seleção de releases e cobrir com testes a distinção entre canais Morados/Fides.
+- [x] Preservar o `applicationId` Android `com.morados.app.capacitor` e exigir a chave de assinatura persistente no workflow dedicado.
+- [ ] Executar o workflow dedicado a partir de `prod`, confirmar a recuperação da chave original e revisar a release gerada.
+- [ ] Instalar a nova build sobre a instalação existente em aparelho físico e confirmar a atualização sem desinstalar.
 
 - [ ] Verificar a aplicação da migration `20261114000000` no Supabase e validar as RPCs relacionadas.
 - [ ] Validar cadastro, pareamento e recuperação de estado com duas contas.
