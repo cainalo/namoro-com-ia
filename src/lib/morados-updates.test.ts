@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { findLatestMoradosUpdate } from "./morados-updates";
+import { findLatestMoradosUpdate, type MoradosRelease } from "./morados-updates";
 
 const digest = "a".repeat(64);
-const release = (tag: string, options: { draft?: boolean; prerelease?: boolean; name?: string; sha?: string } = {}) => ({
+const release = (tag: string, options: { draft?: boolean; prerelease?: boolean; name?: string; sha?: string } = {}): MoradosRelease => ({
   tag_name: tag,
   name: options.name ?? tag,
   draft: options.draft ?? false,
@@ -41,7 +41,7 @@ describe("findLatestMoradosUpdate", () => {
 
   it("rejects a release without an APK digest", () => {
     const item = release("morados-capacitor-381");
-    item.assets[0].digest = null;
+    if (item.assets?.[0]) item.assets[0].digest = null;
     expect(findLatestMoradosUpdate([item], 380)).toBeNull();
   });
 });
