@@ -108,20 +108,20 @@ jobs:
           import re
           path = Path("android/app/build.gradle")
           content = path.read_text()
-          content, app_count = re.subn(
-              r'(?m)^(\\s*applicationId)\\s+"[^"]+"',
-              r'\\1 "com.morados.app.capacitor"',
-              content,
-              count=1,
+          content = content.replace(
+              'applicationId "br.com.fidesetoratio.app"',
+              'applicationId "com.morados.app.capacitor"',
+              1,
           )
-          content, namespace_count = re.subn(
-              r'(?m)^(\\s*namespace)\\s*=\\s*"[^"]+"',
-              r'\\1 = "br.com.fidesetoratio.app"',
-              content,
-              count=1,
+          content = content.replace(
+              'namespace = "com.morados.app.capacitor"',
+              'namespace = "br.com.fidesetoratio.app"',
+              1,
           )
-          if app_count != 1 or namespace_count != 1:
-              raise SystemExit("Não foi possível preservar applicationId e namespace Android.")
+          if 'applicationId "com.morados.app.capacitor"' not in content:
+              raise SystemExit("O applicationId Android existente não foi preservado.")
+          if 'namespace = "br.com.fidesetoratio.app"' not in content:
+              raise SystemExit("O namespace Java do projeto Fides et Oratio foi alterado.")
           path.write_text(content)
           print("applicationId preservado: com.morados.app.capacitor")
           print("namespace Java preservado: br.com.fidesetoratio.app")
