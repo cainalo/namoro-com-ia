@@ -14,6 +14,19 @@ on:
       - "package.json"
       - "bun.lock"
       - "scripts/**"
+  pull_request:
+    branches: [prod]
+    paths:
+      - "src/**"
+      - "public/**"
+      - "android/**"
+      - "index.html"
+      - "native.html"
+      - "capacitor.config.ts"
+      - "vite.native.config.ts"
+      - "package.json"
+      - "bun.lock"
+      - "scripts/**"
   workflow_dispatch:
     inputs:
       source_branch:
@@ -31,7 +44,53 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate-pr:
+    if: github.event_name == 'pull_request'
+    name: Test and compile the Morados PR
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out pull request merge
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platforms;android-36 build-tools;36.0.0 platform-tools"
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Apply Capacitor SystemBars keyboard-insets fix
+        run: python3 scripts/patch-capacitor-systembars.py
+
+      - name: Run automated tests
+        run: bun run test
+
+      - name: Run lint
+        run: bun run lint
+
+      - name: Build web app
+        run: bun run build
+
+      - name: Sync and compile Android debug APK
+        run: |
+          bun run cap:sync
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug --no-daemon
+
   build-android:
+    if: github.event_name != 'pull_request'
     name: Build Morados from prod
     runs-on: ubuntu-latest
     timeout-minutes: 45
