@@ -62,3 +62,7 @@ O workflow verifica o certificado persistente já configurado no repositório. P
 ## Identidade institucional
 
 O projeto usa a imagem positiva do logotipo publicada pela CCS. A publicação oficial, o nome e a distribuição do aplicativo devem ser validados pela UFSCar, pela área de TI e pela CCS antes de uso institucional.
+
+---
+
+Status: base inicial reconstruída; integração com sistemas institucionais não configurada.
