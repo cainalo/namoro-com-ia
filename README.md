@@ -75,3 +75,5 @@ flutter build web --release
 ```
 
 A versão Android é gerada pelo GitHub Actions. A integração de dados individuais com o SIGA depende de autorização e documentação técnica da Universidade.
+
+Build do protótipo: Android APK e Web são produzidos pelo workflow do GitHub Actions na branch `main`.
