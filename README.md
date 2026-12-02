@@ -53,3 +53,5 @@ flutter test
 flutter build apk --release
 flutter build web --release
 ```
+
+Grade semanal: 24 horas em 12 blocos de duas horas; intervalos não utilizados estão marcados como livres.
