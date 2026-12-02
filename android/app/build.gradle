@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace "br.com.fidesetoratio"
+    namespace "br.com.ufscar.vidaacademica"
     compileSdk flutter.compileSdkVersion
     ndkVersion flutter.ndkVersion
 
@@ -19,8 +19,7 @@ android {
     }
 
     defaultConfig {
-        // Preserve the package identity of the previously installed Morados app.
-        applicationId "com.morados.app.capacitor"
+        applicationId "br.com.ufscar.vidaacademica"
         minSdk flutter.minSdkVersion
         targetSdk flutter.targetSdkVersion
         versionCode flutter.versionCode
@@ -28,7 +27,7 @@ android {
     }
 
     signingConfigs {
-        moradosPersistent {
+        ufscarPersistent {
             storeFile file("${System.getProperty('user.home')}/.android/debug.keystore")
             storePassword "android"
             keyAlias "androiddebugkey"
@@ -38,8 +37,7 @@ android {
 
     buildTypes {
         release {
-            // Reuse the persistent certificate from the previous Android workflow.
-            signingConfig signingConfigs.moradosPersistent
+            signingConfig signingConfigs.ufscarPersistent
             minifyEnabled false
             shrinkResources false
         }

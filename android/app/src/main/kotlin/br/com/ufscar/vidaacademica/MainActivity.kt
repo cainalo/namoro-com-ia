@@ -1,5 +1,4 @@
-
-package br.com.fidesetoratio
+package br.com.ufscar.vidaacademica
 
 import io.flutter.embedding.android.FlutterActivity
 

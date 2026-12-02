@@ -1,25 +1,21 @@
+# Roadmap
 
-# Fides et Oratio — roadmap
+## Implementado nesta base
+- [x] Reconstrução do projeto Flutter do zero.
+- [x] Navegação responsiva para Android e Web.
+- [x] Dados públicos do Bacharelado em Química — São Carlos.
+- [x] Segundo perfil curricular, códigos, créditos e pré-requisitos.
+- [x] Perfil local com armazenamento de RA e nome no dispositivo.
+- [x] Links para SIGA, ProGrad, matriz, catálogo e calendário.
+- [x] Estados vazios para notas, salas, turmas e horários individuais.
 
-## Base Flutter migration
-- [x] Native Flutter/Dart application structure
-- [x] Preserve original Fides studies, prayers, rosary mysteries and celebration catalog
-- [x] Preserve offline Catholic Bible (73 books) and study notes
-- [x] Preserve Brazilian liturgical calendars for 2026 and 2027
-- [x] Local progress and optional per-user Supabase synchronization
-- [x] Android and web build scaffolding
-
-## Product development
-- [ ] Validate all screens on small Android phones and tablets
-- [ ] Improve Bible search, verse selection, cross-references and reading history
-- [ ] Add daily prayer plans and reminders with explicit notification permission
-- [ ] Add richer spiritual reading plans and completion history
-- [ ] Expand catechesis theme by theme, preserving full treatment of Old and New Testament, Magisterium and patristic tradition
-- [ ] Add diocesan/local liturgical calendar overrides where reliable sources are available
-- [ ] Improve celebration planner export and sharing
-- [ ] Add automated tests for Bible reference resolution, liturgical dates and progress synchronization
-
-## Release quality
-- [ ] Configure production Supabase public credentials through secure build variables
-- [ ] Verify Android signing and release package identity
-- [ ] Run Flutter CI and install the generated APK on a physical Android device
+## Próximas etapas — exigem autorização e participação da UFSCar
+- [ ] Obter documentação técnica e credenciais de homologação para integração ao SIGA.
+- [ ] Definir autenticação institucional (SSO ou mecanismo aprovado).
+- [ ] Integrar vínculo entre RA, curso, currículo vigente e matrícula ativa.
+- [ ] Consultar inscrição em atividades, turmas, docentes, horários e salas.
+- [ ] Integrar notas, conceitos, frequência e histórico com autorização e auditoria.
+- [ ] Mapear prédios, laboratórios, salas e acessibilidade.
+- [ ] Implementar backend multiusuário com isolamento por identidade e políticas RLS.
+- [ ] Definir política de privacidade, retenção e resposta a incidentes.
+- [ ] Homologar a identidade visual e a distribuição do app com a CCS e a TI.
