@@ -41,6 +41,7 @@ android {
             // Reuse the persistent certificate from the previous Android workflow.
             signingConfig signingConfigs.moradosPersistent
             minifyEnabled false
+            shrinkResources false
         }
     }
 }
