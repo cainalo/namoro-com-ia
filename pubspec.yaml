@@ -2,7 +2,7 @@
 name: fides_et_oratio
 description: Aplicativo católico de formação, Bíblia, liturgia e oração.
 publish_to: "none"
-version: 1.0.0+1
+version: 2.0.0+270
 environment:
   sdk: ">=3.12.0 <4.0.0"
 dependencies:

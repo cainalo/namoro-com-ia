@@ -1,5 +1,4 @@
-
-name: Flutter CI
+name: Flutter CI and Android release
 
 on:
   push:
@@ -10,10 +9,10 @@ on:
       - main
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
-  group: flutter-ci-main
+  group: fides-flutter-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -40,13 +39,124 @@ jobs:
         run: flutter pub get
 
       - name: Analyze Dart code
-        run: flutter analyze
+        run: dart analyze
 
       - name: Run tests
         run: flutter test
 
-      - name: Build Android release APK
-        run: flutter build apk --release
-
       - name: Build Flutter web
         run: flutter build web --release
+
+  android-release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: quality-and-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Restore persistent Morados signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: morados-capacitor-debug-keystore-v1
+
+      - name: Verify persistent signing key
+        run: |
+          KEY="$HOME/.android/debug.keystore"
+          test -s "$KEY" || {
+            echo "::error::A chave persistente anterior não foi restaurada. Não será gerada uma chave substituta."
+            exit 1
+          }
+          ACTUAL="$(keytool -list -keystore "$KEY" -storepass android -alias androiddebugkey -v | awk '/SHA256:/{print $2; exit}' | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          EXPECTED="4c92246a384e38487c3e84fa4d439041864976f4baebcfcbdc3d1e5d26c1181d"
+          echo "Fingerprint da chave persistente: $ACTUAL"
+          test "$ACTUAL" = "$EXPECTED" || {
+            echo "::error::A chave restaurada não corresponde ao certificado já distribuído."
+            exit 1
+          }
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build signed Android APK
+        run: |
+          BUILD_NUMBER=$((269 + GITHUB_RUN_NUMBER))
+          echo "BUILD_NUMBER=$BUILD_NUMBER" >> "$GITHUB_ENV"
+          flutter build apk --release --build-number="$BUILD_NUMBER"
+
+      - name: Verify Android package identity
+        run: |
+          APK="build/app/outputs/flutter-apk/app-release.apk"
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          BUILD_TOOLS="$(find "$SDK/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          ACTUAL="$("$BUILD_TOOLS/aapt" dump badging "$APK" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p")"
+          echo "applicationId do APK: $ACTUAL"
+          test "$ACTUAL" = "com.morados.app.capacitor" || {
+            echo "::error::O APK não preservou o applicationId anterior."
+            exit 1
+          }
+
+      - name: Verify APK signing certificate
+        run: |
+          APK="build/app/outputs/flutter-apk/app-release.apk"
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          BUILD_TOOLS="$(find "$SDK/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          EXPECTED="4c92246a384e38487c3e84fa4d439041864976f4baebcfcbdc3d1e5d26c1181d"
+          ACTUAL="$("$BUILD_TOOLS/apksigner" verify --print-certs "$APK" | awk -F': ' '/Signer #1 certificate SHA-256 digest:/{print $2; exit}' | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          echo "Fingerprint do certificado do APK: $ACTUAL"
+          test "$ACTUAL" = "$EXPECTED" || {
+            echo "::error::O APK não foi assinado com a identidade persistente."
+            exit 1
+          }
+
+      - name: Prepare APK and checksum
+        run: |
+          mkdir -p release
+          cp build/app/outputs/flutter-apk/app-release.apk release/Fides-et-Oratio-Android.apk
+          sha256sum release/Fides-et-Oratio-Android.apk | tee release/Fides-et-Oratio-Android.apk.sha256
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Fides-et-Oratio-Android
+          path: |
+            release/Fides-et-Oratio-Android.apk
+            release/Fides-et-Oratio-Android.apk.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish Android release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: fides-et-oratio-flutter-${{ github.run_number }}
+          name: Fides et Oratio Android 2.0.0 — build ${{ env.BUILD_NUMBER }}
+          body: |
+            APK nativo Flutter do Fides et Oratio.
+
+            - applicationId: com.morados.app.capacitor (preservado para atualização da instalação anterior).
+            - versionName: 2.0.0.
+            - versionCode: ${{ env.BUILD_NUMBER }}.
+            - Assinatura: chave persistente anteriormente utilizada pelo aplicativo.
+            - Certificado SHA-256: 4c92246a384e38487c3e84fa4d439041864976f4baebcfcbdc3d1e5d26c1181d.
+            - Conteúdo bíblico, estudos, orações e calendário litúrgico empacotados para uso offline.
+          files: |
+            release/Fides-et-Oratio-Android.apk
+            release/Fides-et-Oratio-Android.apk.sha256
+          make_latest: true
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
