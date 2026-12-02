@@ -1,7 +1,7 @@
 name: ufscar_vida_academica
 description: Aplicativo de apoio à vida acadêmica dos estudantes da UFSCar.
 publish_to: "none"
-version: 1.0.0+2
+version: 1.0.0+3
 
 environment:
   sdk: ">=3.12.0 <4.0.0"

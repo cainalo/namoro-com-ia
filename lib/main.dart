@@ -367,7 +367,7 @@ class _StudentHomeState extends State<StudentHome> {
                 const SizedBox(height: 5),
                 const Text(courseName, style: TextStyle(color: Colors.white, fontSize: 27, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 9),
-                Text('2º perfil curricular • Integral • Presencial', style: TextStyle(color: Colors.white.withValues(alpha: .78), fontSize: 14)),
+                Text('2º semestre do curso • Perfil 02 • Integral • Presencial', style: TextStyle(color: Colors.white.withValues(alpha: .78), fontSize: 14)),
                 const SizedBox(height: 19),
                 Wrap(
                   spacing: 10,
@@ -505,18 +505,15 @@ class _StudentHomeState extends State<StudentHome> {
 
     return pageFrame(
       'Horários e salas',
-      'Grade semanal sugerida para o segundo perfil de Química.',
+      'Sua grade semanal proposta para o 2º semestre de Química.',
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           NoticeCard(
             icon: Icons.edit_calendar_rounded,
-            title: 'Grade demonstrativa • 24 horas por semana',
-            text: scheduleNotice +
-                ' As aulas práticas foram organizadas em blocos duplos de quatro horas. '
-                'As salas e laboratórios permanecem como “a confirmar”, pois precisam '
-                'ser verificados no sistema acadêmico.',
-            actionLabel: 'Conferir dados oficiais no SIGA',
+            title: 'Grade pessoal demonstrativa • 24 h de aula',
+            text: scheduleNotice,
+            actionLabel: 'Conferir turmas e salas no SIGA',
             onAction: () => openUrl(sigaUrl),
           ),
           const SizedBox(height: 14),
@@ -557,7 +554,7 @@ class _StudentHomeState extends State<StudentHome> {
                 SizedBox(height: 6),
                 Text(departmentAddress),
                 SizedBox(height: 8),
-                Text('Sala e laboratório: a confirmar na inscrição efetiva da atividade no SIGA.'),
+                Text('Os nomes de salas/laboratórios mostrados na grade são referências fictícias para prototipação. Consulte o SIGA para a localização oficial de cada turma.'),
               ],
             ),
           ),
@@ -576,15 +573,31 @@ class _StudentHomeState extends State<StudentHome> {
   Widget buildGrades() {
     return pageFrame(
       'Notas e frequência',
-      'Acompanhamento do desempenho nas atividades curriculares.',
+      'Exemplo de boletim parcial para demonstrar a experiência do aplicativo.',
       Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          EmptyAcademicState(
-            icon: Icons.assessment_outlined,
-            title: 'Nenhuma nota foi carregada',
-            text: 'Notas, conceitos e frequência são informações individuais, não publicadas na matriz curricular. Não serão preenchidas com valores fictícios.',
-            actionLabel: 'Consultar notas no SIGA',
+          NoticeCard(
+            icon: Icons.science_outlined,
+            title: 'Dados demonstrativos — não são notas oficiais',
+            text: 'As avaliações, médias e frequências abaixo foram inventadas para preencher o protótipo a seu pedido. Não foram consultadas no SIGA e não representam seu histórico escolar. Os valores reais só podem ser importados por integração autorizada.',
+            actionLabel: 'Consultar dados oficiais no SIGA',
             onAction: () => openUrl(sigaUrl),
+          ),
+          const SizedBox(height: 14),
+          ...demoGrades.map(
+            (grade) => Padding(
+              padding: const EdgeInsets.only(bottom: 11),
+              child: DemoGradeCard(grade: grade),
+            ),
+          ),
+          const SizedBox(height: 5),
+          const OverviewPanel(
+            title: 'Como ler este exemplo',
+            icon: Icons.info_outline_rounded,
+            child: Text(
+              'P1 e P2 são notas ilustrativas em escala de 0 a 10. A média parcial e o percentual de frequência também são fictícios. O aplicativo não calcula aprovação nem reprovação com base nesses dados.',
+            ),
           ),
           const SizedBox(height: 13),
           NoticeCard(
@@ -956,7 +969,7 @@ class ScheduleTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  free ? 'Sem aula • horário livre' : entry.courseName!,
+                  free ? 'Estudo independente • horário sem aula' : entry.courseName!,
                   style: TextStyle(
                     color: free ? muted : navy,
                     fontSize: 13,
@@ -965,15 +978,15 @@ class ScheduleTile extends StatelessWidget {
                 ),
                 if (!free) ...[
                   const SizedBox(height: 4),
-                  Text(
-                    entry.courseCode!,
-                    style: const TextStyle(color: muted, fontSize: 11),
-                  ),
+                  Text(entry.courseCode!, style: const TextStyle(color: muted, fontSize: 11)),
                   const SizedBox(height: 3),
-                  Text(
-                    entry.isDoubleLab ? 'Bloco duplo de laboratório • sala a confirmar' : 'Aula • sala a confirmar',
-                    style: const TextStyle(color: muted, fontSize: 11),
-                  ),
+                  Text(entry.location ?? 'Local demonstrativo — a confirmar', style: const TextStyle(color: muted, fontSize: 11)),
+                  const SizedBox(height: 2),
+                  const Text('Sala ilustrativa • confirmar no SIGA', style: TextStyle(color: muted, fontSize: 10)),
+                ],
+                if (free && entry.location != null) ...[
+                  const SizedBox(height: 3),
+                  Text(entry.location!, style: const TextStyle(color: muted, fontSize: 11)),
                 ],
               ],
             ),
@@ -987,15 +1000,80 @@ class ScheduleTile extends StatelessWidget {
               ),
               child: const Text(
                 'DUPLA',
-                style: TextStyle(
-                  color: orange,
-                  fontSize: 9,
-                  fontWeight: FontWeight.w900,
-                ),
+                style: TextStyle(color: orange, fontSize: 9, fontWeight: FontWeight.w900),
               ),
             ),
         ],
       ),
+    );
+  }
+}
+
+class DemoGradeCard extends StatelessWidget {
+  const DemoGradeCard({super.key, required this.grade});
+
+  final DemoGrade grade;
+
+  String formatGrade(double value) => value.toStringAsFixed(1).replaceAll('.', ',');
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(grade.courseCode, style: const TextStyle(color: orange, fontWeight: FontWeight.w900, fontSize: 11)),
+            const SizedBox(height: 4),
+            Text(grade.courseName, style: const TextStyle(color: navy, fontSize: 15, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 13),
+            Row(
+              children: [
+                Expanded(child: _GradeValue(label: 'P1', value: formatGrade(grade.firstAssessment))),
+                Expanded(child: _GradeValue(label: 'P2', value: formatGrade(grade.secondAssessment))),
+                Expanded(child: _GradeValue(label: 'Média parcial', value: formatGrade(grade.partialAverage), emphasized: true)),
+                Expanded(child: _GradeValue(label: 'Frequência', value: '${grade.attendance}%')),
+              ],
+            ),
+            const SizedBox(height: 10),
+            const Row(
+              children: [
+                Icon(Icons.info_outline_rounded, size: 14, color: muted),
+                SizedBox(width: 5),
+                Text('Valores fictícios • em andamento', style: TextStyle(color: muted, fontSize: 11)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _GradeValue extends StatelessWidget {
+  const _GradeValue({required this.label, required this.value, this.emphasized = false});
+
+  final String label;
+  final String value;
+  final bool emphasized;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: const TextStyle(color: muted, fontSize: 10)),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: TextStyle(
+            color: emphasized ? navy : ink,
+            fontSize: emphasized ? 18 : 16,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+      ],
     );
   }
 }

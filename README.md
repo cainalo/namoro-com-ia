@@ -1,48 +1,67 @@
 # UFSCar Vida Acadêmica
 
-Aplicativo Flutter de apoio à vida acadêmica na Universidade Federal de São Carlos.
+Aplicativo Flutter nativo para Android e Web, com início, disciplinas, horários, notas, documentos e perfil.
 
-## Perfil demonstrativo configurado
+> **Protótipo demonstrativo.** A grade pessoal e o boletim de exemplo foram preenchidos para demonstração, conforme solicitado. Não são informações emitidas pela UFSCar nem registros reais do SIGA. As salas e laboratórios são nomes fictícios.
 
-- Curso: Bacharelado em Química — Campus São Carlos.
-- Perfil curricular: segundo perfil.
-- Modalidade: presencial e integral.
-- Grade semanal sugerida: 24 horas/aula, distribuídas nos horários informados pelo estudante.
-- Aulas práticas experimentais organizadas em dois blocos consecutivos de duas horas.
-- Os demais períodos informados aparecem como horários livres.
+## Curso e perfil curricular
 
-**Aviso:** a grade semanal é uma simulação feita para prototipagem com os intervalos indicados pelo usuário. Não é uma oferta oficial de turmas e não comprova inscrição, professor, sala ou laboratório. Esses dados devem ser confirmados no SIGA.
+Dados oficiais da ProGrad para o Bacharelado em Química — Campus São Carlos: presencial, turno integral, duração de 8 semestres e carga horária total de 2.910 horas.
 
-## Segundo perfil curricular — Bacharelado em Química
-
-O catálogo oficial do Departamento de Química (2026) apresenta o currículo de referência aprovado em 2006. No segundo perfil constam seis componentes:
+O projeto pedagógico publicado pela ProGrad descreve seis componentes no perfil curricular 02, totalizando 24 créditos:
 
 | Código | Disciplina | Créditos | Pré-requisito |
 |---|---|---:|---|
-| 07.107-2 | Química Inorgânica Experimental | 4 práticos | 07.018-1 |
-| 07.121-8 | Química Inorgânica dos Elementos | 4 teóricos | 07.022-0 |
-| 07.232-0 | Química Orgânica I | 4 teóricos | 07.022-0 |
-| 07.408-0 | Química Analítica Clássica Experimental | 4 práticos | 07.406-3 |
-| 08.920-6 | Cálculo 2 | 3 teóricos + 1 prático | 08.910-9 |
-| 08.940-0 | Séries e Equações Diferenciais | 3 teóricos + 1 prático | 08.910-9 |
+| 07.232-0 | Química Orgânica I | 4 teóricos | 07.022-0 — Química Geral |
+| 07.121-8 | Química Inorgânica dos Elementos | 4 teóricos | 07.022-0 — Química Geral |
+| 07.408-0 | Química Analítica Clássica Experimental | 4 práticos | 07.406-3 — Química Analítica Geral |
+| 07.107-2 | Química Inorgânica Experimental | 4 práticos | 07.018-1 — Química Experimental Geral |
+| 08.940-1 | Séries e Equações Diferenciais | 3 teóricos + 1 prático | 08.910-9 — Cálculo 1 |
+| 08.920-6 | Cálculo 2 | 3 teóricos + 1 prático | 08.910-9 — Cálculo 1 |
 
-A grade sugerida usa 12 blocos de duas horas por semana (24 horas/semana) para representar os 24 créditos do perfil. A alocação de horários é fictícia/demonstrativa e não substitui a grade oficial de matrícula.
+## Grade semanal simulada
 
-## Limites dos dados individuais
+Distribuída nos horários informados pelo estudante. Cada componente ocupa dois blocos de duas horas, totalizando 4 horas semanais por disciplina e 24 horas semanais de aula. Os demais períodos ficam reservados para estudo independente.
 
-O número UFSCar não permite, isoladamente, consultar ou criar um cadastro institucional. O aplicativo não acessa nem automatiza o login no SIGA. Portanto, não são inventadas notas, frequência, salas, professores ou situação de matrícula. O RA informado pelo estudante deve ser inserido no formulário local do dispositivo e não é embutido no código-fonte público.
+| Dia | Horário | Atividade |
+|---|---|---|
+| Segunda | 08:00–10:00 | Química Inorgânica dos Elementos |
+| Segunda | 10:00–12:00 | Química Orgânica I |
+| Segunda | 14:00–16:00 | Cálculo 2 |
+| Segunda | 16:00–18:00 | Estudo independente |
+| Terça | 08:00–10:00 | Química Inorgânica Experimental |
+| Terça | 10:00–12:00 | Química Inorgânica Experimental — bloco duplo |
+| Terça | 14:00–16:00 | Séries e Equações Diferenciais |
+| Terça | 16:00–18:00 | Química Inorgânica dos Elementos |
+| Quarta | 08:00–10:00 | Química Analítica Clássica Experimental |
+| Quarta | 10:00–12:00 | Química Analítica Clássica Experimental — bloco duplo |
+| Quarta | 14:00–16:00 | Química Orgânica I |
+| Quarta | 16:00–18:00 | Estudo independente |
+| Quinta | 08:00–10:00 | Cálculo 2 |
+| Quinta | 10:00–12:00 | Séries e Equações Diferenciais |
+| Quinta | 14:00–16:00 | Estudo independente |
+| Quinta | 16:00–18:00 | Estudo independente |
+| Sexta | 14:00–16:00 | Estudo independente |
+| Sexta | 16:00–18:00 | Estudo independente |
 
-Para apresentar dados pessoais reais em produção é necessário integração formal com a UFSCar: documentação técnica do SIGA, autenticação institucional, ambiente de homologação, escopo de dados e regras de proteção de dados.
+Os nomes DQ-01, DQ-02, DM-01, DQ-L1 e DQ-L2 são apenas exemplos de local, não salas reais confirmadas do campus. Docente, turma, número de matrícula e sala definitiva precisam ser importados do SIGA com autorização institucional.
+
+## Notas e frequência
+
+A tela de boletim possui exemplos de P1, P2, média parcial e frequência para as seis disciplinas. Todos os números são **fictícios**, criados exclusivamente para demonstrar a interface; não representam notas do estudante e não devem ser usados como histórico acadêmico.
+
+## Perfil do estudante
+
+O formulário permite salvar nome e RA localmente no aparelho. Isso não cria uma conta institucional, não registra matrícula na UFSCar e não conecta ao SIGA. Não armazene a senha do SIGA no app.
 
 ## Fontes oficiais
 
 - [Curso de Química — ProGrad](https://www.prograd.ufscar.br/pt-br/cursos/cursos-oferecidos/quimica/sao-carlos)
-- [Catálogo do Bacharelado em Química — 2026 (Departamento de Química)](https://www.dq.ufscar.br/catalogo_bacharelado-qubd-2026.pdf)
+- [Projeto Pedagógico do Bacharelado em Química — ProGrad (Apêndice A, perfil 02)](https://www.prograd.ufscar.br/pt-br/assets/arquivos/cursos/cursos-oferecidos/quimica/quimica-bacharelado-sao-carlos-projeto-pedagogico.pdf/@@download/file/Qu%C3%ADmica%20Bacharelado%20S%C3%A3o%20Carlos%20Projeto%20Pedag%C3%B3gico.pdf)
 - [Matriz curricular — ProGrad](https://www.prograd.ufscar.br/pt-br/assets/arquivos/cursos/cursos-oferecidos/quimica/Quimica%20Sao%20Carlos%20Bacharelado%20Matriz%20Curricular.pdf)
 - [Calendário acadêmico 2026 — ProGrad](https://www.prograd.ufscar.br/pt-br/assets/arquivos/estudantes/calendarios/2026/academicos/calendario-2026-cursos-semestrais.pdf/@@download/file/Calend%C3%A1rio%202026%20-%20Cursos%20Semestrais.pdf)
 - [SIGA](https://sistemas.ufscar.br/siga)
-- [Documentos acadêmicos — ProGrad](https://www.prograd.ufscar.br/pt-br/estudantes/documentos-academicos)
-- [Identidade visual — CCS/UFSCar](https://www.ccs.ufscar.br/front-page)
+- [Identidade visual UFSCar — CCS](https://www.ccs.ufscar.br/)
 
 ## Desenvolvimento
 
@@ -50,8 +69,9 @@ Para apresentar dados pessoais reais em produção é necessário integração f
 flutter pub get
 dart analyze
 flutter test
+flutter run
 flutter build apk --release
 flutter build web --release
 ```
 
-Grade semanal: 24 horas em 12 blocos de duas horas; intervalos não utilizados estão marcados como livres.
+A versão Android é gerada pelo GitHub Actions. A integração de dados individuais com o SIGA depende de autorização e documentação técnica da Universidade.
