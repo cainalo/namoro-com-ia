@@ -116,7 +116,8 @@ jobs:
           SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           BUILD_TOOLS="$(find "$SDK/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           EXPECTED="4c92246a384e38487c3e84fa4d439041864976f4baebcfcbdc3d1e5d26c1181d"
-          ACTUAL="$("$BUILD_TOOLS/apksigner" verify --print-certs "$APK" | awk -F': ' '/Signer #1 certificate SHA-256 digest:/{print $2; exit}' | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          # apksigner may emit certificate details on stderr in some build-tools versions.
+          ACTUAL="$("$BUILD_TOOLS/apksigner" verify --print-certs "$APK" 2>&1 | grep -i 'certificate SHA-256 digest' | grep -Eo '[[:xdigit:]]{64}' | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
           echo "Fingerprint do certificado do APK: $ACTUAL"
           test "$ACTUAL" = "$EXPECTED" || {
             echo "::error::O APK não foi assinado com a identidade persistente."
