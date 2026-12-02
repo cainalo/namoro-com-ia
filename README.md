@@ -66,3 +66,5 @@ O projeto usa a imagem positiva do logotipo publicada pela CCS. A publicação o
 ---
 
 Status: base inicial reconstruída; integração com sistemas institucionais não configurada.
+
+O wrapper Android utiliza a distribuição Gradle 9.5.0 por HTTPS direto.
