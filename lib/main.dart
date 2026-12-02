@@ -495,27 +495,60 @@ class _StudentHomeState extends State<StudentHome> {
   }
 
   Widget buildSchedule() {
+    const days = [
+      'Segunda-feira',
+      'Terça-feira',
+      'Quarta-feira',
+      'Quinta-feira',
+      'Sexta-feira',
+    ];
+
     return pageFrame(
       'Horários e salas',
-      'Horários de referência do perfil 02 publicados no catálogo do curso.',
+      'Grade semanal sugerida para o segundo perfil de Química.',
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           NoticeCard(
-            icon: Icons.info_outline_rounded,
-            title: 'Atenção: referência curricular, não confirmação de turma',
-            text: 'Os códigos TER 08, SEG 14 etc. são reproduzidos como aparecem no catálogo 2026. O documento não informa o número da turma nem a sala física. Seu horário definitivo deve ser confirmado em Atividades Inscritas no SIGA.',
-            actionLabel: 'Conferir minha inscrição no SIGA',
+            icon: Icons.edit_calendar_rounded,
+            title: 'Grade demonstrativa • 24 horas por semana',
+            text: scheduleNotice +
+                ' As aulas práticas foram organizadas em blocos duplos de quatro horas. '
+                'As salas e laboratórios permanecem como “a confirmar”, pois precisam '
+                'ser verificados no sistema acadêmico.',
+            actionLabel: 'Conferir dados oficiais no SIGA',
             onAction: () => openUrl(sigaUrl),
           ),
           const SizedBox(height: 14),
-          ...secondProfileUnits.map((unit) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: ScheduleReferenceCard(unit: unit),
-              )),
-          const SizedBox(height: 8),
+          ...days.map((day) {
+            final entries = weeklySchedule.where((entry) => entry.day == day).toList();
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 13),
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        day,
+                        style: const TextStyle(
+                          color: navy,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      ...entries.map((entry) => ScheduleTile(entry: entry)),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }),
+          const SizedBox(height: 6),
           const OverviewPanel(
-            title: 'Endereço do Campus São Carlos',
+            title: 'Localização do Campus São Carlos',
             icon: Icons.location_on_outlined,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -524,14 +557,16 @@ class _StudentHomeState extends State<StudentHome> {
                 SizedBox(height: 6),
                 Text(departmentAddress),
                 SizedBox(height: 8),
-                Text('A matriz não atribui uma sala individual a cada estudante. A localização da atividade deve ser confirmada no SIGA.'),
+                Text('Sala e laboratório: a confirmar na inscrição efetiva da atividade no SIGA.'),
               ],
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 9),
           SourceLink(
             label: 'Abrir localização do campus no mapa',
-            onTap: () => openUrl('https://www.google.com/maps/search/?api=1&query=Universidade+Federal+de+Sao+Carlos+Campus+Sao+Carlos'),
+            onTap: () => openUrl(
+              'https://www.google.com/maps/search/?api=1&query=Universidade+Federal+de+Sao+Carlos+Campus+Sao+Carlos',
+            ),
           ),
         ],
       ),
@@ -880,6 +915,86 @@ class ScheduleReferenceCard extends StatelessWidget {
             Text(unit.department + ' • horário de referência do currículo', style: const TextStyle(color: muted, fontSize: 11)),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class ScheduleTile extends StatelessWidget {
+  const ScheduleTile({super.key, required this.entry});
+
+  final WeeklyScheduleEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final free = entry.isFree;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: free ? const Color(0xFFF4F6F8) : const Color(0xFFEAF0F5),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: free ? line : const Color(0xFFD7E1EA)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 108,
+            child: Text(
+              entry.time,
+              style: const TextStyle(
+                color: navy,
+                fontWeight: FontWeight.w800,
+                fontSize: 12,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  free ? 'Sem aula • horário livre' : entry.courseName!,
+                  style: TextStyle(
+                    color: free ? muted : navy,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                if (!free) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    entry.courseCode!,
+                    style: const TextStyle(color: muted, fontSize: 11),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    entry.isDoubleLab ? 'Bloco duplo de laboratório • sala a confirmar' : 'Aula • sala a confirmar',
+                    style: const TextStyle(color: muted, fontSize: 11),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (entry.isDoubleLab)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFEEE7),
+                borderRadius: BorderRadius.circular(7),
+              ),
+              child: const Text(
+                'DUPLA',
+                style: TextStyle(
+                  color: orange,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

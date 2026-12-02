@@ -95,3 +95,46 @@ const secondProfileUnits = <CourseUnit>[
 
 int get secondProfileCredits => secondProfileUnits.fold(0, (sum, item) => sum + item.credits);
 int get secondProfileHours => secondProfileUnits.fold(0, (sum, item) => sum + item.hours);
+
+
+class WeeklyScheduleEntry {
+  const WeeklyScheduleEntry({
+    required this.day,
+    required this.time,
+    this.courseCode,
+    this.courseName,
+    this.isDoubleLab = false,
+  });
+
+  final String day;
+  final String time;
+  final String? courseCode;
+  final String? courseName;
+  final bool isDoubleLab;
+
+  bool get isFree => courseCode == null;
+}
+
+const weeklySchedule = <WeeklyScheduleEntry>[
+  WeeklyScheduleEntry(day: 'Segunda-feira', time: '08:00–10:00', courseCode: '07.121-8', courseName: 'Química Inorgânica dos Elementos'),
+  WeeklyScheduleEntry(day: 'Segunda-feira', time: '10:00–12:00', courseCode: '07.232-0', courseName: 'Química Orgânica I'),
+  WeeklyScheduleEntry(day: 'Segunda-feira', time: '14:00–16:00', courseCode: '08.920-6', courseName: 'Cálculo 2'),
+  WeeklyScheduleEntry(day: 'Segunda-feira', time: '16:00–18:00'),
+  WeeklyScheduleEntry(day: 'Terça-feira', time: '08:00–10:00', courseCode: '07.107-2', courseName: 'Química Inorgânica Experimental', isDoubleLab: true),
+  WeeklyScheduleEntry(day: 'Terça-feira', time: '10:00–12:00', courseCode: '07.107-2', courseName: 'Química Inorgânica Experimental', isDoubleLab: true),
+  WeeklyScheduleEntry(day: 'Terça-feira', time: '14:00–16:00', courseCode: '08.940-0', courseName: 'Séries e Equações Diferenciais'),
+  WeeklyScheduleEntry(day: 'Terça-feira', time: '16:00–18:00', courseCode: '07.121-8', courseName: 'Química Inorgânica dos Elementos'),
+  WeeklyScheduleEntry(day: 'Quarta-feira', time: '08:00–10:00', courseCode: '07.408-0', courseName: 'Química Analítica Clássica Experimental', isDoubleLab: true),
+  WeeklyScheduleEntry(day: 'Quarta-feira', time: '10:00–12:00', courseCode: '07.408-0', courseName: 'Química Analítica Clássica Experimental', isDoubleLab: true),
+  WeeklyScheduleEntry(day: 'Quarta-feira', time: '14:00–16:00', courseCode: '07.232-0', courseName: 'Química Orgânica I'),
+  WeeklyScheduleEntry(day: 'Quarta-feira', time: '16:00–18:00'),
+  WeeklyScheduleEntry(day: 'Quinta-feira', time: '08:00–10:00', courseCode: '08.920-6', courseName: 'Cálculo 2'),
+  WeeklyScheduleEntry(day: 'Quinta-feira', time: '10:00–12:00', courseCode: '08.940-0', courseName: 'Séries e Equações Diferenciais'),
+  WeeklyScheduleEntry(day: 'Quinta-feira', time: '14:00–16:00'),
+  WeeklyScheduleEntry(day: 'Quinta-feira', time: '16:00–18:00'),
+  WeeklyScheduleEntry(day: 'Sexta-feira', time: '14:00–16:00'),
+  WeeklyScheduleEntry(day: 'Sexta-feira', time: '16:00–18:00'),
+];
+
+const scheduleNotice =
+    'Grade demonstrativa montada a partir das faixas de horário informadas pelo estudante. Não corresponde à oferta oficial de turmas nem confirma inscrição, sala ou professor no SIGA.';
