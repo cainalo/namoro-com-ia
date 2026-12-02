@@ -24,7 +24,7 @@ O catálogo oficial do Departamento de Química (2026) apresenta o currículo de
 | 08.920-6 | Cálculo 2 | 3 teóricos + 1 prático | 08.910-9 |
 | 08.940-0 | Séries e Equações Diferenciais | 3 teóricos + 1 prático | 08.910-9 |
 
-Quatro créditos equivalem a 60 horas no semestre conforme a sistemática do catálogo. As disciplinas são os componentes do perfil curricular, não confirmação de inscrição individual em turmas. Horário, professor e sala devem ser confirmados no SIGA.
+Quatro créditos equivalem a 60 horas no semestre conforme a sistemática do catálogo. O catálogo publica ainda horários de referência: 07.107-2 (TER 08/10, QUA 08/10, QUI 08/10); 07.121-8 (TER 14, SEX 08); 07.232-0 (SEG 10, QUI 16); 07.408-0 (TER 08/10, QUA 08/10, QUI 08/10); 08.920-6 (SEG 14, QUA 16); 08.940-0 (TER 16, QUI 14). A grade no app reproduz esses códigos sem convertê-los em horas de relógio. Eles são referências curriculares do catálogo, não confirmação de inscrição individual em turma; o documento não informa a sala do aluno. Turma, professor, sala e horário definitivo devem ser confirmados no SIGA.
 
 ## Limites explícitos
 
