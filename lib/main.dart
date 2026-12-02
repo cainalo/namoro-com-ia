@@ -497,19 +497,25 @@ class _StudentHomeState extends State<StudentHome> {
   Widget buildSchedule() {
     return pageFrame(
       'Horários e salas',
-      'Agenda de aulas e localização das atividades.',
+      'Horários de referência do perfil 02 publicados no catálogo do curso.',
       Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          EmptyAcademicState(
-            icon: Icons.calendar_month_rounded,
-            title: 'Horário individual ainda não importado',
-            text: 'Os horários e as salas dependem das turmas em que você está efetivamente inscrito. Consulte no SIGA: Aluno → Matrícula → número da matrícula → Inscrições e Resultados → Atividades Inscritas.',
-            actionLabel: 'Abrir SIGA',
+          NoticeCard(
+            icon: Icons.info_outline_rounded,
+            title: 'Atenção: referência curricular, não confirmação de turma',
+            text: 'Os códigos TER 08, SEG 14 etc. são reproduzidos como aparecem no catálogo 2026. O documento não informa o número da turma nem a sala física. Seu horário definitivo deve ser confirmado em Atividades Inscritas no SIGA.',
+            actionLabel: 'Conferir minha inscrição no SIGA',
             onAction: () => openUrl(sigaUrl),
           ),
-          const SizedBox(height: 13),
+          const SizedBox(height: 14),
+          ...secondProfileUnits.map((unit) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: ScheduleReferenceCard(unit: unit),
+              )),
+          const SizedBox(height: 8),
           const OverviewPanel(
-            title: 'Departamento de Química — Campus São Carlos',
+            title: 'Endereço do Campus São Carlos',
             icon: Icons.location_on_outlined,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -518,11 +524,11 @@ class _StudentHomeState extends State<StudentHome> {
                 SizedBox(height: 6),
                 Text(departmentAddress),
                 SizedBox(height: 8),
-                Text('A sala da aula deve ser confirmada na inscrição efetiva da atividade no SIGA.'),
+                Text('A matriz não atribui uma sala individual a cada estudante. A localização da atividade deve ser confirmada no SIGA.'),
               ],
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           SourceLink(
             label: 'Abrir localização do campus no mapa',
             onTap: () => openUrl('https://www.google.com/maps/search/?api=1&query=Universidade+Federal+de+Sao+Carlos+Campus+Sao+Carlos'),
@@ -809,6 +815,12 @@ class CourseUnitCard extends StatelessWidget {
             ),
             const SizedBox(height: 11),
             Text('Pré-requisito: ' + unit.prerequisite, style: const TextStyle(color: muted, fontSize: 13)),
+            const SizedBox(height: 6),
+            Text('Horário no catálogo: ' + unit.scheduleReference, style: const TextStyle(color: navy, fontSize: 12, fontWeight: FontWeight.w600)),
+            if (unit.observation != null) ...[
+              const SizedBox(height: 5),
+              Text('Observação: ' + unit.observation!, style: const TextStyle(color: muted, fontSize: 12)),
+            ],
             const SizedBox(height: 4),
             Text(unit.department, style: const TextStyle(color: muted, fontSize: 12)),
             const SizedBox(height: 9),
@@ -836,6 +848,39 @@ class SmallTag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
       decoration: BoxDecoration(color: const Color(0xFFF2F5F7), borderRadius: BorderRadius.circular(8)),
       child: Text(label, style: const TextStyle(color: muted, fontSize: 11, fontWeight: FontWeight.w600)),
+    );
+  }
+}
+
+class ScheduleReferenceCard extends StatelessWidget {
+  const ScheduleReferenceCard({super.key, required this.unit});
+  final CourseUnit unit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(unit.code, style: const TextStyle(color: orange, fontWeight: FontWeight.w900, fontSize: 12)),
+            const SizedBox(height: 5),
+            Text(unit.name, style: const TextStyle(color: navy, fontWeight: FontWeight.w800, fontSize: 16)),
+            const SizedBox(height: 7),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.schedule_rounded, size: 17, color: navy),
+                const SizedBox(width: 8),
+                Expanded(child: Text(unit.scheduleReference, style: const TextStyle(color: navy, fontWeight: FontWeight.w700))),
+              ],
+            ),
+            const SizedBox(height: 5),
+            Text(unit.department + ' • horário de referência do currículo', style: const TextStyle(color: muted, fontSize: 11)),
+          ],
+        ),
+      ),
     );
   }
 }
