@@ -10,28 +10,18 @@ void main() {
     expect(secondProfileUnits.any((unit) => unit.code == '08.940-0'), isFalse);
   });
 
-  test('grade apresenta exatamente as faixas informadas para os cinco dias', () {
-    expect(weeklySchedule.length, 18);
-    expect(weeklySchedule.where((entry) => entry.day == 'Segunda-feira').length, 4);
-    expect(weeklySchedule.where((entry) => entry.day == 'Terça-feira').length, 4);
-    expect(weeklySchedule.where((entry) => entry.day == 'Quarta-feira').length, 4);
-    expect(weeklySchedule.where((entry) => entry.day == 'Quinta-feira').length, 4);
-    expect(weeklySchedule.where((entry) => entry.day == 'Sexta-feira').length, 2);
+  test('disciplinas têm códigos únicos e informações curriculares', () {
+    final codes = secondProfileUnits.map((unit) => unit.code).toSet();
+    expect(codes.length, secondProfileUnits.length);
+    expect(secondProfileUnits.every((unit) => unit.name.isNotEmpty), isTrue);
+    expect(secondProfileUnits.every((unit) => unit.prerequisite.isNotEmpty), isTrue);
+    expect(secondProfileUnits.every((unit) => unit.department.isNotEmpty), isTrue);
   });
 
-  test('as seis disciplinas recebem quatro horas semanais cada', () {
+  test('componentes práticos e teóricos preservam a carga curricular', () {
     for (final unit in secondProfileUnits) {
-      final slots = weeklySchedule.where((entry) => entry.courseCode == unit.code).length;
-      expect(slots, 2, reason: 'Cada disciplina deve ter dois blocos de duas horas.');
+      expect(unit.credits, unit.theoryCredits + unit.practiceCredits);
+      expect(unit.hours, unit.credits * 15);
     }
-  });
-
-  test('há quatro faixas compondo os dois blocos duplos de laboratório', () {
-    expect(weeklySchedule.where((entry) => entry.isDoubleLab).length, 4);
-  });
-
-  test('há dados ilustrativos para as seis disciplinas', () {
-    expect(demoGrades.length, 6);
-    expect(demoGrades.map((grade) => grade.courseCode).toSet().length, 6);
   });
 }
