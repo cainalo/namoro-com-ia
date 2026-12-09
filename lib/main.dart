@@ -98,16 +98,6 @@ class StudentHome extends StatefulWidget {
 }
 
 class _StudentHomeState extends State<StudentHome> {
-  static const labels = ['Início', 'Planejador', 'Disciplinas', 'Horários', 'Notas', 'Documentos', 'Meu perfil'];
-  static const icons = [
-    Icons.dashboard_rounded,
-    Icons.event_note_rounded,
-    Icons.menu_book_rounded,
-    Icons.calendar_month_rounded,
-    Icons.assessment_rounded,
-    Icons.folder_copy_rounded,
-    Icons.person_rounded,
-  ];
 
   final nameController = TextEditingController();
   final raController = TextEditingController();
