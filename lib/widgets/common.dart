@@ -259,41 +259,13 @@ class UFSCarWordmark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return const Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 37,
-          height: 37,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [ufscarDeep, ufscarBlue],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Stack(
-            children: [
-              const Center(child: Icon(Icons.auto_stories_rounded, color: Colors.white, size: 22)),
-              Positioned(
-                right: 5,
-                bottom: 5,
-                child: Container(width: 7, height: 7, decoration: const BoxDecoration(color: orange, shape: BoxShape.circle)),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 9),
-        const Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('UFSCar', style: TextStyle(color: navy, fontSize: 17, height: 1.0, fontWeight: FontWeight.w900)),
-            SizedBox(height: 4),
-            Text('PLANNER', style: TextStyle(color: orange, fontSize: 9, height: 1.0, letterSpacing: 2.0, fontWeight: FontWeight.w900)),
-          ],
-        ),
+        Text('UFSCar', style: TextStyle(color: navy, fontSize: 17, height: 1.0, fontWeight: FontWeight.w900)),
+        SizedBox(height: 4),
+        Text('PLANNER', style: TextStyle(color: orange, fontSize: 9, height: 1.0, letterSpacing: 2.0, fontWeight: FontWeight.w900)),
       ],
     );
   }

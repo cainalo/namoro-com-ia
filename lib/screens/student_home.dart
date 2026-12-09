@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../academic_data.dart';
+import '../default_schedule.dart';
 import '../format.dart';
 import '../planner_data.dart';
 import '../planner_entries.dart';
@@ -67,7 +68,7 @@ class _StudentHomeState extends State<StudentHome> {
         plannerTasks = rawTasks == null ? [] : decodePlannerTasks(rawTasks);
         final rawSchedule = prefs.getString('personal_schedule_v1');
         final rawGrades = prefs.getString('personal_grades_v1');
-        scheduleEntries = rawSchedule == null ? [] : decodeScheduleEntries(rawSchedule);
+        scheduleEntries = rawSchedule == null ? defaultScheduleEntries() : decodeScheduleEntries(rawSchedule);
         gradeEntries = rawGrades == null ? [] : decodeGradeEntries(rawGrades);
         nameController.text = studentName;
         raController.text = studentRa;
@@ -593,15 +594,8 @@ class _StudentHomeState extends State<StudentHome> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 25),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [ufscarDeep, ufscarBlue],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: const [
-                BoxShadow(color: Color(0x1A004666), blurRadius: 22, offset: Offset(0, 9)),
-              ],
+              color: ufscarDeep,
+              borderRadius: BorderRadius.circular(16),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,

@@ -7,7 +7,7 @@ Aplicativo Flutter para organização da vida acadêmica, com versões Android e
 - **Início:** visão geral do percurso curricular, da agenda e da semana.
 - **Agenda:** cadastro, edição, conclusão e exclusão de provas, trabalhos, leituras e tarefas, com calendário mensal dos prazos.
 - **Disciplinas:** componentes curriculares, créditos, carga horária e pré-requisitos.
-- **Horários:** montagem e edição da grade semanal, com disciplina, dia, horário e sala.
+- **Horários:** grade semanal com os dias e horários reais das disciplinas do perfil 02, com edição de aulas e salas.
 - **Notas e avaliações:** registro de avaliações por disciplina e cálculo das médias a partir das notas inseridas.
 - **Central acadêmica:** atalhos internos para as áreas do aplicativo e dados de contato da coordenação.
 - **Meu perfil:** identificação do estudante e contexto acadêmico, com exportação e importação dos dados (backup em JSON).

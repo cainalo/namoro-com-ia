@@ -7,10 +7,10 @@
 - [x] Planejador pessoal de provas, trabalhos, leituras e tarefas.
 - [x] Edição, conclusão, exclusão e ordenação por prazo.
 - [x] Persistência local das atividades no dispositivo.
-- [x] Associação opcional das atividades às disciplinas do exemplo.
+- [x] Associação opcional das atividades às disciplinas do curso.
 - [x] Dados curriculares oficiais do perfil 02 de Bacharelado em Química.
-- [x] Grade semanal demonstrativa e salas identificadas como fictícias.
-- [x] Boletim ilustrativo claramente identificado como não oficial.
+- [x] Grade semanal com os dias e horários reais das disciplinas do perfil 02; as salas são informadas pelo estudante em cada aula.
+- [x] Notas e médias calculadas a partir das avaliações registradas.
 - [x] Perfil local do estudante.
 - [x] Links para SIGA, ProGrad, matriz e calendário.
 - [x] Visual com as cores oficiais da UFSCar e marca tipográfica do aplicativo.
@@ -21,7 +21,6 @@
 ## Próximas etapas do produto
 
 - [ ] Permitir escolher campus, curso, grau e perfil curricular.
-- [ ] Permitir ao estudante montar e editar a própria grade sem depender da grade demonstrativa.
 - [ ] Criar lembretes e notificações locais.
 - [ ] Incluir painel de progresso por disciplina e semestre.
 
