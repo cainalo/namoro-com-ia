@@ -1,10 +1,10 @@
 {
-  "name": "UFSCar Vida Acadêmica",
-  "short_name": "UFSCar",
+  "name": "UFSCar Planner",
+  "short_name": "Planner",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#F5F3EE",
   "theme_color": "#17324D",
-  "description": "Aplicativo de apoio à vida acadêmica na UFSCar.",
+  "description": "Planejamento e organização da rotina acadêmica na UFSCar.",
   "orientation": "portrait-primary"
 }

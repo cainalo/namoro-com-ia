@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'academic_data.dart';
+import 'planner_data.dart';
 
 const navy = Color(0xFF17324D);
 const navyDeep = Color(0xFF10283F);
@@ -13,18 +15,32 @@ const muted = Color(0xFF647383);
 const line = Color(0xFFE3E8EC);
 const officialLogo = 'https://www.ccs.ufscar.br/imagens/logotipo-png-positivo-preto.png';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  runApp(const UFSCarStudentApp());
+
+List<PlannerTask> decodePlannerTasks(String raw) {
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is! List) return [];
+    return decoded.whereType<Map>()
+        .map((entry) => PlannerTask.fromJson(Map<String, dynamic>.from(entry)))
+        .where((task) => task.title.trim().isNotEmpty)
+        .toList();
+  } catch (_) {
+    return [];
+  }
 }
 
-class UFSCarStudentApp extends StatelessWidget {
-  const UFSCarStudentApp({super.key});
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const UFSCarPlannerApp());
+}
+
+class UFSCarPlannerApp extends StatelessWidget {
+  const UFSCarPlannerApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'UFSCar • Vida Acadêmica',
+      title: 'UFSCar Planner',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
@@ -83,9 +99,10 @@ class StudentHome extends StatefulWidget {
 }
 
 class _StudentHomeState extends State<StudentHome> {
-  static const labels = ['Início', 'Disciplinas', 'Horários', 'Notas', 'Documentos', 'Meu perfil'];
+  static const labels = ['Início', 'Planejador', 'Disciplinas', 'Horários', 'Notas', 'Documentos', 'Meu perfil'];
   static const icons = [
     Icons.dashboard_rounded,
+    Icons.event_note_rounded,
     Icons.menu_book_rounded,
     Icons.calendar_month_rounded,
     Icons.assessment_rounded,
@@ -100,6 +117,8 @@ class _StudentHomeState extends State<StudentHome> {
   bool profileSaved = false;
   String studentName = '';
   String studentRa = '';
+  List<PlannerTask> plannerTasks = [];
+  String plannerFilter = 'Pendentes';
 
   @override
   void initState() {
@@ -121,6 +140,8 @@ class _StudentHomeState extends State<StudentHome> {
       setState(() {
         studentName = prefs.getString('student_name') ?? '';
         studentRa = prefs.getString('student_ra') ?? '';
+        final rawTasks = prefs.getString('planner_tasks_v1');
+        plannerTasks = rawTasks == null ? [] : decodePlannerTasks(rawTasks);
         nameController.text = studentName;
         raController.text = studentRa;
         profileSaved = prefs.getBool('student_profile_saved') ?? false;
@@ -204,6 +225,58 @@ class _StudentHomeState extends State<StudentHome> {
     }
   }
 
+  Future<void> persistPlannerTasks({String? successMessage}) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('planner_tasks_v1', jsonEncode(plannerTasks.map((task) => task.toJson()).toList()));
+      if (successMessage != null) showMessage(successMessage);
+    } catch (_) {
+      showMessage('Não foi possível salvar suas atividades neste dispositivo.');
+    }
+  }
+
+  Future<void> openPlannerTaskForm({PlannerTask? task}) async {
+    final result = await showDialog<PlannerTask>(
+      context: context,
+      builder: (dialogContext) => PlannerTaskDialog(task: task),
+    );
+    if (result == null) return;
+    final editing = plannerTasks.any((item) => item.id == result.id);
+    setState(() {
+      if (editing) {
+        final index = plannerTasks.indexWhere((item) => item.id == result.id);
+        plannerTasks[index] = result;
+      } else {
+        plannerTasks.add(result);
+      }
+    });
+    await persistPlannerTasks(successMessage: editing ? 'Atividade atualizada.' : 'Atividade adicionada ao planejador.');
+  }
+
+  Future<void> togglePlannerTask(PlannerTask task, bool isDone) async {
+    final index = plannerTasks.indexWhere((item) => item.id == task.id);
+    if (index < 0) return;
+    setState(() => plannerTasks[index] = plannerTasks[index].copyWith(isDone: isDone));
+    await persistPlannerTasks();
+  }
+
+  Future<void> removePlannerTask(PlannerTask task) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Excluir atividade?'),
+        content: Text('A atividade "' + task.title + '" será removida do seu planejador.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Excluir')),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    setState(() => plannerTasks.removeWhere((item) => item.id == task.id));
+    await persistPlannerTasks(successMessage: 'Atividade excluída.');
+  }
+
   @override
   Widget build(BuildContext context) {
     if (loading) {
@@ -234,7 +307,7 @@ class _StudentHomeState extends State<StudentHome> {
                 const SizedBox(width: 13),
                 const Expanded(
                   child: Text(
-                    'Vida acadêmica',
+                    'UFSCar Planner',
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: navy, fontSize: 18, fontWeight: FontWeight.w800),
                   ),
@@ -307,11 +380,12 @@ class _StudentHomeState extends State<StudentHome> {
 
   Widget buildPage() {
     switch (selectedIndex) {
-      case 1: return buildDisciplines();
-      case 2: return buildSchedule();
-      case 3: return buildGrades();
-      case 4: return buildDocuments();
-      case 5: return buildProfile();
+      case 1: return buildPlanner();
+      case 2: return buildDisciplines();
+      case 3: return buildSchedule();
+      case 4: return buildGrades();
+      case 5: return buildDocuments();
+      case 6: return buildProfile();
       default: return buildOverview();
     }
   }
@@ -375,7 +449,7 @@ class _StudentHomeState extends State<StudentHome> {
                   children: [
                     FilledButton.icon(
                       style: FilledButton.styleFrom(backgroundColor: orange, foregroundColor: Colors.white),
-                      onPressed: () => setState(() => selectedIndex = 5),
+                      onPressed: () => setState(() => selectedIndex = 6),
                       icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
                       label: Text(profileSaved ? 'Editar meu perfil' : 'Configurar meu perfil'),
                     ),
@@ -413,7 +487,7 @@ class _StudentHomeState extends State<StudentHome> {
                     const Text('O 2º perfil do Bacharelado em Química reúne seis componentes curriculares, totalizando 24 créditos.'),
                     const SizedBox(height: 10),
                     TextButton.icon(
-                      onPressed: () => setState(() => selectedIndex = 1),
+                      onPressed: () => setState(() => selectedIndex = 2),
                       icon: const Icon(Icons.arrow_forward_rounded),
                       label: const Text('Ver disciplinas e pré-requisitos'),
                     ),
@@ -452,6 +526,81 @@ class _StudentHomeState extends State<StudentHome> {
             actionLabel: 'Consultar o SIGA',
             onAction: () => openUrl(sigaUrl),
           ),
+        ],
+      ),
+    );
+  }
+
+
+  Widget buildPlanner() {
+    final ordered = List<PlannerTask>.of(plannerTasks)..sort((a, b) => a.dueAt.compareTo(b.dueAt));
+    final pending = plannerTasks.where((task) => !task.isDone).length;
+    final completed = plannerTasks.where((task) => task.isDone).length;
+    final overdue = plannerTasks.where((task) => !task.isDone && task.dueAt.isBefore(DateTime.now())).length;
+    final visible = ordered.where((task) {
+      if (plannerFilter == 'Concluídas') return task.isDone;
+      if (plannerFilter == 'Todas') return true;
+      return !task.isDone;
+    }).toList();
+
+    return pageFrame(
+      'Planejador',
+      'Organize provas, trabalhos e tarefas da sua rotina universitária.',
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Expanded(child: Text('Sua agenda acadêmica', style: TextStyle(color: navy, fontSize: 18, fontWeight: FontWeight.w800))),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(backgroundColor: navy, foregroundColor: Colors.white),
+                onPressed: () => openPlannerTaskForm(),
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('Adicionar'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 13),
+          Wrap(spacing: 11, runSpacing: 11, children: [
+            MetricCard(icon: Icons.pending_actions_rounded, value: pending.toString(), label: 'pendentes', detail: 'Atividades em aberto'),
+            MetricCard(icon: Icons.warning_amber_rounded, value: overdue.toString(), label: 'atrasadas', detail: 'Prazo já ultrapassado'),
+            MetricCard(icon: Icons.task_alt_rounded, value: completed.toString(), label: 'concluídas', detail: 'Atividades finalizadas'),
+          ]),
+          const SizedBox(height: 15),
+          NoticeCard(
+            icon: Icons.phone_android_rounded,
+            title: 'Seus dados ficam neste aparelho',
+            text: 'As atividades são salvas localmente no dispositivo. Elas ainda não são sincronizadas com o SIGA nem entre aparelhos.',
+          ),
+          const SizedBox(height: 14),
+          Wrap(spacing: 8, children: ['Pendentes', 'Concluídas', 'Todas'].map((filter) => ChoiceChip(
+            label: Text(filter),
+            selected: plannerFilter == filter,
+            onSelected: (_) => setState(() => plannerFilter = filter),
+          )).toList()),
+          const SizedBox(height: 12),
+          if (visible.isEmpty)
+            EmptyAcademicState(
+              icon: plannerFilter == 'Concluídas' ? Icons.task_alt_rounded : Icons.event_note_rounded,
+              title: plannerTasks.isEmpty ? 'Seu planejador está vazio' : plannerFilter == 'Concluídas' ? 'Nenhuma atividade concluída' : 'Tudo em dia por aqui',
+              text: plannerTasks.isEmpty
+                  ? 'Adicione uma prova, entrega, leitura ou tarefa para começar a organizar seu semestre.'
+                  : 'Não há atividades nesta lista no momento.',
+              actionLabel: 'Adicionar atividade',
+              onAction: () => openPlannerTaskForm(),
+            )
+          else
+            ...visible.map((task) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: PlannerTaskCard(
+                task: task,
+                onToggle: (isDone) { togglePlannerTask(task, isDone); },
+                onEdit: () { openPlannerTaskForm(task: task); },
+                onDelete: () { removePlannerTask(task); },
+              ),
+            )),
+          const SizedBox(height: 5),
+          const Text('Dica: associe cada atividade a uma disciplina para visualizar melhor as entregas de cada matéria.', style: TextStyle(color: muted, fontSize: 12, height: 1.5)),
         ],
       ),
     );
@@ -713,6 +862,204 @@ class _StudentHomeState extends State<StudentHome> {
           ),
         ],
       ),
+    );
+  }
+}
+
+
+String _formatPlannerDate(DateTime value) {
+  return value.day.toString().padLeft(2, '0') + '/' +
+      value.month.toString().padLeft(2, '0') + '/' + value.year.toString();
+}
+String _formatPlannerTime(DateTime value) {
+  return value.hour.toString().padLeft(2, '0') + ':' + value.minute.toString().padLeft(2, '0');
+}
+String _plannerCourseName(String? code) {
+  if (code == null || code.isEmpty) return '';
+  for (final unit in secondProfileUnits) {
+    if (unit.code == code) return unit.name;
+  }
+  return code;
+}
+
+class PlannerTaskCard extends StatelessWidget {
+  const PlannerTaskCard({super.key, required this.task, required this.onToggle, required this.onEdit, required this.onDelete});
+  final PlannerTask task;
+  final ValueChanged<bool> onToggle;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final isOverdue = !task.isDone && task.dueAt.isBefore(DateTime.now());
+    final course = _plannerCourseName(task.courseCode);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Checkbox(value: task.isDone, onChanged: (value) => onToggle(value ?? false), activeColor: navy),
+            const SizedBox(width: 5),
+            Expanded(child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(spacing: 6, runSpacing: 6, children: [
+                  SmallTag(label: task.category),
+                  if (course.isNotEmpty) SmallTag(label: course),
+                ]),
+                const SizedBox(height: 8),
+                Text(task.title, style: TextStyle(
+                  color: task.isDone ? muted : navy,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  decoration: task.isDone ? TextDecoration.lineThrough : TextDecoration.none,
+                )),
+                if (task.notes.isNotEmpty) ...[
+                  const SizedBox(height: 5),
+                  Text(task.notes, style: const TextStyle(color: muted, fontSize: 13, height: 1.4)),
+                ],
+                const SizedBox(height: 8),
+                Row(children: [
+                  Icon(isOverdue ? Icons.warning_amber_rounded : Icons.schedule_rounded, size: 15, color: isOverdue ? orange : muted),
+                  const SizedBox(width: 5),
+                  Expanded(child: Text(
+                    (isOverdue ? 'Atrasada • ' : task.isDone ? 'Concluída • ' : 'Prazo • ') +
+                        _formatPlannerDate(task.dueAt) + ' às ' + _formatPlannerTime(task.dueAt),
+                    style: TextStyle(color: isOverdue ? orange : muted, fontSize: 12, fontWeight: isOverdue ? FontWeight.w800 : FontWeight.w600),
+                  )),
+                ]),
+              ],
+            )),
+            const SizedBox(width: 4),
+            Column(children: [
+              IconButton(tooltip: 'Editar atividade', onPressed: onEdit, icon: const Icon(Icons.edit_outlined, size: 19), color: navy),
+              IconButton(tooltip: 'Excluir atividade', onPressed: onDelete, icon: const Icon(Icons.delete_outline_rounded, size: 19), color: muted),
+            ]),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class PlannerTaskDialog extends StatefulWidget {
+  const PlannerTaskDialog({super.key, this.task});
+  final PlannerTask? task;
+  @override
+  State<PlannerTaskDialog> createState() => _PlannerTaskDialogState();
+}
+class _PlannerTaskDialogState extends State<PlannerTaskDialog> {
+  static const categories = ['Atividade', 'Prova', 'Trabalho', 'Leitura', 'Outro'];
+  final formKey = GlobalKey<FormState>();
+  late final TextEditingController titleController;
+  late final TextEditingController notesController;
+  late DateTime dueAt;
+  late String category;
+  late String courseCode;
+
+  @override
+  void initState() {
+    super.initState();
+    titleController = TextEditingController(text: widget.task?.title ?? '');
+    notesController = TextEditingController(text: widget.task?.notes ?? '');
+    final tomorrow = DateTime.now().add(const Duration(days: 1));
+    dueAt = widget.task?.dueAt ?? DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 18);
+    category = categories.contains(widget.task?.category) ? widget.task!.category : categories.first;
+    final existingCode = widget.task?.courseCode ?? '';
+    courseCode = secondProfileUnits.any((unit) => unit.code == existingCode) ? existingCode : '';
+  }
+  @override
+  void dispose() {
+    titleController.dispose();
+    notesController.dispose();
+    super.dispose();
+  }
+  Future<void> pickDate() async {
+    final selected = await showDatePicker(context: context, initialDate: dueAt, firstDate: DateTime(2020), lastDate: DateTime(2100));
+    if (selected == null) return;
+    setState(() => dueAt = DateTime(selected.year, selected.month, selected.day, dueAt.hour, dueAt.minute));
+  }
+  Future<void> pickTime() async {
+    final selected = await showTimePicker(context: context, initialTime: TimeOfDay(hour: dueAt.hour, minute: dueAt.minute));
+    if (selected == null) return;
+    setState(() => dueAt = DateTime(dueAt.year, dueAt.month, dueAt.day, selected.hour, selected.minute));
+  }
+  void save() {
+    if (!formKey.currentState!.validate()) return;
+    Navigator.of(context).pop(PlannerTask(
+      id: widget.task?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
+      title: titleController.text.trim(),
+      category: category,
+      courseCode: courseCode.isEmpty ? null : courseCode,
+      dueAt: dueAt,
+      notes: notesController.text.trim(),
+      isDone: widget.task?.isDone ?? false,
+    ));
+  }
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.task == null ? 'Nova atividade' : 'Editar atividade'),
+      content: SizedBox(
+        width: 470,
+        child: Form(
+          key: formKey,
+          child: SingleChildScrollView(child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextFormField(
+                controller: titleController,
+                autofocus: true,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(labelText: 'O que você precisa fazer?', prefixIcon: Icon(Icons.edit_note_rounded)),
+                validator: (value) => value == null || value.trim().isEmpty ? 'Informe um título.' : null,
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                value: category,
+                decoration: const InputDecoration(labelText: 'Tipo de atividade'),
+                items: categories.map((item) => DropdownMenuItem(value: item, child: Text(item))).toList(),
+                onChanged: (value) { if (value != null) setState(() => category = value); },
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                value: courseCode,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Disciplina (opcional)'),
+                items: [
+                  const DropdownMenuItem(value: '', child: Text('Sem disciplina')),
+                  ...secondProfileUnits.map((unit) => DropdownMenuItem(
+                    value: unit.code,
+                    child: Text(unit.code + ' • ' + unit.name, overflow: TextOverflow.ellipsis),
+                  )),
+                ],
+                onChanged: (value) { if (value != null) setState(() => courseCode = value); },
+              ),
+              const SizedBox(height: 14),
+              const Text('Prazo', style: TextStyle(color: navy, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 7),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                OutlinedButton.icon(onPressed: pickDate, icon: const Icon(Icons.calendar_today_outlined, size: 16), label: Text(_formatPlannerDate(dueAt))),
+                OutlinedButton.icon(onPressed: pickTime, icon: const Icon(Icons.schedule_rounded, size: 16), label: Text(_formatPlannerTime(dueAt))),
+              ]),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: notesController,
+                textCapitalization: TextCapitalization.sentences,
+                minLines: 2,
+                maxLines: 4,
+                decoration: const InputDecoration(labelText: 'Observações (opcional)', alignLabelWithHint: true),
+              ),
+            ],
+          )),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+        FilledButton(onPressed: save, child: const Text('Salvar')),
+      ],
     );
   }
 }

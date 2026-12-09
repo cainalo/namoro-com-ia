@@ -1,4 +1,4 @@
-name: Flutter CI and Android release
+name: UFSCar Planner - CI and Android release
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: ufscar-student-app-${{ github.ref }}
+  group: ufscar-planner-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -38,13 +38,13 @@ jobs:
       - name: Upload web build
         uses: actions/upload-artifact@v4
         with:
-          name: ufscar-vida-academica-web
+          name: ufscar-planner-web
           path: build/web
           if-no-files-found: error
           retention-days: 14
 
   android-release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     needs: quality-and-web
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -62,7 +62,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
-          key: morados-capacitor-debug-keystore-v1
+          key: ufscar-planner-android-signing-v1
+          restore-keys: |
+            morados-capacitor-debug-keystore-v1
       - name: Verify persistent signing key
         run: |
           KEY="$HOME/.android/debug.keystore"
@@ -80,15 +82,15 @@ jobs:
       - name: Verify APK package identity
         run: |
           APK="build/app/outputs/flutter-apk/app-release.apk"
-          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDK="\${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           BUILD_TOOLS="$(find "$SDK/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
-          ACTUAL="$("$BUILD_TOOLS/aapt" dump badging "$APK" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p")"
+          ACTUAL="$("$BUILD_TOOLS/aapt" dump badging "$APK" | sed -n "s/^package: name='\\\\([^']*\\\\)'.*/\\\\1/p")"
           echo "applicationId: $ACTUAL"
           test "$ACTUAL" = "br.com.ufscar.vidaacademica"
       - name: Verify APK signing certificate
         run: |
           APK="build/app/outputs/flutter-apk/app-release.apk"
-          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDK="\${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           BUILD_TOOLS="$(find "$SDK/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           EXPECTED="4c92246a384e38487c3e84fa4d439041864976f4baebcfcbdc3d1e5d26c1181d"
           ACTUAL="$("$BUILD_TOOLS/apksigner" verify --print-certs "$APK" 2>&1 | grep -i 'certificate SHA-256 digest' | grep -Eo '[[:xdigit:]]{64}' | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
@@ -97,31 +99,31 @@ jobs:
       - name: Prepare APK
         run: |
           mkdir -p release
-          cp build/app/outputs/flutter-apk/app-release.apk release/UFSCar-Vida-Academica.apk
-          sha256sum release/UFSCar-Vida-Academica.apk > release/UFSCar-Vida-Academica.apk.sha256
+          cp build/app/outputs/flutter-apk/app-release.apk release/UFSCar-Planner.apk
+          sha256sum release/UFSCar-Planner.apk > release/UFSCar-Planner.apk.sha256
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: UFSCar-Vida-Academica-Android
+          name: UFSCar-Planner-Android
           path: |
-            release/UFSCar-Vida-Academica.apk
-            release/UFSCar-Vida-Academica.apk.sha256
+            release/UFSCar-Planner.apk
+            release/UFSCar-Planner.apk.sha256
           if-no-files-found: error
           retention-days: 30
       - name: Publish Android release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ufscar-vida-academica-${{ github.run_number }}
-          name: UFSCar Vida Acadêmica — build ${{ env.BUILD_NUMBER }}
+          tag_name: ufscar-planner-${{ github.run_number }}
+          name: UFSCar Planner — build ${{ env.BUILD_NUMBER }}
           body: |
-            Primeira versão do aplicativo UFSCar Vida Acadêmica.
+            Build do UFSCar Planner.
             - applicationId: br.com.ufscar.vidaacademica
             - Plataforma: Android nativo Flutter
             - Dados curriculares: fontes oficiais UFSCar
             - Notas, salas e inscrições: aguardam integração institucional autorizada com o SIGA.
           files: |
-            release/UFSCar-Vida-Academica.apk
-            release/UFSCar-Vida-Academica.apk.sha256
+            release/UFSCar-Planner.apk
+            release/UFSCar-Planner.apk.sha256
           make_latest: true
           fail_on_unmatched_files: true
         env:
