@@ -13,15 +13,17 @@
 - [x] Boletim ilustrativo claramente identificado como não oficial.
 - [x] Perfil local do estudante.
 - [x] Links para SIGA, ProGrad, matriz e calendário.
+- [x] Visual com as cores oficiais da UFSCar e marca tipográfica do aplicativo.
+- [x] Código organizado em módulos (tema, telas, widgets e serviços).
+- [x] Calendário mensal com as atividades da agenda.
+- [x] Exportação e importação dos dados pessoais em JSON (backup).
 
 ## Próximas etapas do produto
 
 - [ ] Permitir escolher campus, curso, grau e perfil curricular.
 - [ ] Permitir ao estudante montar e editar a própria grade sem depender da grade demonstrativa.
-- [ ] Criar calendário mensal com provas, entregas e eventos.
 - [ ] Criar lembretes e notificações locais.
 - [ ] Incluir painel de progresso por disciplina e semestre.
-- [ ] Implementar exportação/importação de dados pessoais e backup.
 
 ## Integração institucional — depende de autorização
 

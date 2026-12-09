@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 class PlannerTask {
   const PlannerTask({
     required this.id,
@@ -50,5 +52,18 @@ class PlannerTask {
       notes: notes ?? this.notes,
       isDone: isDone ?? this.isDone,
     );
+  }
+}
+
+List<PlannerTask> decodePlannerTasks(String raw) {
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is! List) return [];
+    return decoded.whereType<Map>()
+        .map((entry) => PlannerTask.fromJson(Map<String, dynamic>.from(entry)))
+        .where((task) => task.title.trim().isNotEmpty)
+        .toList();
+  } catch (_) {
+    return [];
   }
 }

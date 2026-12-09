@@ -3,8 +3,8 @@
   "short_name": "Planner",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#F5F3EE",
-  "theme_color": "#17324D",
+  "background_color": "#EFF6FB",
+  "theme_color": "#004666",
   "description": "Planejamento e organização da rotina acadêmica na UFSCar.",
   "orientation": "portrait-primary"
 }
