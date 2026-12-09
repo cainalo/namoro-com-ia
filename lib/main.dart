@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'academic_data.dart';
 import 'planner_data.dart';
 
@@ -13,7 +12,6 @@ const surface = Colors.white;
 const ink = Color(0xFF202B36);
 const muted = Color(0xFF647383);
 const line = Color(0xFFE3E8EC);
-const officialLogo = 'https://www.ccs.ufscar.br/imagens/logotipo-png-positivo-preto.png';
 
 
 List<PlannerTask> decodePlannerTasks(String raw) {
@@ -28,6 +26,7 @@ List<PlannerTask> decodePlannerTasks(String raw) {
     return [];
   }
 }
+
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -118,6 +117,8 @@ class _StudentHomeState extends State<StudentHome> {
   String studentName = '';
   String studentRa = '';
   List<PlannerTask> plannerTasks = [];
+  List<PersonalScheduleEntry> scheduleEntries = [];
+  List<PersonalGradeEntry> gradeEntries = [];
   String plannerFilter = 'Pendentes';
 
   @override
@@ -142,6 +143,10 @@ class _StudentHomeState extends State<StudentHome> {
         studentRa = prefs.getString('student_ra') ?? '';
         final rawTasks = prefs.getString('planner_tasks_v1');
         plannerTasks = rawTasks == null ? [] : decodePlannerTasks(rawTasks);
+        final rawSchedule = prefs.getString('personal_schedule_v1');
+        final rawGrades = prefs.getString('personal_grades_v1');
+        scheduleEntries = rawSchedule == null ? [] : decodeScheduleEntries(rawSchedule);
+        gradeEntries = rawGrades == null ? [] : decodeGradeEntries(rawGrades);
         nameController.text = studentName;
         raController.text = studentRa;
         profileSaved = prefs.getBool('student_profile_saved') ?? false;
@@ -170,7 +175,7 @@ class _StudentHomeState extends State<StudentHome> {
         studentName = name;
         profileSaved = true;
       });
-      showMessage('Perfil local salvo neste dispositivo.');
+      showMessage('Perfil atualizado com sucesso.');
     } catch (_) {
       showMessage('Não foi possível salvar o perfil.');
     }
@@ -180,8 +185,8 @@ class _StudentHomeState extends State<StudentHome> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Apagar perfil local?'),
-        content: const Text('O nome e o RA salvos neste dispositivo serão apagados. Isso não altera a matrícula ou os dados da Universidade.'),
+        title: const Text('Apagar perfil?'),
+        content: const Text('O nome e o RA serão removidos do seu perfil no aplicativo.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
           FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Apagar')),
@@ -201,7 +206,7 @@ class _StudentHomeState extends State<StudentHome> {
       raController.clear();
       nameController.clear();
     });
-    showMessage('Perfil local apagado.');
+    showMessage('Perfil apagado.');
   }
 
   void showMessage(String value) {
@@ -211,28 +216,77 @@ class _StudentHomeState extends State<StudentHome> {
       ..showSnackBar(SnackBar(content: Text(value)));
   }
 
-  Future<void> openUrl(String url) async {
-    final uri = Uri.tryParse(url);
-    if (uri == null) {
-      showMessage('Endereço inválido.');
-      return;
-    }
-    try {
-      final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (!ok) showMessage('Não foi possível abrir o endereço.');
-    } catch (_) {
-      showMessage('Não foi possível abrir o endereço.');
-    }
-  }
-
   Future<void> persistPlannerTasks({String? successMessage}) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('planner_tasks_v1', jsonEncode(plannerTasks.map((task) => task.toJson()).toList()));
       if (successMessage != null) showMessage(successMessage);
     } catch (_) {
-      showMessage('Não foi possível salvar suas atividades neste dispositivo.');
+      showMessage('Não foi possível salvar suas atividades.');
     }
+  }
+
+  Future<void> persistScheduleEntries({String? successMessage}) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        'personal_schedule_v1',
+        jsonEncode(scheduleEntries.map((entry) => entry.toJson()).toList()),
+      );
+      if (successMessage != null) showMessage(successMessage);
+    } catch (_) {
+      showMessage('Não foi possível salvar sua grade.');
+    }
+  }
+
+  Future<void> persistGradeEntries({String? successMessage}) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        'personal_grades_v1',
+        jsonEncode(gradeEntries.map((entry) => entry.toJson()).toList()),
+      );
+      if (successMessage != null) showMessage(successMessage);
+    } catch (_) {
+      showMessage('Não foi possível salvar suas avaliações.');
+    }
+  }
+
+  Future<void> openScheduleForm({PersonalScheduleEntry? entry}) async {
+    final result = await showDialog<PersonalScheduleEntry>(
+      context: context,
+      builder: (dialogContext) => ScheduleEntryDialog(entry: entry),
+    );
+    if (result == null) return;
+    setState(() {
+      final index = scheduleEntries.indexWhere((item) => item.id == result.id);
+      if (index >= 0) {
+        scheduleEntries[index] = result;
+      } else {
+        scheduleEntries.add(result);
+      }
+    });
+    await persistScheduleEntries(successMessage: entry == null ? 'Aula adicionada à grade.' : 'Aula atualizada.');
+  }
+
+  Future<void> removeScheduleEntry(PersonalScheduleEntry entry) async {
+    setState(() => scheduleEntries.removeWhere((item) => item.id == entry.id));
+    await persistScheduleEntries(successMessage: 'Aula removida da grade.');
+  }
+
+  Future<void> openGradeForm() async {
+    final result = await showDialog<PersonalGradeEntry>(
+      context: context,
+      builder: (dialogContext) => const GradeEntryDialog(),
+    );
+    if (result == null) return;
+    setState(() => gradeEntries.add(result));
+    await persistGradeEntries(successMessage: 'Avaliação registrada.');
+  }
+
+  Future<void> removeGradeEntry(PersonalGradeEntry entry) async {
+    setState(() => gradeEntries.removeWhere((item) => item.id == entry.id));
+    await persistGradeEntries(successMessage: 'Avaliação removida.');
   }
 
   Future<void> openPlannerTaskForm({PlannerTask? task}) async {
@@ -277,6 +331,87 @@ class _StudentHomeState extends State<StudentHome> {
     await persistPlannerTasks(successMessage: 'Atividade excluída.');
   }
 
+  Future<void> openMoreMenu() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (sheetContext) => Container(
+        padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+        decoration: const BoxDecoration(
+          color: surface,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 38,
+              height: 4,
+              decoration: BoxDecoration(color: line, borderRadius: BorderRadius.circular(4)),
+            ),
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text('Mais áreas', style: TextStyle(color: navy, fontSize: 19, fontWeight: FontWeight.w900)),
+                ),
+                IconButton(
+                  tooltip: 'Fechar menu',
+                  onPressed: () => Navigator.pop(sheetContext),
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              childAspectRatio: 2.7,
+              children: [
+                MoreDestinationTile(
+                  icon: Icons.calendar_month_rounded,
+                  label: 'Horários',
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    setState(() => selectedIndex = 3);
+                  },
+                ),
+                MoreDestinationTile(
+                  icon: Icons.assessment_rounded,
+                  label: 'Notas',
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    setState(() => selectedIndex = 4);
+                  },
+                ),
+                MoreDestinationTile(
+                  icon: Icons.folder_copy_rounded,
+                  label: 'Documentos',
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    setState(() => selectedIndex = 5);
+                  },
+                ),
+                MoreDestinationTile(
+                  icon: Icons.person_rounded,
+                  label: 'Meu perfil',
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    setState(() => selectedIndex = 6);
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (loading) {
@@ -287,61 +422,26 @@ class _StudentHomeState extends State<StudentHome> {
         final wide = constraints.maxWidth >= 900;
         return Scaffold(
           appBar: AppBar(
-            titleSpacing: 16,
-            title: Row(
-              children: [
-                SizedBox(
-                  width: 118,
-                  height: 42,
-                  child: Image.network(
-                    officialLogo,
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, error, stack) => const Text(
-                      'UFSCar',
-                      style: TextStyle(color: navy, fontSize: 25, fontWeight: FontWeight.w900),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Container(width: 1, height: 34, color: line),
-                const SizedBox(width: 13),
-                const Expanded(
-                  child: Text(
-                    'UFSCar Planner',
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: navy, fontSize: 18, fontWeight: FontWeight.w800),
-                  ),
-                ),
-              ],
-            ),
+            automaticallyImplyLeading: false,
+            centerTitle: true,
+            leading: const SizedBox(width: 56),
+            title: const UFSCarWordmark(),
             actions: [
-              if (profileSaved)
-                Padding(
-                  padding: const EdgeInsets.only(right: 14),
-                  child: Center(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFEAF3EE),
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      child: const Row(
-                        children: [
-                          Icon(Icons.verified_user_outlined, size: 15, color: Color(0xFF2E7653)),
-                          SizedBox(width: 6),
-                          Text('Perfil local', style: TextStyle(color: Color(0xFF2E7653), fontSize: 11, fontWeight: FontWeight.w700)),
-                        ],
-                      ),
-                    ),
-                  ),
+              SizedBox(
+                width: 56,
+                child: IconButton(
+                  tooltip: 'Meu perfil',
+                  onPressed: () => setState(() => selectedIndex = 6),
+                  icon: const Icon(Icons.account_circle_outlined, color: navy, size: 25),
                 ),
+              ),
             ],
           ),
           body: Row(
             children: [
               if (wide)
                 Container(
-                  width: 210,
+                  width: 218,
                   decoration: const BoxDecoration(
                     color: surface,
                     border: Border(right: BorderSide(color: line)),
@@ -353,10 +453,15 @@ class _StudentHomeState extends State<StudentHome> {
                     labelType: NavigationRailLabelType.none,
                     backgroundColor: surface,
                     indicatorColor: const Color(0xFFEAF0F5),
-                    destinations: List.generate(
-                      labels.length,
-                      (index) => NavigationRailDestination(icon: Icon(icons[index]), label: Text(labels[index])),
-                    ),
+                    destinations: const [
+                      NavigationRailDestination(icon: Icon(Icons.dashboard_rounded), label: Text('Início')),
+                      NavigationRailDestination(icon: Icon(Icons.event_note_rounded), label: Text('Agenda')),
+                      NavigationRailDestination(icon: Icon(Icons.menu_book_rounded), label: Text('Disciplinas')),
+                      NavigationRailDestination(icon: Icon(Icons.calendar_month_rounded), label: Text('Horários')),
+                      NavigationRailDestination(icon: Icon(Icons.assessment_rounded), label: Text('Notas')),
+                      NavigationRailDestination(icon: Icon(Icons.folder_copy_rounded), label: Text('Documentos')),
+                      NavigationRailDestination(icon: Icon(Icons.person_rounded), label: Text('Perfil')),
+                    ],
                   ),
                 ),
               Expanded(child: buildPage()),
@@ -365,18 +470,28 @@ class _StudentHomeState extends State<StudentHome> {
           bottomNavigationBar: wide
               ? null
               : NavigationBar(
-                  selectedIndex: selectedIndex,
-                  onDestinationSelected: (index) => setState(() => selectedIndex = index),
+                  selectedIndex: selectedIndex <= 2 ? selectedIndex : 3,
                   height: 72,
-                  destinations: List.generate(
-                    labels.length,
-                    (index) => NavigationDestination(icon: Icon(icons[index]), label: labels[index]),
-                  ),
+                  labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+                  onDestinationSelected: (index) {
+                    if (index == 3) {
+                      openMoreMenu();
+                    } else {
+                      setState(() => selectedIndex = index);
+                    }
+                  },
+                  destinations: const [
+                    NavigationDestination(icon: Icon(Icons.dashboard_rounded), label: 'Início'),
+                    NavigationDestination(icon: Icon(Icons.event_note_rounded), label: 'Agenda'),
+                    NavigationDestination(icon: Icon(Icons.menu_book_rounded), label: 'Curso'),
+                    NavigationDestination(icon: Icon(Icons.grid_view_rounded), label: 'Mais'),
+                  ],
                 ),
         );
       },
     );
   }
+
 
   Widget buildPage() {
     switch (selectedIndex) {
@@ -392,20 +507,31 @@ class _StudentHomeState extends State<StudentHome> {
 
   Widget pageFrame(String title, String subtitle, Widget child) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(22, 25, 22, 36),
+      padding: const EdgeInsets.fromLTRB(18, 22, 18, 30),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1100),
+          constraints: const BoxConstraints(maxWidth: 1080),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(title, style: Theme.of(context).textTheme.headlineMedium),
-              const SizedBox(height: 6),
-              Text(subtitle, style: const TextStyle(color: muted)),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              const SizedBox(height: 7),
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 700),
+                  child: Text(
+                    subtitle,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: muted, height: 1.45),
+                  ),
+                ),
+              ),
               const SizedBox(height: 22),
               child,
-              const SizedBox(height: 20),
-              const FooterNote(),
             ],
           ),
         ),
@@ -413,123 +539,213 @@ class _StudentHomeState extends State<StudentHome> {
     );
   }
 
+  Widget responsiveGrid(
+    List<Widget> children, {
+    double minTileWidth = 145,
+    double aspectRatio = 1.18,
+  }) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = (constraints.maxWidth / minTileWidth).floor().clamp(1, 4).toInt();
+        return GridView.count(
+          crossAxisCount: columns,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          childAspectRatio: aspectRatio,
+          children: children,
+        );
+      },
+    );
+  }
+
   Widget buildOverview() {
+    final pending = plannerTasks.where((task) => !task.isDone).length;
+    final completed = plannerTasks.where((task) => task.isDone).length;
     return pageFrame(
       'Visão geral',
-      'Sua jornada acadêmica no Campus São Carlos.',
+      'Sua rotina acadêmica em um só lugar.',
       Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(25),
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 25),
             decoration: BoxDecoration(
               color: navy,
-              borderRadius: BorderRadius.circular(22),
-              boxShadow: const [BoxShadow(color: Color(0x1617324D), blurRadius: 22, offset: Offset(0, 10))],
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: const [
+                BoxShadow(color: Color(0x1717324D), blurRadius: 22, offset: Offset(0, 9)),
+              ],
             ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: .12), borderRadius: BorderRadius.circular(30)),
-                  child: const Text('BACHARELADO • CAMPUS SÃO CARLOS', style: TextStyle(color: Colors.white, fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.w800)),
+                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: .12),
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  child: const Text(
+                    'CAMPUS SÃO CARLOS',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.white, fontSize: 10, letterSpacing: 1.3, fontWeight: FontWeight.w800),
+                  ),
                 ),
-                const SizedBox(height: 16),
-                Text(studentName.isEmpty ? 'Bem-vindo(a)' : 'Olá, ' + studentName, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 5),
-                const Text(courseName, style: TextStyle(color: Colors.white, fontSize: 27, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 9),
-                Text('2º semestre do curso • Perfil 02 • Integral • Presencial', style: TextStyle(color: Colors.white.withValues(alpha: .78), fontSize: 14)),
-                const SizedBox(height: 19),
+                const SizedBox(height: 17),
+                Text(
+                  studentName.isEmpty ? 'Bem-vindo(a)' : 'Olá, ' + studentName,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  courseName,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.white, fontSize: 27, height: 1.15, fontWeight: FontWeight.w900),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  '2º perfil curricular  •  Integral  •  Presencial',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.white.withValues(alpha: .78), fontSize: 13, height: 1.4),
+                ),
+                const SizedBox(height: 20),
                 Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
+                  alignment: WrapAlignment.center,
+                  spacing: 9,
+                  runSpacing: 9,
                   children: [
                     FilledButton.icon(
-                      style: FilledButton.styleFrom(backgroundColor: orange, foregroundColor: Colors.white),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: orange,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                      ),
                       onPressed: () => setState(() => selectedIndex = 6),
-                      icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
-                      label: Text(profileSaved ? 'Editar meu perfil' : 'Configurar meu perfil'),
+                      icon: const Icon(Icons.person_outline_rounded, size: 18),
+                      label: const Text('Meu perfil'),
                     ),
                     OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide(color: Colors.white.withValues(alpha: .55))),
-                      onPressed: () => openUrl(sigaUrl),
-                      icon: const Icon(Icons.open_in_new_rounded, size: 17),
-                      label: const Text('Acessar SIGA'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.white,
+                        side: BorderSide(color: Colors.white.withValues(alpha: .55)),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                      ),
+                      onPressed: () => openPlannerTaskForm(),
+                      icon: const Icon(Icons.add_rounded, size: 18),
+                      label: const Text('Nova tarefa'),
                     ),
                   ],
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 13,
-            runSpacing: 13,
-            children: [
-              MetricCard(icon: Icons.menu_book_rounded, value: secondProfileUnits.length.toString(), label: 'disciplinas no 2º perfil', detail: 'Matriz curricular'),
-              MetricCard(icon: Icons.school_rounded, value: secondProfileCredits.toString(), label: 'créditos previstos', detail: secondProfileHours.toString() + ' horas curriculares'),
-              MetricCard(icon: Icons.badge_outlined, value: profileSaved ? studentRa : '—', label: 'número UFSCar', detail: profileSaved ? 'Salvo neste dispositivo' : 'Perfil não configurado'),
-              const MetricCard(icon: Icons.sync_problem_rounded, value: 'SIGA', label: 'dados acadêmicos', detail: 'Integração pendente'),
-            ],
-          ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 15),
+          responsiveGrid([
+            MetricCard(icon: Icons.menu_book_rounded, value: secondProfileUnits.length.toString(), label: 'Disciplinas', detail: 'Perfil curricular'),
+            MetricCard(icon: Icons.school_rounded, value: secondProfileCredits.toString(), label: 'Créditos', detail: 'Carga curricular'),
+            MetricCard(icon: Icons.pending_actions_rounded, value: pending.toString(), label: 'Pendentes', detail: 'Na sua agenda'),
+            MetricCard(icon: Icons.task_alt_rounded, value: completed.toString(), label: 'Concluídas', detail: 'Tarefas finalizadas'),
+          ], minTileWidth: 135, aspectRatio: 1.14),
+          const SizedBox(height: 18),
           LayoutBuilder(
             builder: (context, constraints) {
-              final left = OverviewPanel(
-                title: 'Seu percurso curricular',
+              final curriculum = OverviewPanel(
+                title: 'Percurso curricular',
                 icon: Icons.route_rounded,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('O 2º perfil do Bacharelado em Química reúne seis componentes curriculares, totalizando 24 créditos.'),
-                    const SizedBox(height: 10),
+                    Text(
+                      secondProfileUnits.length.toString() + ' componentes curriculares • ' +
+                          secondProfileCredits.toString() + ' créditos',
+                      style: const TextStyle(color: ink, height: 1.45),
+                    ),
+                    const SizedBox(height: 9),
                     TextButton.icon(
                       onPressed: () => setState(() => selectedIndex = 2),
                       icon: const Icon(Icons.arrow_forward_rounded),
-                      label: const Text('Ver disciplinas e pré-requisitos'),
+                      label: const Text('Ver disciplinas'),
                     ),
                   ],
                 ),
               );
-              final right = OverviewPanel(
-                title: 'Calendário acadêmico',
-                icon: Icons.event_available_rounded,
+              final calendar = OverviewPanel(
+                title: 'Sua semana',
+                icon: Icons.calendar_today_rounded,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('2026/2 — cursos semestrais', style: TextStyle(fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 5),
-                    const Text('17 de agosto a 19 de dezembro de 2026'),
-                    const SizedBox(height: 8),
+                    Text(
+                      scheduleEntries.isEmpty
+                          ? 'Monte sua grade e acompanhe suas aulas por dia.'
+                          : scheduleEntries.length.toString() + ' aulas organizadas na sua semana.',
+                      style: const TextStyle(color: ink, height: 1.45),
+                    ),
+                    const SizedBox(height: 9),
                     TextButton.icon(
-                      onPressed: () => openUrl(officialCalendarUrl),
-                      icon: const Icon(Icons.picture_as_pdf_outlined),
-                      label: const Text('Abrir calendário oficial'),
+                      onPressed: () => setState(() => selectedIndex = 3),
+                      icon: const Icon(Icons.arrow_forward_rounded),
+                      label: const Text('Abrir horários'),
                     ),
                   ],
                 ),
               );
-              if (constraints.maxWidth > 760) {
-                return Row(children: [Expanded(child: left), const SizedBox(width: 13), Expanded(child: right)]);
+              if (constraints.maxWidth >= 650) {
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: curriculum),
+                    const SizedBox(width: 13),
+                    Expanded(child: calendar),
+                  ],
+                );
               }
-              return Column(children: [left, const SizedBox(height: 13), right]);
+              return Column(
+                children: [
+                  curriculum,
+                  const SizedBox(height: 12),
+                  calendar,
+                ],
+              );
             },
           ),
-          const SizedBox(height: 16),
-          NoticeCard(
-            icon: Icons.info_outline_rounded,
-            title: 'Dados curriculares e dados individuais',
-            text: 'As disciplinas vêm da matriz oficial. Sua inscrição em turmas, horários, salas, notas e frequência ainda precisa ser consultada individualmente no SIGA.',
-            actionLabel: 'Consultar o SIGA',
-            onAction: () => openUrl(sigaUrl),
+          const SizedBox(height: 18),
+          OverviewPanel(
+            title: 'Próximos prazos',
+            icon: Icons.event_note_rounded,
+            child: plannerTasks.where((task) => !task.isDone).isEmpty
+                ? const Text('Nenhuma atividade pendente. Sua agenda está livre.', style: TextStyle(color: muted))
+                : Column(
+                    children: (List<PlannerTask>.of(plannerTasks.where((task) => !task.isDone))
+                          ..sort((a, b) => a.dueAt.compareTo(b.dueAt)))
+                        .take(3)
+                        .map((task) => Padding(
+                              padding: const EdgeInsets.only(bottom: 9),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.circle, color: orange, size: 8),
+                                  const SizedBox(width: 9),
+                                  Expanded(
+                                    child: Text(task.title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(fontWeight: FontWeight.w700)),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(_formatPlannerDate(task.dueAt),
+                                      style: const TextStyle(color: muted, fontSize: 11, fontWeight: FontWeight.w700)),
+                                ],
+                              ),
+                            ))
+                        .toList(),
           ),
         ],
       ),
     );
   }
+
 
 
   Widget buildPlanner() {
@@ -544,47 +760,45 @@ class _StudentHomeState extends State<StudentHome> {
     }).toList();
 
     return pageFrame(
-      'Planejador',
-      'Organize provas, trabalhos e tarefas da sua rotina universitária.',
+      'Agenda acadêmica',
+      'Organize provas, trabalhos, leituras e compromissos.',
       Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              const Expanded(child: Text('Sua agenda acadêmica', style: TextStyle(color: navy, fontSize: 18, fontWeight: FontWeight.w800))),
+              const Expanded(child: Text('Suas atividades', style: TextStyle(color: navy, fontSize: 18, fontWeight: FontWeight.w900))),
               FilledButton.icon(
                 style: FilledButton.styleFrom(backgroundColor: navy, foregroundColor: Colors.white),
                 onPressed: () => openPlannerTaskForm(),
-                icon: const Icon(Icons.add_rounded),
+                icon: const Icon(Icons.add_rounded, size: 19),
                 label: const Text('Adicionar'),
               ),
             ],
           ),
           const SizedBox(height: 13),
-          Wrap(spacing: 11, runSpacing: 11, children: [
-            MetricCard(icon: Icons.pending_actions_rounded, value: pending.toString(), label: 'pendentes', detail: 'Atividades em aberto'),
-            MetricCard(icon: Icons.warning_amber_rounded, value: overdue.toString(), label: 'atrasadas', detail: 'Prazo já ultrapassado'),
-            MetricCard(icon: Icons.task_alt_rounded, value: completed.toString(), label: 'concluídas', detail: 'Atividades finalizadas'),
-          ]),
-          const SizedBox(height: 15),
-          NoticeCard(
-            icon: Icons.phone_android_rounded,
-            title: 'Seus dados ficam neste aparelho',
-            text: 'As atividades são salvas localmente no dispositivo. Elas ainda não são sincronizadas com o SIGA nem entre aparelhos.',
+          responsiveGrid([
+            MetricCard(icon: Icons.pending_actions_rounded, value: pending.toString(), label: 'Pendentes', detail: 'Em aberto'),
+            MetricCard(icon: Icons.warning_amber_rounded, value: overdue.toString(), label: 'Atrasadas', detail: 'Prazo vencido'),
+            MetricCard(icon: Icons.task_alt_rounded, value: completed.toString(), label: 'Concluídas', detail: 'Finalizadas'),
+          ], minTileWidth: 135, aspectRatio: 1.22),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: ['Pendentes', 'Concluídas', 'Todas'].map((filter) => ChoiceChip(
+              label: Text(filter),
+              selected: plannerFilter == filter,
+              onSelected: (_) => setState(() => plannerFilter = filter),
+            )).toList(),
           ),
-          const SizedBox(height: 14),
-          Wrap(spacing: 8, children: ['Pendentes', 'Concluídas', 'Todas'].map((filter) => ChoiceChip(
-            label: Text(filter),
-            selected: plannerFilter == filter,
-            onSelected: (_) => setState(() => plannerFilter = filter),
-          )).toList()),
           const SizedBox(height: 12),
           if (visible.isEmpty)
             EmptyAcademicState(
               icon: plannerFilter == 'Concluídas' ? Icons.task_alt_rounded : Icons.event_note_rounded,
-              title: plannerTasks.isEmpty ? 'Seu planejador está vazio' : plannerFilter == 'Concluídas' ? 'Nenhuma atividade concluída' : 'Tudo em dia por aqui',
+              title: plannerTasks.isEmpty ? 'Sua agenda está vazia' : plannerFilter == 'Concluídas' ? 'Nenhuma atividade concluída' : 'Tudo em dia',
               text: plannerTasks.isEmpty
-                  ? 'Adicione uma prova, entrega, leitura ou tarefa para começar a organizar seu semestre.'
+                  ? 'Adicione uma prova, entrega, leitura ou tarefa para organizar seu semestre.'
                   : 'Não há atividades nesta lista no momento.',
               actionLabel: 'Adicionar atividade',
               onAction: () => openPlannerTaskForm(),
@@ -599,49 +813,44 @@ class _StudentHomeState extends State<StudentHome> {
                 onDelete: () { removePlannerTask(task); },
               ),
             )),
-          const SizedBox(height: 5),
-          const Text('Dica: associe cada atividade a uma disciplina para visualizar melhor as entregas de cada matéria.', style: TextStyle(color: muted, fontSize: 12, height: 1.5)),
         ],
       ),
     );
   }
 
+
   Widget buildDisciplines() {
     return pageFrame(
       'Disciplinas',
-      'Componentes do 2º perfil curricular do Bacharelado em Química.',
+      'Componentes curriculares do Bacharelado em Química.',
       Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          NoticeCard(
-            icon: Icons.fact_check_outlined,
-            title: 'Matriz curricular oficial',
-            text: 'A relação descreve o segundo perfil previsto no catálogo. Ela não confirma a inscrição pessoal em cada turma.',
-            actionLabel: 'Abrir catálogo oficial 2026',
-            onAction: () => openUrl(officialCatalogUrl),
+          responsiveGrid(
+            secondProfileUnits.map((unit) => CourseUnitCard(unit: unit)).toList(),
+            minTileWidth: 330,
+            aspectRatio: 1.0,
           ),
           const SizedBox(height: 14),
-          ...secondProfileUnits.map((unit) => Padding(
-                padding: const EdgeInsets.only(bottom: 11),
-                child: CourseUnitCard(unit: unit),
-              )),
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Expanded(child: Text('Total do 2º perfil', style: TextStyle(fontWeight: FontWeight.w800))),
-                  Text(secondProfileCredits.toString() + ' créditos • ' + secondProfileHours.toString() + ' h', style: const TextStyle(color: navy, fontWeight: FontWeight.w800)),
+                  const Expanded(child: Text('Total do perfil curricular', style: TextStyle(fontWeight: FontWeight.w800))),
+                  Text(
+                    secondProfileCredits.toString() + ' créditos  •  ' + secondProfileHours.toString() + ' h',
+                    style: const TextStyle(color: navy, fontWeight: FontWeight.w900),
+                  ),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 12),
-          SourceLink(label: 'Consultar a matriz curricular na ProGrad', onTap: () => openUrl(officialMatrixUrl)),
         ],
       ),
     );
   }
+
 
   Widget buildSchedule() {
     const days = [
@@ -650,143 +859,197 @@ class _StudentHomeState extends State<StudentHome> {
       'Quarta-feira',
       'Quinta-feira',
       'Sexta-feira',
+      'Sábado',
     ];
+    final sorted = List<PersonalScheduleEntry>.of(scheduleEntries)
+      ..sort((a, b) {
+        final dayCompare = days.indexOf(a.day).compareTo(days.indexOf(b.day));
+        return dayCompare != 0 ? dayCompare : a.startMinute.compareTo(b.startMinute);
+      });
 
     return pageFrame(
-      'Horários e salas',
-      'Sua grade semanal proposta para o 2º semestre de Química.',
+      'Horários',
+      'Monte e consulte sua grade semanal de aulas.',
       Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          NoticeCard(
-            icon: Icons.edit_calendar_rounded,
-            title: 'Grade pessoal demonstrativa • 24 h de aula',
-            text: scheduleNotice,
-            actionLabel: 'Conferir turmas e salas no SIGA',
-            onAction: () => openUrl(sigaUrl),
+          Row(
+            children: [
+              const Expanded(child: Text('Grade da semana', style: TextStyle(color: navy, fontSize: 18, fontWeight: FontWeight.w900))),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(backgroundColor: navy, foregroundColor: Colors.white),
+                onPressed: () => openScheduleForm(),
+                icon: const Icon(Icons.add_rounded, size: 19),
+                label: const Text('Adicionar'),
+              ),
+            ],
           ),
           const SizedBox(height: 14),
-          ...days.map((day) {
-            final entries = weeklySchedule.where((entry) => entry.day == day).toList();
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 13),
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
+          if (sorted.isEmpty)
+            EmptyAcademicState(
+              icon: Icons.calendar_month_rounded,
+              title: 'Sua grade começa aqui',
+              text: 'Adicione as disciplinas, os dias, os horários e as salas das suas aulas.',
+              actionLabel: 'Adicionar aula',
+              onAction: () => openScheduleForm(),
+            )
+          else
+            ...days.map((day) {
+              final entries = sorted.where((entry) => entry.day == day).toList();
+              if (entries.isEmpty) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(15, 15, 12, 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(day, style: const TextStyle(color: navy, fontSize: 15, fontWeight: FontWeight.w900)),
+                        const SizedBox(height: 10),
+                        ...entries.map((entry) => PersonalScheduleTile(
+                          entry: entry,
+                          onEdit: () => openScheduleForm(entry: entry),
+                          onDelete: () => removeScheduleEntry(entry),
+                        )),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }),
+        ],
+      ),
+    );
+  }
+
+
+  Widget buildGrades() {
+    final average = gradeEntries.isEmpty
+        ? '—'
+        : (gradeEntries.fold<double>(0, (sum, entry) => sum + entry.score) / gradeEntries.length)
+            .toStringAsFixed(1)
+            .replaceAll('.', ',');
+    return pageFrame(
+      'Notas e avaliações',
+      'Registre suas avaliações e acompanhe seu desempenho.',
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Expanded(child: Text('Seu desempenho', style: TextStyle(color: navy, fontSize: 18, fontWeight: FontWeight.w900))),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(backgroundColor: navy, foregroundColor: Colors.white),
+                onPressed: openGradeForm,
+                icon: const Icon(Icons.add_rounded, size: 19),
+                label: const Text('Adicionar'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 13),
+          responsiveGrid([
+            MetricCard(icon: Icons.assignment_turned_in_outlined, value: gradeEntries.length.toString(), label: 'Avaliações', detail: 'Registradas'),
+            MetricCard(icon: Icons.show_chart_rounded, value: average, label: 'Média', detail: 'Das notas inseridas'),
+          ], minTileWidth: 145, aspectRatio: 1.22),
+          const SizedBox(height: 16),
+          if (gradeEntries.isEmpty)
+            EmptyAcademicState(
+              icon: Icons.assessment_rounded,
+              title: 'Nenhuma avaliação registrada',
+              text: 'Adicione suas notas por disciplina para acompanhar sua evolução ao longo do semestre.',
+              actionLabel: 'Adicionar avaliação',
+              onAction: openGradeForm,
+            )
+          else
+            ...secondProfileUnits.map((unit) {
+              final records = gradeEntries.where((entry) => entry.courseCode == unit.code).toList()
+                ..sort((a, b) => a.title.compareTo(b.title));
+              if (records.isEmpty) return const SizedBox.shrink();
+              final courseAverage = records.fold<double>(0, (sum, entry) => sum + entry.score) / records.length;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 11),
+                child: OverviewPanel(
+                  title: unit.name,
+                  icon: Icons.menu_book_rounded,
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        day,
-                        style: const TextStyle(
-                          color: navy,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
-                        ),
+                      Row(
+                        children: [
+                          const Text('Média registrada', style: TextStyle(color: muted, fontSize: 12)),
+                          const Spacer(),
+                          Text(
+                            courseAverage.toStringAsFixed(1).replaceAll('.', ','),
+                            style: const TextStyle(color: navy, fontSize: 19, fontWeight: FontWeight.w900),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 10),
-                      ...entries.map((entry) => ScheduleTile(entry: entry)),
+                      const Divider(height: 18),
+                      ...records.map((record) => PersonalGradeTile(
+                        entry: record,
+                        onDelete: () => removeGradeEntry(record),
+                      )),
                     ],
                   ),
                 ),
-              ),
-            );
-          }),
-          const SizedBox(height: 6),
-          const OverviewPanel(
-            title: 'Localização do Campus São Carlos',
-            icon: Icons.location_on_outlined,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Universidade Federal de São Carlos'),
-                SizedBox(height: 6),
-                Text(departmentAddress),
-                SizedBox(height: 8),
-                Text('Os nomes de salas/laboratórios mostrados na grade são referências fictícias para prototipação. Consulte o SIGA para a localização oficial de cada turma.'),
-              ],
-            ),
-          ),
-          const SizedBox(height: 9),
-          SourceLink(
-            label: 'Abrir localização do campus no mapa',
-            onTap: () => openUrl(
-              'https://www.google.com/maps/search/?api=1&query=Universidade+Federal+de+Sao+Carlos+Campus+Sao+Carlos',
-            ),
-          ),
+              );
+            }),
         ],
       ),
     );
   }
 
-  Widget buildGrades() {
-    return pageFrame(
-      'Notas e frequência',
-      'Exemplo de boletim parcial para demonstrar a experiência do aplicativo.',
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          NoticeCard(
-            icon: Icons.science_outlined,
-            title: 'Dados demonstrativos — não são notas oficiais',
-            text: 'As avaliações, médias e frequências abaixo foram inventadas para preencher o protótipo a seu pedido. Não foram consultadas no SIGA e não representam seu histórico escolar. Os valores reais só podem ser importados por integração autorizada.',
-            actionLabel: 'Consultar dados oficiais no SIGA',
-            onAction: () => openUrl(sigaUrl),
-          ),
-          const SizedBox(height: 14),
-          ...demoGrades.map(
-            (grade) => Padding(
-              padding: const EdgeInsets.only(bottom: 11),
-              child: DemoGradeCard(grade: grade),
-            ),
-          ),
-          const SizedBox(height: 5),
-          const OverviewPanel(
-            title: 'Como ler este exemplo',
-            icon: Icons.info_outline_rounded,
-            child: Text(
-              'P1 e P2 são notas ilustrativas em escala de 0 a 10. A média parcial e o percentual de frequência também são fictícios. O aplicativo não calcula aprovação nem reprovação com base nesses dados.',
-            ),
-          ),
-          const SizedBox(height: 13),
-          NoticeCard(
-            icon: Icons.verified_outlined,
-            title: 'Histórico escolar oficial',
-            text: 'A ProGrad informa que o SIGA permite emitir Histórico Completo, Histórico Oficial e Atestado de Matrícula.',
-            actionLabel: 'Ver documentos acadêmicos',
-            onAction: () => openUrl(documentsUrl),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget buildDocuments() {
     return pageFrame(
-      'Documentos acadêmicos',
-      'Acesso aos sistemas e às referências oficiais da Universidade.',
+      'Central acadêmica',
+      'Acesse rapidamente as principais áreas da sua rotina universitária.',
       Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          DocumentCard(icon: Icons.assignment_turned_in_outlined, title: 'Atestado de matrícula e histórico', description: 'Emissão de documentos acadêmicos oficiais diretamente pelo SIGA.', action: 'Acessar SIGA', onTap: () => openUrl(sigaUrl)),
-          const SizedBox(height: 11),
-          DocumentCard(icon: Icons.grid_view_rounded, title: 'Matriz curricular do Bacharelado', description: 'Disciplinas, perfis, créditos e pré-requisitos.', action: 'Abrir matriz', onTap: () => openUrl(officialMatrixUrl)),
-          const SizedBox(height: 11),
-          DocumentCard(icon: Icons.menu_book_outlined, title: 'Catálogo do curso — 2026', description: 'Informações do curso, matriz curricular e ementário.', action: 'Abrir catálogo', onTap: () => openUrl(officialCatalogUrl)),
-          const SizedBox(height: 11),
-          DocumentCard(icon: Icons.event_note_rounded, title: 'Calendário acadêmico 2026', description: 'Datas dos períodos letivos e prazos acadêmicos.', action: 'Abrir calendário', onTap: () => openUrl(officialCalendarUrl)),
-          const SizedBox(height: 15),
+          responsiveGrid([
+            DocumentCard(
+              icon: Icons.menu_book_rounded,
+              title: 'Matriz curricular',
+              description: 'Disciplinas, créditos e pré-requisitos do curso.',
+              action: 'Ver disciplinas',
+              onTap: () => setState(() => selectedIndex = 2),
+            ),
+            DocumentCard(
+              icon: Icons.calendar_month_rounded,
+              title: 'Grade semanal',
+              description: 'Organize aulas, horários e salas em um só lugar.',
+              action: 'Abrir horários',
+              onTap: () => setState(() => selectedIndex = 3),
+            ),
+            DocumentCard(
+              icon: Icons.assessment_rounded,
+              title: 'Notas e avaliações',
+              description: 'Registre resultados e acompanhe suas médias.',
+              action: 'Acompanhar notas',
+              onTap: () => setState(() => selectedIndex = 4),
+            ),
+            DocumentCard(
+              icon: Icons.event_note_rounded,
+              title: 'Agenda acadêmica',
+              description: 'Provas, trabalhos, leituras e prazos importantes.',
+              action: 'Abrir agenda',
+              onTap: () => setState(() => selectedIndex = 1),
+            ),
+          ], minTileWidth: 230, aspectRatio: 1.3),
+          const SizedBox(height: 16),
           const OverviewPanel(
             title: 'Coordenação do curso',
             icon: Icons.support_agent_rounded,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Bacharelado em Química — Campus São Carlos'),
-                SizedBox(height: 6),
+                Text('Bacharelado em Química — Campus São Carlos', style: TextStyle(fontWeight: FontWeight.w700)),
+                SizedBox(height: 7),
                 Text('E-mail: ' + departmentEmail),
                 Text('Telefone: ' + departmentPhone),
-                SizedBox(height: 6),
-                Text(departmentAddress),
+                SizedBox(height: 7),
+                Text(departmentAddress, style: TextStyle(color: muted, height: 1.4)),
               ],
             ),
           ),
@@ -795,35 +1058,40 @@ class _StudentHomeState extends State<StudentHome> {
     );
   }
 
+
   Widget buildProfile() {
     return pageFrame(
       'Meu perfil',
-      'Identificação local para personalizar sua experiência acadêmica.',
+      'Sua identificação e informações acadêmicas.',
       Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          NoticeCard(
-            icon: Icons.lock_outline_rounded,
-            title: profileSaved ? 'Perfil salvo neste dispositivo' : 'Configure seu perfil',
-            text: profileSaved
-                ? 'O RA e o nome ficam armazenados localmente no aparelho. Não são enviados à UFSCar ou ao SIGA por este aplicativo.'
-                : 'Informe seu número UFSCar para associar os dados locais ao perfil neste aparelho. Isso não cria uma matrícula ou uma conta no SIGA.',
-            actionLabel: profileSaved ? 'Apagar perfil local' : null,
-            onAction: profileSaved ? clearProfile : null,
-          ),
-          const SizedBox(height: 14),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(19),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text('Identificação do estudante', style: TextStyle(color: navy, fontSize: 18, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 15),
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text('Identificação do estudante', style: TextStyle(color: navy, fontSize: 18, fontWeight: FontWeight.w900)),
+                      ),
+                      if (profileSaved)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(color: const Color(0xFFEAF3EE), borderRadius: BorderRadius.circular(30)),
+                          child: const Text('Perfil ativo', style: TextStyle(color: Color(0xFF2E7653), fontSize: 11, fontWeight: FontWeight.w800)),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  const Text('Personalize sua experiência acadêmica com seus dados.', style: TextStyle(color: muted)),
+                  const SizedBox(height: 17),
                   TextField(
                     controller: nameController,
                     textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(labelText: 'Nome completo (opcional)', prefixIcon: Icon(Icons.person_outline_rounded)),
+                    decoration: const InputDecoration(labelText: 'Nome completo', prefixIcon: Icon(Icons.person_outline_rounded)),
                   ),
                   const SizedBox(height: 12),
                   TextField(
@@ -842,28 +1110,35 @@ class _StudentHomeState extends State<StudentHome> {
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
-                      style: FilledButton.styleFrom(backgroundColor: navy, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 15)),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: navy,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 15),
+                      ),
                       onPressed: saveProfile,
                       icon: const Icon(Icons.save_rounded),
-                      label: const Text('Salvar perfil neste dispositivo'),
+                      label: const Text('Salvar perfil'),
                     ),
                   ),
+                  if (profileSaved) ...[
+                    const SizedBox(height: 6),
+                    TextButton.icon(
+                      onPressed: clearProfile,
+                      icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                      label: const Text('Apagar perfil'),
+                      style: TextButton.styleFrom(foregroundColor: muted),
+                    ),
+                  ],
                 ],
               ),
             ),
-          ),
-          const SizedBox(height: 14),
-          NoticeCard(
-            icon: Icons.security_rounded,
-            title: 'Privacidade e autenticação',
-            text: 'Não informe sua senha do SIGA aqui. A autenticação institucional deve ocorrer no ambiente oficial. A integração autorizada com dados acadêmicos individuais depende da UFSCar.',
-            actionLabel: 'Abrir ambiente oficial',
-            onAction: () => openUrl(sigaUrl),
           ),
         ],
       ),
     );
   }
+
+
 }
 
 
@@ -1073,23 +1348,35 @@ class MetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 220,
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, color: orange, size: 21),
-              const SizedBox(height: 11),
-              Text(value, style: const TextStyle(color: navy, fontSize: 25, fontWeight: FontWeight.w900)),
-              const SizedBox(height: 3),
-              Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
-              const SizedBox(height: 3),
-              Text(detail, style: const TextStyle(color: muted, fontSize: 12)),
-            ],
-          ),
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 13),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: orange, size: 20),
+            const SizedBox(height: 7),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(value, style: const TextStyle(color: navy, fontSize: 24, fontWeight: FontWeight.w900)),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              detail,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: muted, fontSize: 10),
+            ),
+          ],
         ),
       ),
     );
@@ -1121,53 +1408,6 @@ class OverviewPanel extends StatelessWidget {
             child,
           ],
         ),
-      ),
-    );
-  }
-}
-
-class NoticeCard extends StatelessWidget {
-  const NoticeCard({super.key, required this.icon, required this.title, required this.text, this.actionLabel, this.onAction});
-  final IconData icon;
-  final String title;
-  final String text;
-  final String? actionLabel;
-  final VoidCallback? onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(17),
-      decoration: BoxDecoration(
-        color: const Color(0xFFEAF0F5),
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: const Color(0xFFD7E1EA)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, color: navy, size: 21),
-              const SizedBox(width: 9),
-              Expanded(child: Text(title, style: const TextStyle(color: navy, fontWeight: FontWeight.w800, fontSize: 15))),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(text, style: const TextStyle(color: ink, height: 1.5)),
-          if (actionLabel != null && onAction != null) ...[
-            const SizedBox(height: 7),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: onAction,
-                icon: const Icon(Icons.arrow_outward_rounded, size: 16),
-                label: Text(actionLabel!),
-              ),
-            ),
-          ],
-        ],
       ),
     );
   }
@@ -1219,13 +1459,6 @@ class CourseUnitCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(unit.department, style: const TextStyle(color: muted, fontSize: 12)),
             const SizedBox(height: 9),
-            const Row(
-              children: [
-                Icon(Icons.info_outline_rounded, color: muted, size: 15),
-                SizedBox(width: 6),
-                Expanded(child: Text('Componente do currículo; inscrição individual não verificada.', style: TextStyle(color: muted, fontSize: 11))),
-              ],
-            ),
           ],
         ),
       ),
@@ -1243,184 +1476,6 @@ class SmallTag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
       decoration: BoxDecoration(color: const Color(0xFFF2F5F7), borderRadius: BorderRadius.circular(8)),
       child: Text(label, style: const TextStyle(color: muted, fontSize: 11, fontWeight: FontWeight.w600)),
-    );
-  }
-}
-
-class ScheduleReferenceCard extends StatelessWidget {
-  const ScheduleReferenceCard({super.key, required this.unit});
-  final CourseUnit unit;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(unit.code, style: const TextStyle(color: orange, fontWeight: FontWeight.w900, fontSize: 12)),
-            const SizedBox(height: 5),
-            Text(unit.name, style: const TextStyle(color: navy, fontWeight: FontWeight.w800, fontSize: 16)),
-            const SizedBox(height: 7),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.schedule_rounded, size: 17, color: navy),
-                const SizedBox(width: 8),
-                Expanded(child: Text(unit.scheduleReference, style: const TextStyle(color: navy, fontWeight: FontWeight.w700))),
-              ],
-            ),
-            const SizedBox(height: 5),
-            Text(unit.department + ' • horário de referência do currículo', style: const TextStyle(color: muted, fontSize: 11)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class ScheduleTile extends StatelessWidget {
-  const ScheduleTile({super.key, required this.entry});
-
-  final WeeklyScheduleEntry entry;
-
-  @override
-  Widget build(BuildContext context) {
-    final free = entry.isFree;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: free ? const Color(0xFFF4F6F8) : const Color(0xFFEAF0F5),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: free ? line : const Color(0xFFD7E1EA)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 108,
-            child: Text(
-              entry.time,
-              style: const TextStyle(
-                color: navy,
-                fontWeight: FontWeight.w800,
-                fontSize: 12,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  free ? 'Estudo independente • horário sem aula' : entry.courseName!,
-                  style: TextStyle(
-                    color: free ? muted : navy,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                if (!free) ...[
-                  const SizedBox(height: 4),
-                  Text(entry.courseCode!, style: const TextStyle(color: muted, fontSize: 11)),
-                  const SizedBox(height: 3),
-                  Text(entry.location ?? 'Local demonstrativo — a confirmar', style: const TextStyle(color: muted, fontSize: 11)),
-                  const SizedBox(height: 2),
-                  const Text('Sala ilustrativa • confirmar no SIGA', style: TextStyle(color: muted, fontSize: 10)),
-                ],
-                if (free && entry.location != null) ...[
-                  const SizedBox(height: 3),
-                  Text(entry.location!, style: const TextStyle(color: muted, fontSize: 11)),
-                ],
-              ],
-            ),
-          ),
-          if (entry.isDoubleLab)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFEEE7),
-                borderRadius: BorderRadius.circular(7),
-              ),
-              child: const Text(
-                'DUPLA',
-                style: TextStyle(color: orange, fontSize: 9, fontWeight: FontWeight.w900),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class DemoGradeCard extends StatelessWidget {
-  const DemoGradeCard({super.key, required this.grade});
-
-  final DemoGrade grade;
-
-  String formatGrade(double value) => value.toStringAsFixed(1).replaceAll('.', ',');
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(grade.courseCode, style: const TextStyle(color: orange, fontWeight: FontWeight.w900, fontSize: 11)),
-            const SizedBox(height: 4),
-            Text(grade.courseName, style: const TextStyle(color: navy, fontSize: 15, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 13),
-            Row(
-              children: [
-                Expanded(child: _GradeValue(label: 'P1', value: formatGrade(grade.firstAssessment))),
-                Expanded(child: _GradeValue(label: 'P2', value: formatGrade(grade.secondAssessment))),
-                Expanded(child: _GradeValue(label: 'Média parcial', value: formatGrade(grade.partialAverage), emphasized: true)),
-                Expanded(child: _GradeValue(label: 'Frequência', value: '${grade.attendance}%')),
-              ],
-            ),
-            const SizedBox(height: 10),
-            const Row(
-              children: [
-                Icon(Icons.info_outline_rounded, size: 14, color: muted),
-                SizedBox(width: 5),
-                Text('Valores fictícios • em andamento', style: TextStyle(color: muted, fontSize: 11)),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _GradeValue extends StatelessWidget {
-  const _GradeValue({required this.label, required this.value, this.emphasized = false});
-
-  final String label;
-  final String value;
-  final bool emphasized;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(color: muted, fontSize: 10)),
-        const SizedBox(height: 4),
-        Text(
-          value,
-          style: TextStyle(
-            color: emphasized ? navy : ink,
-            fontSize: emphasized ? 18 : 16,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-      ],
     );
   }
 }
@@ -1457,7 +1512,7 @@ class EmptyAcademicState extends StatelessWidget {
             FilledButton.icon(
               style: FilledButton.styleFrom(backgroundColor: navy, foregroundColor: Colors.white),
               onPressed: onAction,
-              icon: const Icon(Icons.open_in_new_rounded, size: 17),
+              icon: const Icon(Icons.add_rounded, size: 18),
               label: Text(actionLabel),
             ),
           ],
@@ -1530,38 +1585,485 @@ class ReadOnlyDetail extends StatelessWidget {
   }
 }
 
-class SourceLink extends StatelessWidget {
-  const SourceLink({super.key, required this.label, required this.onTap});
+
+class UFSCarWordmark extends StatelessWidget {
+  const UFSCarWordmark({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 37,
+          height: 37,
+          decoration: BoxDecoration(color: navy, borderRadius: BorderRadius.circular(12)),
+          child: Stack(
+            children: [
+              const Center(child: Icon(Icons.auto_stories_rounded, color: Colors.white, size: 22)),
+              Positioned(
+                right: 5,
+                bottom: 5,
+                child: Container(width: 7, height: 7, decoration: const BoxDecoration(color: orange, shape: BoxShape.circle)),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 9),
+        const Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('UFSCar', style: TextStyle(color: navy, fontSize: 17, height: 1.0, fontWeight: FontWeight.w900)),
+            SizedBox(height: 4),
+            Text('PLANNER', style: TextStyle(color: orange, fontSize: 9, height: 1.0, letterSpacing: 2.0, fontWeight: FontWeight.w900)),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class MoreDestinationTile extends StatelessWidget {
+  const MoreDestinationTile({super.key, required this.icon, required this.label, required this.onTap});
+  final IconData icon;
   final String label;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: TextButton.icon(onPressed: onTap, icon: const Icon(Icons.open_in_new_rounded, size: 16), label: Text(label)),
+    return Material(
+      color: const Color(0xFFF4F6F8),
+      borderRadius: BorderRadius.circular(15),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(15),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Row(
+            children: [
+              Icon(icon, color: navy, size: 21),
+              const SizedBox(width: 9),
+              Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: navy, fontWeight: FontWeight.w800))),
+              const Icon(Icons.chevron_right_rounded, color: muted, size: 18),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
 
-class FooterNote extends StatelessWidget {
-  const FooterNote({super.key});
+String _formatMinutes(int value) {
+  final hours = value ~/ 60;
+  final minutes = value % 60;
+  return hours.toString().padLeft(2, '0') + ':' + minutes.toString().padLeft(2, '0');
+}
+
+class PersonalScheduleEntry {
+  const PersonalScheduleEntry({
+    required this.id,
+    required this.courseCode,
+    required this.day,
+    required this.startMinute,
+    required this.endMinute,
+    this.room = '',
+  });
+
+  final String id;
+  final String courseCode;
+  final String day;
+  final int startMinute;
+  final int endMinute;
+  final String room;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'courseCode': courseCode,
+    'day': day,
+    'startMinute': startMinute,
+    'endMinute': endMinute,
+    'room': room,
+  };
+
+  factory PersonalScheduleEntry.fromJson(Map<String, dynamic> json) => PersonalScheduleEntry(
+    id: json['id']?.toString() ?? DateTime.now().microsecondsSinceEpoch.toString(),
+    courseCode: json['courseCode']?.toString() ?? '',
+    day: json['day']?.toString() ?? 'Segunda-feira',
+    startMinute: (json['startMinute'] as num?)?.toInt() ?? 480,
+    endMinute: (json['endMinute'] as num?)?.toInt() ?? 600,
+    room: json['room']?.toString() ?? '',
+  );
+}
+
+List<PersonalScheduleEntry> decodeScheduleEntries(String raw) {
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is! List) return [];
+    return decoded.whereType<Map>()
+        .map((entry) => PersonalScheduleEntry.fromJson(Map<String, dynamic>.from(entry)))
+        .where((entry) => entry.courseCode.isNotEmpty && entry.endMinute > entry.startMinute)
+        .toList();
+  } catch (_) {
+    return [];
+  }
+}
+
+class PersonalGradeEntry {
+  const PersonalGradeEntry({
+    required this.id,
+    required this.courseCode,
+    required this.title,
+    required this.score,
+  });
+
+  final String id;
+  final String courseCode;
+  final String title;
+  final double score;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'courseCode': courseCode,
+    'title': title,
+    'score': score,
+  };
+
+  factory PersonalGradeEntry.fromJson(Map<String, dynamic> json) => PersonalGradeEntry(
+    id: json['id']?.toString() ?? DateTime.now().microsecondsSinceEpoch.toString(),
+    courseCode: json['courseCode']?.toString() ?? '',
+    title: json['title']?.toString() ?? '',
+    score: (json['score'] as num?)?.toDouble() ?? 0,
+  );
+}
+
+List<PersonalGradeEntry> decodeGradeEntries(String raw) {
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is! List) return [];
+    return decoded.whereType<Map>()
+        .map((entry) => PersonalGradeEntry.fromJson(Map<String, dynamic>.from(entry)))
+        .where((entry) => entry.courseCode.isNotEmpty && entry.title.trim().isNotEmpty && entry.score >= 0 && entry.score <= 10)
+        .toList();
+  } catch (_) {
+    return [];
+  }
+}
+
+class ScheduleEntryDialog extends StatefulWidget {
+  const ScheduleEntryDialog({super.key, this.entry});
+  final PersonalScheduleEntry? entry;
+
+  @override
+  State<ScheduleEntryDialog> createState() => _ScheduleEntryDialogState();
+}
+
+class _ScheduleEntryDialogState extends State<ScheduleEntryDialog> {
+  static const days = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+  final formKey = GlobalKey<FormState>();
+  late final TextEditingController roomController;
+  late String courseCode;
+  late String day;
+  late TimeOfDay startTime;
+  late TimeOfDay endTime;
+
+  @override
+  void initState() {
+    super.initState();
+    roomController = TextEditingController(text: widget.entry?.room ?? '');
+    courseCode = widget.entry?.courseCode ?? secondProfileUnits.first.code;
+    day = days.contains(widget.entry?.day) ? widget.entry!.day : days.first;
+    startTime = widget.entry == null
+        ? const TimeOfDay(hour: 8, minute: 0)
+        : TimeOfDay(hour: widget.entry!.startMinute ~/ 60, minute: widget.entry!.startMinute % 60);
+    endTime = widget.entry == null
+        ? const TimeOfDay(hour: 10, minute: 0)
+        : TimeOfDay(hour: widget.entry!.endMinute ~/ 60, minute: widget.entry!.endMinute % 60);
+  }
+
+  @override
+  void dispose() {
+    roomController.dispose();
+    super.dispose();
+  }
+
+  Future<void> pickTime({required bool start}) async {
+    final selected = await showTimePicker(
+      context: context,
+      initialTime: start ? startTime : endTime,
+    );
+    if (selected == null) return;
+    setState(() {
+      if (start) {
+        startTime = selected;
+      } else {
+        endTime = selected;
+      }
+    });
+  }
+
+  void save() {
+    if (!formKey.currentState!.validate()) return;
+    final startMinute = startTime.hour * 60 + startTime.minute;
+    final endMinute = endTime.hour * 60 + endTime.minute;
+    if (endMinute <= startMinute) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('O horário final deve ser posterior ao inicial.')));
+      return;
+    }
+    Navigator.of(context).pop(PersonalScheduleEntry(
+      id: widget.entry?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
+      courseCode: courseCode,
+      day: day,
+      startMinute: startMinute,
+      endMinute: endMinute,
+      room: roomController.text.trim(),
+    ));
+  }
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.only(top: 5),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return AlertDialog(
+      title: Text(widget.entry == null ? 'Adicionar aula' : 'Editar aula'),
+      content: SizedBox(
+        width: 460,
+        child: Form(
+          key: formKey,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DropdownButtonFormField<String>(
+                  value: courseCode,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Disciplina'),
+                  items: secondProfileUnits.map((unit) => DropdownMenuItem(
+                    value: unit.code,
+                    child: Text(unit.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  )).toList(),
+                  onChanged: (value) { if (value != null) setState(() => courseCode = value); },
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  value: day,
+                  decoration: const InputDecoration(labelText: 'Dia da semana'),
+                  items: days.map((item) => DropdownMenuItem(value: item, child: Text(item))).toList(),
+                  onChanged: (value) { if (value != null) setState(() => day = value); },
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => pickTime(start: true),
+                        icon: const Icon(Icons.schedule_rounded, size: 17),
+                        label: Text(_formatMinutes(startTime.hour * 60 + startTime.minute)),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => pickTime(start: false),
+                        icon: const Icon(Icons.schedule_rounded, size: 17),
+                        label: Text(_formatMinutes(endTime.hour * 60 + endTime.minute)),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: roomController,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(labelText: 'Sala (opcional)', prefixIcon: Icon(Icons.location_on_outlined)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+        FilledButton(onPressed: save, child: const Text('Salvar aula')),
+      ],
+    );
+  }
+}
+
+class GradeEntryDialog extends StatefulWidget {
+  const GradeEntryDialog({super.key});
+
+  @override
+  State<GradeEntryDialog> createState() => _GradeEntryDialogState();
+}
+
+class _GradeEntryDialogState extends State<GradeEntryDialog> {
+  final formKey = GlobalKey<FormState>();
+  final titleController = TextEditingController();
+  final scoreController = TextEditingController();
+  String courseCode = secondProfileUnits.first.code;
+
+  @override
+  void dispose() {
+    titleController.dispose();
+    scoreController.dispose();
+    super.dispose();
+  }
+
+  void save() {
+    if (!formKey.currentState!.validate()) return;
+    final score = double.tryParse(scoreController.text.trim().replaceAll(',', '.'));
+    if (score == null || score < 0 || score > 10) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Informe uma nota entre 0 e 10.')));
+      return;
+    }
+    Navigator.of(context).pop(PersonalGradeEntry(
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      courseCode: courseCode,
+      title: titleController.text.trim(),
+      score: score,
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Adicionar avaliação'),
+      content: SizedBox(
+        width: 440,
+        child: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<String>(
+                value: courseCode,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Disciplina'),
+                items: secondProfileUnits.map((unit) => DropdownMenuItem(
+                  value: unit.code,
+                  child: Text(unit.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                )).toList(),
+                onChanged: (value) { if (value != null) setState(() => courseCode = value); },
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: titleController,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(labelText: 'Nome da avaliação', prefixIcon: Icon(Icons.edit_note_rounded)),
+                validator: (value) => value == null || value.trim().isEmpty ? 'Informe o nome da avaliação.' : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: scoreController,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(labelText: 'Nota (0 a 10)', prefixIcon: Icon(Icons.grade_outlined)),
+                validator: (value) {
+                  final parsed = double.tryParse((value ?? '').trim().replaceAll(',', '.'));
+                  return parsed == null || parsed < 0 || parsed > 10 ? 'Digite uma nota entre 0 e 10.' : null;
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+        FilledButton(onPressed: save, child: const Text('Salvar nota')),
+      ],
+    );
+  }
+}
+
+class PersonalScheduleTile extends StatelessWidget {
+  const PersonalScheduleTile({super.key, required this.entry, required this.onEdit, required this.onDelete});
+  final PersonalScheduleEntry entry;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(11),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEAF0F5),
+        borderRadius: BorderRadius.circular(13),
+      ),
+      child: Row(
         children: [
-          Divider(color: line),
-          SizedBox(height: 8),
-          Text(
-            'Projeto em desenvolvimento. Dados curriculares consultados em fontes oficiais da UFSCar. Informações pessoais e acadêmicas devem ser confirmadas no SIGA.',
-            style: TextStyle(color: muted, fontSize: 11, height: 1.5),
+          SizedBox(
+            width: 86,
+            child: Text(
+              _formatMinutes(entry.startMinute) + '\n' + _formatMinutes(entry.endMinute),
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: navy, fontSize: 11, height: 1.5, fontWeight: FontWeight.w900),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Container(width: 1, height: 39, color: const Color(0xFFD3DDE5)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(_plannerCourseName(entry.courseCode), maxLines: 2, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: navy, fontSize: 13, fontWeight: FontWeight.w800)),
+                if (entry.room.isNotEmpty)
+                  Text(entry.room, maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: muted, fontSize: 11)),
+              ],
+            ),
+          ),
+          PopupMenuButton<String>(
+            tooltip: 'Opções da aula',
+            onSelected: (value) {
+              if (value == 'edit') onEdit();
+              if (value == 'delete') onDelete();
+            },
+            itemBuilder: (context) => const [
+              PopupMenuItem(value: 'edit', child: Text('Editar')),
+              PopupMenuItem(value: 'delete', child: Text('Excluir')),
+            ],
           ),
         ],
       ),
     );
   }
 }
+
+class PersonalGradeTile extends StatelessWidget {
+  const PersonalGradeTile({super.key, required this.entry, required this.onDelete});
+  final PersonalGradeEntry entry;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 9),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(entry.title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: ink, fontWeight: FontWeight.w700)),
+                Text(entry.courseCode, style: const TextStyle(color: muted, fontSize: 10)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Text(entry.score.toStringAsFixed(1).replaceAll('.', ','),
+              style: const TextStyle(color: navy, fontSize: 16, fontWeight: FontWeight.w900)),
+          IconButton(
+            tooltip: 'Excluir avaliação',
+            visualDensity: VisualDensity.compact,
+            onPressed: onDelete,
+            icon: const Icon(Icons.delete_outline_rounded, color: muted, size: 19),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
