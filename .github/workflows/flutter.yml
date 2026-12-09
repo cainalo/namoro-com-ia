@@ -82,15 +82,15 @@ jobs:
       - name: Verify APK package identity
         run: |
           APK="build/app/outputs/flutter-apk/app-release.apk"
-          SDK="\${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           BUILD_TOOLS="$(find "$SDK/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
-          ACTUAL="$("$BUILD_TOOLS/aapt" dump badging "$APK" | sed -n "s/^package: name='\\\\([^']*\\\\)'.*/\\\\1/p")"
+          ACTUAL="$("$BUILD_TOOLS/aapt" dump badging "$APK" | awk -F"\047" '/^package: name=/{print $2; exit}')"
           echo "applicationId: $ACTUAL"
           test "$ACTUAL" = "br.com.ufscar.vidaacademica"
       - name: Verify APK signing certificate
         run: |
           APK="build/app/outputs/flutter-apk/app-release.apk"
-          SDK="\${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           BUILD_TOOLS="$(find "$SDK/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           EXPECTED="4c92246a384e38487c3e84fa4d439041864976f4baebcfcbdc3d1e5d26c1181d"
           ACTUAL="$("$BUILD_TOOLS/apksigner" verify --print-certs "$APK" 2>&1 | grep -i 'certificate SHA-256 digest' | grep -Eo '[[:xdigit:]]{64}' | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
