@@ -1,9 +1,11 @@
 import 'dart:convert';
 
+import '../attendance.dart';
 import '../curriculum.dart';
 import '../planner_data.dart';
 import '../planner_entries.dart';
 import '../subject_details.dart';
+import 'attendance_store.dart';
 import 'reminders.dart';
 import 'study_progress_store.dart';
 import 'subject_details_store.dart';
@@ -28,6 +30,7 @@ class PlannerBackupData {
     this.simulatedGrades = const [],
     this.materials = const {},
     this.studyProgress = const {},
+    this.attendance = const [],
   });
 
   final String studentName;
@@ -42,10 +45,11 @@ class PlannerBackupData {
   final List<SimulatedGrades> simulatedGrades;
   final Map<String, List<StudyMaterial>> materials;
   final Map<String, StudyProgress> studyProgress;
+  final List<AttendanceRecord> attendance;
 }
 
 class PlannerBackup {
-  static const int currentVersion = 3;
+  static const int currentVersion = 4;
 
   static String exportToJson({
     required String studentName,
@@ -60,6 +64,7 @@ class PlannerBackup {
     List<SimulatedGrades> simulatedGrades = const [],
     Map<String, List<StudyMaterial>> materials = const {},
     Map<String, StudyProgress> studyProgress = const {},
+    List<AttendanceRecord> attendance = const [],
   }) {
     final data = <String, dynamic>{
       'app': 'ufscar-planner',
@@ -76,6 +81,7 @@ class PlannerBackup {
       'simulatedGrades': simulatedGrades.map((item) => item.toJson()).toList(),
       'materials': materials.map((key, value) => MapEntry(key, value.map((item) => item.toJson()).toList())),
       'studyProgress': jsonDecode(StudyProgressStore.encode(studyProgress)),
+      'attendance': attendance.map((record) => record.toJson()).toList(),
     };
     return const JsonEncoder.withIndent('  ').convert(data);
   }
@@ -129,6 +135,11 @@ class PlannerBackup {
       studyProgress: decoded.containsKey('studyProgress')
           ? StudyProgressStore.decode(jsonEncode(decoded['studyProgress']))
           : <String, StudyProgress>{},
+      // Backups da versão 3 não trazem as faltas: nesse caso a lista
+      // começa vazia, sem apagar nenhum outro dado.
+      attendance: decoded.containsKey('attendance')
+          ? AttendanceStore.decode(jsonEncode(decoded['attendance']))
+          : <AttendanceRecord>[],
     );
   }
 }

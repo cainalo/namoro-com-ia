@@ -1,4 +1,5 @@
 import 'academic_data.dart';
+import 'attendance.dart';
 import 'planner_data.dart';
 import 'planner_entries.dart';
 import 'subject_details.dart';
@@ -74,6 +75,43 @@ class SemesterProgress {
 String formatScore(double? value) {
   if (value == null) return '—';
   return value.toStringAsFixed(1).replaceAll('.', ',');
+}
+
+/// Resumo do semestre em texto, pronto para copiar e compartilhar.
+///
+/// Usa só os dados locais já calculados: médias, tarefas, próximos
+/// prazos e frequência. Médias simuladas são marcadas como tal.
+String semesterSummaryText({
+  required SemesterProgress semester,
+  required List<CourseProgress> perCourse,
+  required List<AttendanceSummary> attendance,
+}) {
+  final buffer = StringBuffer('UFSCar Planner — Resumo do semestre\n');
+  buffer.writeln('Disciplinas: ${semester.unitsCount} • Créditos: ${semester.totalCredits} • Carga horária: ${semester.totalHours} h');
+  buffer.writeln(
+    'Média geral: ${formatScore(semester.overallAverage)}${semester.averageSimulated ? ' (parcial simulada)' : ''}',
+  );
+  buffer.writeln('Tarefas concluídas: ${semester.tasksDone} de ${semester.tasksTotal}');
+  buffer.writeln();
+  buffer.writeln('Por disciplina:');
+  final attendanceByCode = {for (final item in attendance) item.unit.code: item};
+  for (final item in perCourse) {
+    final summary = attendanceByCode[item.unit.code];
+    final attendanceText = summary == null
+        ? 'sem faltas registradas'
+        : 'faltas ${summary.missedHoursLabel} de ${summary.limitHoursLabel} (${attendanceStatusLabel(summary.status)})';
+    buffer.writeln(
+      '- ${item.unit.name}: média ${formatScore(item.average)}${item.averageSimulated ? ' (simulada)' : ''}; $attendanceText',
+    );
+  }
+  if (semester.upcoming.isNotEmpty) {
+    buffer.writeln();
+    buffer.writeln('Próximos prazos:');
+    for (final task in semester.upcoming) {
+      buffer.writeln('- ${task.title}');
+    }
+  }
+  return buffer.toString();
 }
 
 List<CourseProgress> computeCourseProgress({
