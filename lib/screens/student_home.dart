@@ -10,16 +10,22 @@ import '../default_schedule.dart';
 import '../format.dart';
 import '../planner_data.dart';
 import '../planner_entries.dart';
+import '../progress.dart';
 import '../services/backup.dart';
 import '../services/reminders.dart';
+import '../services/subject_details_store.dart';
+import '../subject_details.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/curriculum_widgets.dart';
+import '../widgets/floating_nav.dart';
 import '../widgets/reminder_widgets.dart';
 import '../widgets/schedule_widgets.dart';
 import '../widgets/task_widgets.dart';
+import '../widgets/ufscar_icons.dart';
 import 'calendar_screen.dart';
 import 'progress_screen.dart';
+import 'subject_detail_screen.dart';
 
 // Tela principal do aplicativo: navegação, estado e persistência local.
 //
@@ -46,6 +52,9 @@ class _StudentHomeState extends State<StudentHome> {
   List<PersonalScheduleEntry> scheduleEntries = [];
   List<PersonalGradeEntry> gradeEntries = [];
   List<ReminderRule> reminderRules = [];
+  Map<String, SubjectLocation> locations = {};
+  List<SimulatedGrades> simulatedGrades = [];
+  Map<String, List<StudyMaterial>> studyMaterials = {};
   AcademicConfig academicConfig = defaultAcademicConfig;
   bool remindersEnabled = true;
   String plannerFilter = 'Pendentes';
@@ -86,6 +95,9 @@ class _StudentHomeState extends State<StudentHome> {
         gradeEntries = rawGrades == null ? [] : decodeGradeEntries(rawGrades);
         reminderRules = decodeReminderRules(prefs.getString('task_reminders_v1') ?? '[]');
         remindersEnabled = prefs.getBool('reminders_enabled_v1') ?? true;
+        locations = SubjectDetailsStore.decodeLocations(prefs.getString(SubjectDetailsStore.locationsKey));
+        simulatedGrades = SubjectDetailsStore.decodeGrades(prefs.getString(SubjectDetailsStore.gradesKey));
+        studyMaterials = SubjectDetailsStore.decodeMaterials(prefs.getString(SubjectDetailsStore.materialsKey));
         nameController.text = studentName;
         raController.text = studentRa;
         profileSaved = prefs.getBool('student_profile_saved') ?? false;
@@ -214,6 +226,107 @@ class _StudentHomeState extends State<StudentHome> {
     }
   }
 
+  Future<void> persistLocations() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(SubjectDetailsStore.locationsKey, SubjectDetailsStore.encodeLocations(locations));
+    } catch (_) {
+      showMessage('Não foi possível salvar o local da aula.');
+    }
+  }
+
+  Future<void> persistSimulatedGrades() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(SubjectDetailsStore.gradesKey, SubjectDetailsStore.encodeGrades(simulatedGrades));
+    } catch (_) {
+      showMessage('Não foi possível salvar as notas simuladas.');
+    }
+  }
+
+  Future<void> persistStudyMaterials() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(SubjectDetailsStore.materialsKey, SubjectDetailsStore.encodeMaterials(studyMaterials));
+    } catch (_) {
+      showMessage('Não foi possível salvar os materiais de estudo.');
+    }
+  }
+
+  Future<void> openSubjectDetail(CourseUnit unit) async {
+    final syllabi = seedSyllabi();
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (routeContext) => SubjectDetailScreen(
+          unit: unit,
+          location: locations[unit.code] ?? seedLocations()[unit.code]!,
+          syllabus: syllabi[unit.code] ?? const Syllabus(text: '', source: syllabusSource),
+          materials: studyMaterials[unit.code] ?? seedMaterials()[unit.code] ?? const [],
+          grades: simulatedGrades.where((item) => item.courseCode == unit.code).toList().firstOrNull,
+          onLocationChanged: (next) {
+            setState(() => locations[unit.code] = next);
+            persistLocations();
+          },
+          onMaterialToggled: (material) {
+            setState(() {
+              final items = List<StudyMaterial>.of(studyMaterials[unit.code] ?? []);
+              final index = items.indexWhere((item) => item.id == material.id);
+              if (index >= 0) items[index] = material;
+              studyMaterials[unit.code] = items;
+            });
+            persistStudyMaterials();
+          },
+          onMaterialAdded: (material) {
+            setState(() {
+              final items = List<StudyMaterial>.of(studyMaterials[unit.code] ?? []);
+              items.add(material);
+              studyMaterials[unit.code] = items;
+            });
+            persistStudyMaterials();
+          },
+          onMaterialRemoved: (materialId) {
+            setState(() {
+              final items = List<StudyMaterial>.of(studyMaterials[unit.code] ?? []);
+              items.removeWhere((item) => item.id == materialId);
+              studyMaterials[unit.code] = items;
+            });
+            persistStudyMaterials();
+          },
+          onGradeScoreChanged: (index, score) {
+            setState(() {
+              final position = simulatedGrades.indexWhere((item) => item.courseCode == unit.code);
+              if (position < 0) return;
+              final updated = List<AssessmentScore>.of(simulatedGrades[position].assessments);
+              updated[index] = updated[index].copyWith(score: score);
+              simulatedGrades[position] = simulatedGrades[position].copyWith(assessments: updated);
+            });
+            persistSimulatedGrades();
+          },
+          onGradeAssessmentRemoved: (index) {
+            setState(() {
+              final position = simulatedGrades.indexWhere((item) => item.courseCode == unit.code);
+              if (position < 0) return;
+              final updated = List<AssessmentScore>.of(simulatedGrades[position].assessments)..removeAt(index);
+              simulatedGrades[position] = simulatedGrades[position].copyWith(assessments: updated);
+            });
+            persistSimulatedGrades();
+          },
+          onGradesRemoved: () {
+            setState(() => simulatedGrades.removeWhere((item) => item.courseCode == unit.code));
+            persistSimulatedGrades();
+          },
+          onGradesRestored: () {
+            setState(() {
+              simulatedGrades.removeWhere((item) => item.courseCode == unit.code);
+              simulatedGrades.addAll(seedSimulatedGrades().where((item) => item.courseCode == unit.code));
+            });
+            persistSimulatedGrades();
+          },
+        ),
+      ),
+    );
+  }
+
   Future<void> persistRemindersEnabled() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -315,6 +428,9 @@ class _StudentHomeState extends State<StudentHome> {
       academicConfig: academicConfig,
       reminderRules: reminderRules,
       remindersEnabled: remindersEnabled,
+      locations: locations,
+      simulatedGrades: simulatedGrades,
+      materials: studyMaterials,
     );
     await showDialog<void>(
       context: context,
@@ -399,6 +515,9 @@ class _StudentHomeState extends State<StudentHome> {
         academicConfig = restored.academicConfig;
         reminderRules = restored.reminderRules;
         remindersEnabled = restored.remindersEnabled;
+        locations = restored.locations;
+        simulatedGrades = restored.simulatedGrades;
+        studyMaterials = restored.materials;
       });
       await persistAcademicConfig();
       await persistReminderRules();
@@ -406,6 +525,9 @@ class _StudentHomeState extends State<StudentHome> {
       await persistPlannerTasks();
       await persistScheduleEntries();
       await persistGradeEntries();
+      await persistLocations();
+      await persistSimulatedGrades();
+      await persistStudyMaterials();
       await ReminderService.instance.rescheduleAll(plannerTasks, reminderRules, globalEnabled: remindersEnabled);
       showMessage('Backup importado com sucesso.');
     } catch (_) {
@@ -634,39 +756,42 @@ class _StudentHomeState extends State<StudentHome> {
                     backgroundColor: surface,
                     indicatorColor: ufscarSkyPale,
                     destinations: const [
-                      NavigationRailDestination(icon: Icon(Icons.dashboard_rounded), label: Text('Início')),
-                      NavigationRailDestination(icon: Icon(Icons.event_note_rounded), label: Text('Agenda')),
-                      NavigationRailDestination(icon: Icon(Icons.menu_book_rounded), label: Text('Disciplinas')),
-                      NavigationRailDestination(icon: Icon(Icons.calendar_month_rounded), label: Text('Horários')),
-                      NavigationRailDestination(icon: Icon(Icons.assessment_rounded), label: Text('Notas')),
-                      NavigationRailDestination(icon: Icon(Icons.folder_copy_rounded), label: Text('Documentos')),
-                      NavigationRailDestination(icon: Icon(Icons.person_rounded), label: Text('Perfil')),
-                      NavigationRailDestination(icon: Icon(Icons.trending_up_rounded), label: Text('Progresso')),
+                      NavigationRailDestination(icon: UfscarIcon(kind: UfscarIconKind.home, size: 22, color: navy), label: Text('Início')),
+                      NavigationRailDestination(icon: UfscarIcon(kind: UfscarIconKind.calendar, size: 22, color: navy), label: Text('Agenda')),
+                      NavigationRailDestination(icon: UfscarIcon(kind: UfscarIconKind.book, size: 22, color: navy), label: Text('Disciplinas')),
+                      NavigationRailDestination(icon: UfscarIcon(kind: UfscarIconKind.calendar, size: 22, color: navy), label: Text('Horários')),
+                      NavigationRailDestination(icon: UfscarIcon(kind: UfscarIconKind.chart, size: 22, color: navy), label: Text('Notas')),
+                      NavigationRailDestination(icon: UfscarIcon(kind: UfscarIconKind.doc, size: 22, color: navy), label: Text('Documentos')),
+                      NavigationRailDestination(icon: UfscarIcon(kind: UfscarIconKind.person, size: 22, color: navy), label: Text('Perfil')),
+                      NavigationRailDestination(icon: UfscarIcon(kind: UfscarIconKind.chart, size: 22, color: navy), label: Text('Progresso')),
                     ],
                   ),
                 ),
-              Expanded(child: buildPage()),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 280),
+                  transitionBuilder: (child, animation) {
+                    final slide = Tween<Offset>(begin: const Offset(0, 0.04), end: Offset.zero).animate(
+                      CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+                    );
+                    return FadeTransition(opacity: animation, child: SlideTransition(position: slide, child: child));
+                  },
+                  child: KeyedSubtree(key: ValueKey<int>(selectedIndex), child: buildPage()),
+                ),
+              ),
             ],
           ),
           bottomNavigationBar: wide
               ? null
-              : NavigationBar(
+              : FloatingNavBar(
                   selectedIndex: selectedIndex <= 2 ? selectedIndex : 3,
-                  height: 72,
-                  labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-                  onDestinationSelected: (index) {
+                  onSelected: (index) {
                     if (index == 3) {
                       openMoreMenu();
                     } else {
                       setState(() => selectedIndex = index);
                     }
                   },
-                  destinations: const [
-                    NavigationDestination(icon: Icon(Icons.dashboard_rounded), label: 'Início'),
-                    NavigationDestination(icon: Icon(Icons.event_note_rounded), label: 'Agenda'),
-                    NavigationDestination(icon: Icon(Icons.menu_book_rounded), label: 'Curso'),
-                    NavigationDestination(icon: Icon(Icons.grid_view_rounded), label: 'Mais'),
-                  ],
                 ),
         );
       },
@@ -693,6 +818,7 @@ class _StudentHomeState extends State<StudentHome> {
       grades: gradeEntries,
       tasks: plannerTasks,
       schedule: scheduleEntries,
+      simulatedGrades: simulatedGrades,
       onOpenGrades: () => setState(() => selectedIndex = 4),
       onOpenSchedule: () => setState(() => selectedIndex = 3),
       onOpenTasks: () => setState(() => selectedIndex = 1),
@@ -766,14 +892,49 @@ class _StudentHomeState extends State<StudentHome> {
         children: [
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 25),
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
-              color: ufscarDeep,
-              borderRadius: BorderRadius.circular(16),
+              gradient: ufscarGradient,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: ufscarDeep.withValues(alpha: 0.25),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
+                ),
+              ],
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
+            child: Stack(
               children: [
+                Positioned(
+                  right: -34,
+                  top: -34,
+                  child: Container(
+                    width: 150,
+                    height: 150,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.07),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: -22,
+                  bottom: -46,
+                  child: Container(
+                    width: 120,
+                    height: 120,
+                    decoration: BoxDecoration(
+                      color: ufscarOrange.withValues(alpha: 0.22),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 25),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
                   decoration: BoxDecoration(
@@ -836,6 +997,9 @@ class _StudentHomeState extends State<StudentHome> {
               ],
             ),
           ),
+        ],
+      ),
+    ),
           const SizedBox(height: 15),
           responsiveGrid([
             MetricCard(icon: Icons.menu_book_rounded, value: activeUnits.length.toString(), label: 'Disciplinas', detail: 'Perfil curricular'),
@@ -1116,7 +1280,14 @@ class _StudentHomeState extends State<StudentHome> {
             )
           else ...[
             responsiveGrid(
-              units.map((unit) => CourseUnitCard(unit: unit)).toList(),
+              units.asMap().entries.map((entry) => AnimatedEntrance(
+                index: entry.key,
+                child: CourseUnitCard(
+                  unit: entry.value,
+                  location: locations[entry.value.code],
+                  onTap: () => openSubjectDetail(entry.value),
+                ),
+              )).toList(),
               minTileWidth: 330,
               aspectRatio: 1.0,
             ),
@@ -1247,6 +1418,81 @@ class _StudentHomeState extends State<StudentHome> {
             MetricCard(icon: Icons.show_chart_rounded, value: average, label: 'Média', detail: 'Das notas inseridas'),
           ], minTileWidth: 145, aspectRatio: 1.22),
           const SizedBox(height: 16),
+          if (simulatedGrades.isNotEmpty) ...[
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: ufscarOrangeSoft,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: ufscarOrange.withValues(alpha: 0.35)),
+              ),
+              child: const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SimulatedBadge(),
+                  SizedBox(height: 8),
+                  Text(
+                    semesterEndNote,
+                    style: TextStyle(color: ink, fontSize: 12, height: 1.45),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            ...simulatedGrades.asMap().entries.map((entry) {
+              final simulated = entry.value;
+              final unit = activeUnits.where((item) => item.code == simulated.courseCode).toList().firstOrNull;
+              if (unit == null) return const SizedBox.shrink();
+              return AnimatedEntrance(
+                index: entry.key,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 11),
+                  child: OverviewPanel(
+                    title: unit.name,
+                    icon: Icons.menu_book_rounded,
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            const Text('Média parcial simulada', style: TextStyle(color: muted, fontSize: 12)),
+                            const Spacer(),
+                            Text(
+                              formatScore(simulated.partialAverage),
+                              style: const TextStyle(color: navy, fontSize: 19, fontWeight: FontWeight.w900),
+                            ),
+                          ],
+                        ),
+                        const Divider(height: 18),
+                        ...simulated.assessments.map((assessment) => Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  assessment.title + (assessment.dateLabel.isEmpty ? '' : ' • ${assessment.dateLabel}'),
+                                  style: const TextStyle(fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                              Text(formatScore(assessment.score), style: const TextStyle(color: navy, fontWeight: FontWeight.w900)),
+                            ],
+                          ),
+                        )),
+                        const SizedBox(height: 6),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: () => openSubjectDetail(unit),
+                            icon: const Icon(Icons.edit_outlined, size: 16),
+                            label: const Text('Editar notas simuladas'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ],
           if (gradeEntries.isEmpty)
             EmptyAcademicState(
               icon: Icons.assessment_rounded,
