@@ -6,12 +6,19 @@ plugins {
 
 android {
     namespace "br.com.ufscar.vidaacademica"
-    compileSdk flutter.compileSdkVersion
+    // flutter_local_notifications 23 exige compileSdk 37 ou superior
+    // (o padrão do Flutter ainda é 36) e core library desugaring.
+    compileSdk 37
     ndkVersion flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
+        coreLibraryDesugaringEnabled true
+    }
+
+    dependencies {
+        coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.5"
     }
 
     kotlinOptions {
