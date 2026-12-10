@@ -5,16 +5,21 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../academic_data.dart';
+import '../curriculum.dart';
 import '../default_schedule.dart';
 import '../format.dart';
 import '../planner_data.dart';
 import '../planner_entries.dart';
 import '../services/backup.dart';
+import '../services/reminders.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/curriculum_widgets.dart';
+import '../widgets/reminder_widgets.dart';
 import '../widgets/schedule_widgets.dart';
 import '../widgets/task_widgets.dart';
 import 'calendar_screen.dart';
+import 'progress_screen.dart';
 
 // Tela principal do aplicativo: navegação, estado e persistência local.
 //
@@ -40,6 +45,9 @@ class _StudentHomeState extends State<StudentHome> {
   List<PlannerTask> plannerTasks = [];
   List<PersonalScheduleEntry> scheduleEntries = [];
   List<PersonalGradeEntry> gradeEntries = [];
+  List<ReminderRule> reminderRules = [];
+  AcademicConfig academicConfig = defaultAcademicConfig;
+  bool remindersEnabled = true;
   String plannerFilter = 'Pendentes';
   DateTime calendarMonth = DateTime(DateTime.now().year, DateTime.now().month);
   DateTime calendarSelectedDay = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
@@ -57,24 +65,34 @@ class _StudentHomeState extends State<StudentHome> {
     super.dispose();
   }
 
+  List<CourseUnit> get activeUnits => unitsForConfig(academicConfig);
+
   Future<void> loadProfile() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       if (!mounted) return;
+      final config = decodeAcademicConfig(prefs.getString('academic_config_v1'));
       setState(() {
+        academicConfig = config;
         studentName = prefs.getString('student_name') ?? '';
         studentRa = prefs.getString('student_ra') ?? '';
         final rawTasks = prefs.getString('planner_tasks_v1');
         plannerTasks = rawTasks == null ? [] : decodePlannerTasks(rawTasks);
         final rawSchedule = prefs.getString('personal_schedule_v1');
         final rawGrades = prefs.getString('personal_grades_v1');
-        scheduleEntries = rawSchedule == null ? defaultScheduleEntries() : decodeScheduleEntries(rawSchedule);
+        scheduleEntries = rawSchedule == null
+            ? (isCatalogLoaded(config) ? defaultScheduleEntries() : [])
+            : decodeScheduleEntries(rawSchedule);
         gradeEntries = rawGrades == null ? [] : decodeGradeEntries(rawGrades);
+        reminderRules = decodeReminderRules(prefs.getString('task_reminders_v1') ?? '[]');
+        remindersEnabled = prefs.getBool('reminders_enabled_v1') ?? true;
         nameController.text = studentName;
         raController.text = studentRa;
         profileSaved = prefs.getBool('student_profile_saved') ?? false;
         loading = false;
       });
+      await ReminderService.instance.initialize();
+      await ReminderService.instance.rescheduleAll(plannerTasks, reminderRules, globalEnabled: remindersEnabled);
     } catch (_) {
       if (mounted) setState(() => loading = false);
     }
@@ -175,6 +193,118 @@ class _StudentHomeState extends State<StudentHome> {
     }
   }
 
+  Future<void> persistAcademicConfig() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('academic_config_v1', jsonEncode(academicConfig.toJson()));
+    } catch (_) {
+      showMessage('Não foi possível salvar a configuração do curso.');
+    }
+  }
+
+  Future<void> persistReminderRules() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        'task_reminders_v1',
+        jsonEncode(reminderRules.map((rule) => rule.toJson()).toList()),
+      );
+    } catch (_) {
+      showMessage('Não foi possível salvar os lembretes.');
+    }
+  }
+
+  Future<void> persistRemindersEnabled() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('reminders_enabled_v1', remindersEnabled);
+    } catch (_) {
+      showMessage('Não foi possível salvar a configuração de lembretes.');
+    }
+  }
+
+  Future<void> syncTaskReminders(PlannerTask task) async {
+    await ReminderService.instance.scheduleTask(task, reminderRules, globalEnabled: remindersEnabled);
+  }
+
+  Future<void> setRemindersEnabled(bool value) async {
+    setState(() => remindersEnabled = value);
+    await persistRemindersEnabled();
+    if (value) {
+      final granted = await ReminderService.instance.requestPermission();
+      if (!granted && ReminderService.instance.supported) {
+        showMessage('Permissão de notificações negada: os lembretes não serão exibidos.');
+      }
+      await ReminderService.instance.rescheduleAll(plannerTasks, reminderRules, globalEnabled: true);
+    } else {
+      await ReminderService.instance.cancelAll();
+      showMessage('Lembretes desligados.');
+    }
+  }
+
+  Future<void> openReminderSettings(PlannerTask task) async {
+    final result = await showDialog<List<ReminderRule>>(
+      context: context,
+      builder: (dialogContext) => ReminderSettingsDialog(
+        task: task,
+        rules: reminderRules.where((rule) => rule.taskId == task.id).toList(),
+        globalEnabled: remindersEnabled,
+        supported: ReminderService.instance.supported,
+      ),
+    );
+    if (result == null) return;
+    setState(() {
+      reminderRules.removeWhere((rule) => rule.taskId == task.id);
+      reminderRules.addAll(result);
+    });
+    await persistReminderRules();
+    await syncTaskReminders(task);
+    showMessage(result.isEmpty ? 'Lembretes removidos.' : 'Lembretes salvos.');
+  }
+
+  Future<void> applyAcademicConfig(AcademicConfig next) async {
+    if (next == academicConfig) return;
+    final switchingToEmptyCatalog = !isCatalogLoaded(next);
+    if (switchingToEmptyCatalog && scheduleEntries.isNotEmpty) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Trocar de curso?'),
+          content: const Text(
+            'Somente o 2º perfil de Bacharelado em Química, Campus São Carlos, tem o catálogo carregado neste aplicativo. '
+            'Ao trocar de curso, a grade semanal atual será apagada e começará vazia, para você montar a sua. '
+            'Suas atividades e notas serão mantidas.',
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancelar')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Trocar de curso')),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+    }
+    setState(() {
+      academicConfig = next;
+      if (isCatalogLoaded(next)) {
+        if (scheduleEntries.isEmpty) scheduleEntries = defaultScheduleEntries();
+      } else {
+        scheduleEntries = [];
+      }
+    });
+    await persistAcademicConfig();
+    await persistScheduleEntries();
+    showMessage('Configuração do curso atualizada.');
+  }
+
+  Future<void> openAcademicConfig() async {
+    final result = await showDialog<AcademicConfig>(
+      context: context,
+      builder: (dialogContext) => AcademicConfigDialog(current: academicConfig),
+    );
+    if (result == null) return;
+    await applyAcademicConfig(result);
+  }
+
   Future<void> exportBackup() async {
     final json = PlannerBackup.exportToJson(
       studentName: studentName,
@@ -182,6 +312,9 @@ class _StudentHomeState extends State<StudentHome> {
       tasks: plannerTasks,
       schedule: scheduleEntries,
       grades: gradeEntries,
+      academicConfig: academicConfig,
+      reminderRules: reminderRules,
+      remindersEnabled: remindersEnabled,
     );
     await showDialog<void>(
       context: context,
@@ -263,10 +396,17 @@ class _StudentHomeState extends State<StudentHome> {
         plannerTasks = restored.tasks;
         scheduleEntries = restored.schedule;
         gradeEntries = restored.grades;
+        academicConfig = restored.academicConfig;
+        reminderRules = restored.reminderRules;
+        remindersEnabled = restored.remindersEnabled;
       });
+      await persistAcademicConfig();
+      await persistReminderRules();
+      await persistRemindersEnabled();
       await persistPlannerTasks();
       await persistScheduleEntries();
       await persistGradeEntries();
+      await ReminderService.instance.rescheduleAll(plannerTasks, reminderRules, globalEnabled: remindersEnabled);
       showMessage('Backup importado com sucesso.');
     } catch (_) {
       showMessage('Não foi possível importar o backup.');
@@ -276,7 +416,7 @@ class _StudentHomeState extends State<StudentHome> {
   Future<void> openScheduleForm({PersonalScheduleEntry? entry}) async {
     final result = await showDialog<PersonalScheduleEntry>(
       context: context,
-      builder: (dialogContext) => ScheduleEntryDialog(entry: entry),
+      builder: (dialogContext) => ScheduleEntryDialog(entry: entry, units: activeUnits),
     );
     if (result == null) return;
     setState(() {
@@ -298,7 +438,7 @@ class _StudentHomeState extends State<StudentHome> {
   Future<void> openGradeForm() async {
     final result = await showDialog<PersonalGradeEntry>(
       context: context,
-      builder: (dialogContext) => const GradeEntryDialog(),
+      builder: (dialogContext) => GradeEntryDialog(units: activeUnits),
     );
     if (result == null) return;
     setState(() => gradeEntries.add(result));
@@ -313,7 +453,7 @@ class _StudentHomeState extends State<StudentHome> {
   Future<void> openPlannerTaskForm({PlannerTask? task}) async {
     final result = await showDialog<PlannerTask>(
       context: context,
-      builder: (dialogContext) => PlannerTaskDialog(task: task),
+      builder: (dialogContext) => PlannerTaskDialog(task: task, units: activeUnits),
     );
     if (result == null) return;
     final editing = plannerTasks.any((item) => item.id == result.id);
@@ -326,6 +466,7 @@ class _StudentHomeState extends State<StudentHome> {
       }
     });
     await persistPlannerTasks(successMessage: editing ? 'Atividade atualizada.' : 'Atividade adicionada ao planejador.');
+    await syncTaskReminders(result);
   }
 
   Future<void> togglePlannerTask(PlannerTask task, bool isDone) async {
@@ -333,6 +474,11 @@ class _StudentHomeState extends State<StudentHome> {
     if (index < 0) return;
     setState(() => plannerTasks[index] = plannerTasks[index].copyWith(isDone: isDone));
     await persistPlannerTasks();
+    if (isDone) {
+      await ReminderService.instance.cancelTask(task.id);
+    } else {
+      await syncTaskReminders(plannerTasks[index]);
+    }
   }
 
   Future<void> removePlannerTask(PlannerTask task) async {
@@ -348,8 +494,13 @@ class _StudentHomeState extends State<StudentHome> {
       ),
     );
     if (confirm != true) return;
-    setState(() => plannerTasks.removeWhere((item) => item.id == task.id));
+    setState(() {
+      plannerTasks.removeWhere((item) => item.id == task.id);
+      reminderRules.removeWhere((rule) => rule.taskId == task.id);
+    });
     await persistPlannerTasks(successMessage: 'Atividade excluída.');
+    await persistReminderRules();
+    await ReminderService.instance.cancelTask(task.id);
   }
 
   Future<void> openMoreMenu() async {
@@ -393,6 +544,14 @@ class _StudentHomeState extends State<StudentHome> {
               crossAxisSpacing: 10,
               childAspectRatio: 2.7,
               children: [
+                MoreDestinationTile(
+                  icon: Icons.trending_up_rounded,
+                  label: 'Progresso',
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    setState(() => selectedIndex = 7);
+                  },
+                ),
                 MoreDestinationTile(
                   icon: Icons.calendar_month_rounded,
                   label: 'Horários',
@@ -482,6 +641,7 @@ class _StudentHomeState extends State<StudentHome> {
                       NavigationRailDestination(icon: Icon(Icons.assessment_rounded), label: Text('Notas')),
                       NavigationRailDestination(icon: Icon(Icons.folder_copy_rounded), label: Text('Documentos')),
                       NavigationRailDestination(icon: Icon(Icons.person_rounded), label: Text('Perfil')),
+                      NavigationRailDestination(icon: Icon(Icons.trending_up_rounded), label: Text('Progresso')),
                     ],
                   ),
                 ),
@@ -522,8 +682,22 @@ class _StudentHomeState extends State<StudentHome> {
       case 4: return buildGrades();
       case 5: return buildDocuments();
       case 6: return buildProfile();
+      case 7: return buildProgress();
       default: return buildOverview();
     }
+  }
+
+  Widget buildProgress() {
+    return ProgressScreen(
+      units: activeUnits,
+      grades: gradeEntries,
+      tasks: plannerTasks,
+      schedule: scheduleEntries,
+      onOpenGrades: () => setState(() => selectedIndex = 4),
+      onOpenSchedule: () => setState(() => selectedIndex = 3),
+      onOpenTasks: () => setState(() => selectedIndex = 1),
+      onOpenProfile: () => setState(() => selectedIndex = 6),
+    );
   }
 
   Widget pageFrame(String title, String subtitle, Widget child) {
@@ -606,10 +780,10 @@ class _StudentHomeState extends State<StudentHome> {
                     color: Colors.white.withValues(alpha: .12),
                     borderRadius: BorderRadius.circular(30),
                   ),
-                  child: const Text(
-                    'CAMPUS SÃO CARLOS',
+                  child: Text(
+                    academicConfig.campus.toUpperCase(),
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white, fontSize: 10, letterSpacing: 1.3, fontWeight: FontWeight.w800),
+                    style: const TextStyle(color: Colors.white, fontSize: 10, letterSpacing: 1.3, fontWeight: FontWeight.w800),
                   ),
                 ),
                 const SizedBox(height: 17),
@@ -619,14 +793,15 @@ class _StudentHomeState extends State<StudentHome> {
                   style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  courseName,
+                Text(
+                  academicConfig.displayName,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white, fontSize: 27, height: 1.15, fontWeight: FontWeight.w900),
+                  style: const TextStyle(color: Colors.white, fontSize: 27, height: 1.15, fontWeight: FontWeight.w900),
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  '2º perfil curricular  •  Integral  •  Presencial',
+                  academicConfig.profile +
+                      (isCatalogLoaded(academicConfig) ? '  •  Integral  •  Presencial' : ''),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.white.withValues(alpha: .78), fontSize: 13, height: 1.4),
                 ),
@@ -663,8 +838,8 @@ class _StudentHomeState extends State<StudentHome> {
           ),
           const SizedBox(height: 15),
           responsiveGrid([
-            MetricCard(icon: Icons.menu_book_rounded, value: secondProfileUnits.length.toString(), label: 'Disciplinas', detail: 'Perfil curricular'),
-            MetricCard(icon: Icons.school_rounded, value: secondProfileCredits.toString(), label: 'Créditos', detail: 'Carga curricular'),
+            MetricCard(icon: Icons.menu_book_rounded, value: activeUnits.length.toString(), label: 'Disciplinas', detail: 'Perfil curricular'),
+            MetricCard(icon: Icons.school_rounded, value: activeUnits.fold<int>(0, (sum, unit) => sum + unit.credits).toString(), label: 'Créditos', detail: 'Carga curricular'),
             MetricCard(icon: Icons.pending_actions_rounded, value: pending.toString(), label: 'Pendentes', detail: 'Na sua agenda'),
             MetricCard(icon: Icons.task_alt_rounded, value: completed.toString(), label: 'Concluídas', detail: 'Tarefas finalizadas'),
           ], minTileWidth: 135, aspectRatio: 1.14),
@@ -678,8 +853,10 @@ class _StudentHomeState extends State<StudentHome> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      secondProfileUnits.length.toString() + ' componentes curriculares • ' +
-                          secondProfileCredits.toString() + ' créditos',
+                      activeUnits.isEmpty
+                          ? 'O catálogo deste curso ainda não está carregado no aplicativo. Monte sua grade nos Horários.'
+                          : activeUnits.length.toString() + ' componentes curriculares • ' +
+                              activeUnits.fold<int>(0, (sum, unit) => sum + unit.credits).toString() + ' créditos',
                       style: const TextStyle(color: ink, height: 1.45),
                     ),
                     const SizedBox(height: 9),
@@ -797,6 +974,37 @@ class _StudentHomeState extends State<StudentHome> {
             ],
           ),
           const SizedBox(height: 13),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              child: Row(
+                children: [
+                  const Icon(Icons.notifications_rounded, color: orange, size: 20),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Lembretes', style: TextStyle(fontWeight: FontWeight.w800)),
+                        Text('Avisos de provas, trabalhos e prazos no seu celular.',
+                            style: TextStyle(color: muted, fontSize: 12)),
+                      ],
+                    ),
+                  ),
+                  Switch(value: remindersEnabled, onChanged: setRemindersEnabled),
+                ],
+              ),
+            ),
+          ),
+          if (!ReminderService.instance.supported)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text(
+                'Nesta versão web os lembretes não são suportados pelo navegador. Eles funcionam no aplicativo Android.',
+                style: TextStyle(color: muted, fontSize: 12, height: 1.4),
+              ),
+            ),
+          const SizedBox(height: 16),
           responsiveGrid([
             MetricCard(icon: Icons.pending_actions_rounded, value: pending.toString(), label: 'Pendentes', detail: 'Em aberto'),
             MetricCard(icon: Icons.warning_amber_rounded, value: overdue.toString(), label: 'Atrasadas', detail: 'Prazo vencido'),
@@ -876,6 +1084,8 @@ class _StudentHomeState extends State<StudentHome> {
                 onToggle: (isDone) { togglePlannerTask(task, isDone); },
                 onEdit: () { openPlannerTaskForm(task: task); },
                 onDelete: () { removePlannerTask(task); },
+                hasReminder: taskHasReminder(task.id, reminderRules),
+                onReminder: () { openReminderSettings(task); },
               ),
             )),
         ],
@@ -885,32 +1095,47 @@ class _StudentHomeState extends State<StudentHome> {
 
 
   Widget buildDisciplines() {
+    final units = activeUnits;
+    final totalCredits = units.fold<int>(0, (sum, unit) => sum + unit.credits);
+    final totalHours = units.fold<int>(0, (sum, unit) => sum + unit.hours);
     return pageFrame(
       'Disciplinas',
-      'Componentes curriculares do Bacharelado em Química.',
+      isCatalogLoaded(academicConfig)
+          ? 'Componentes curriculares do Bacharelado em Química.'
+          : 'Componentes curriculares de ' + academicConfig.displayName + '.',
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          responsiveGrid(
-            secondProfileUnits.map((unit) => CourseUnitCard(unit: unit)).toList(),
-            minTileWidth: 330,
-            aspectRatio: 1.0,
-          ),
-          const SizedBox(height: 14),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
-              child: Row(
-                children: [
-                  const Expanded(child: Text('Total do perfil curricular', style: TextStyle(fontWeight: FontWeight.w800))),
-                  Text(
-                    secondProfileCredits.toString() + ' créditos  •  ' + secondProfileHours.toString() + ' h',
-                    style: const TextStyle(color: navy, fontWeight: FontWeight.w900),
-                  ),
-                ],
+          if (units.isEmpty)
+            EmptyAcademicState(
+              icon: Icons.menu_book_rounded,
+              title: 'Catálogo não carregado para este curso',
+              text: 'Somente o 2º perfil de Bacharelado em Química, Campus São Carlos, tem o catálogo carregado neste aplicativo. Para outros cursos, a grade começa vazia e você monta a própria grade nos Horários.',
+              actionLabel: 'Alterar curso',
+              onAction: openAcademicConfig,
+            )
+          else ...[
+            responsiveGrid(
+              units.map((unit) => CourseUnitCard(unit: unit)).toList(),
+              minTileWidth: 330,
+              aspectRatio: 1.0,
+            ),
+            const SizedBox(height: 14),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
+                child: Row(
+                  children: [
+                    const Expanded(child: Text('Total do perfil curricular', style: TextStyle(fontWeight: FontWeight.w800))),
+                    Text(
+                      totalCredits.toString() + ' créditos  •  ' + totalHours.toString() + ' h',
+                      style: const TextStyle(color: navy, fontWeight: FontWeight.w900),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -995,6 +1220,10 @@ class _StudentHomeState extends State<StudentHome> {
         : (gradeEntries.fold<double>(0, (sum, entry) => sum + entry.score) / gradeEntries.length)
             .toStringAsFixed(1)
             .replaceAll('.', ',');
+    final gradeCodes = <String>[];
+    for (final entry in gradeEntries) {
+      if (!gradeCodes.contains(entry.courseCode)) gradeCodes.add(entry.courseCode);
+    }
     return pageFrame(
       'Notas e avaliações',
       'Registre suas avaliações e acompanhe seu desempenho.',
@@ -1027,15 +1256,14 @@ class _StudentHomeState extends State<StudentHome> {
               onAction: openGradeForm,
             )
           else
-            ...secondProfileUnits.map((unit) {
-              final records = gradeEntries.where((entry) => entry.courseCode == unit.code).toList()
+            ...gradeCodes.map((code) {
+              final records = gradeEntries.where((entry) => entry.courseCode == code).toList()
                 ..sort((a, b) => a.title.compareTo(b.title));
-              if (records.isEmpty) return const SizedBox.shrink();
               final courseAverage = records.fold<double>(0, (sum, entry) => sum + entry.score) / records.length;
               return Padding(
                 padding: const EdgeInsets.only(bottom: 11),
                 child: OverviewPanel(
-                  title: unit.name,
+                  title: plannerCourseName(code),
                   icon: Icons.menu_book_rounded,
                   child: Column(
                     children: [
@@ -1096,6 +1324,13 @@ class _StudentHomeState extends State<StudentHome> {
               onTap: () => setState(() => selectedIndex = 4),
             ),
             DocumentCard(
+              icon: Icons.trending_up_rounded,
+              title: 'Progresso do semestre',
+              description: 'Médias por disciplina, tarefas concluídas e próximos prazos.',
+              action: 'Ver progresso',
+              onTap: () => setState(() => selectedIndex = 7),
+            ),
+            DocumentCard(
               icon: Icons.event_note_rounded,
               title: 'Agenda acadêmica',
               description: 'Provas, trabalhos, leituras e prazos importantes.',
@@ -1111,18 +1346,18 @@ class _StudentHomeState extends State<StudentHome> {
             ),
           ], minTileWidth: 230, aspectRatio: 1.3),
           const SizedBox(height: 16),
-          const OverviewPanel(
+          OverviewPanel(
             title: 'Coordenação do curso',
             icon: Icons.support_agent_rounded,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Bacharelado em Química — Campus São Carlos', style: TextStyle(fontWeight: FontWeight.w700)),
-                SizedBox(height: 7),
-                Text('E-mail: ' + departmentEmail),
-                Text('Telefone: ' + departmentPhone),
-                SizedBox(height: 7),
-                Text(departmentAddress, style: TextStyle(color: muted, height: 1.4)),
+                Text(academicConfig.displayName + ' — ' + academicConfig.campus, style: const TextStyle(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 7),
+                const Text('E-mail: ' + departmentEmail),
+                const Text('Telefone: ' + departmentPhone),
+                const SizedBox(height: 7),
+                const Text(departmentAddress, style: TextStyle(color: muted, height: 1.4)),
               ],
             ),
           ),
@@ -1174,11 +1409,23 @@ class _StudentHomeState extends State<StudentHome> {
                     decoration: const InputDecoration(labelText: 'Número UFSCar (RA)', prefixIcon: Icon(Icons.badge_outlined), counterText: ''),
                   ),
                   const SizedBox(height: 13),
-                  const ReadOnlyDetail(label: 'Curso', value: courseName),
+                  ReadOnlyDetail(label: 'Curso', value: academicConfig.displayName),
                   const SizedBox(height: 8),
-                  const ReadOnlyDetail(label: 'Campus', value: campusName),
+                  ReadOnlyDetail(label: 'Campus', value: academicConfig.campus),
                   const SizedBox(height: 8),
-                  const ReadOnlyDetail(label: 'Perfil curricular', value: '2º perfil'),
+                  ReadOnlyDetail(label: 'Perfil curricular', value: academicConfig.profile),
+                  const SizedBox(height: 8),
+                  if (!isCatalogLoaded(academicConfig))
+                    const Text(
+                      'Somente o 2º perfil de Bacharelado em Química, Campus São Carlos, tem o catálogo carregado neste aplicativo.',
+                      style: TextStyle(color: muted, fontSize: 12, height: 1.4),
+                    ),
+                  const SizedBox(height: 13),
+                  OutlinedButton.icon(
+                    onPressed: openAcademicConfig,
+                    icon: const Icon(Icons.school_rounded, size: 18),
+                    label: const Text('Alterar curso e campus'),
+                  ),
                   const SizedBox(height: 17),
                   SizedBox(
                     width: double.infinity,
@@ -1238,6 +1485,38 @@ class _StudentHomeState extends State<StudentHome> {
                         ),
                       ),
                     ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(19),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text('Lembretes', style: TextStyle(color: navy, fontSize: 18, fontWeight: FontWeight.w900)),
+                      ),
+                      Switch(value: remindersEnabled, onChanged: setRemindersEnabled),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    ReminderService.instance.supported
+                        ? 'Quando ativados, o aplicativo avisa no dia do prazo ou um dia antes, no horário que você escolher em cada atividade. A permissão de notificações é pedida na primeira ativação.'
+                        : 'Nesta versão web os lembretes não são suportados pelo navegador. Eles funcionam no aplicativo Android.',
+                    style: const TextStyle(color: muted, height: 1.45),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: () => setState(() => selectedIndex = 1),
+                    icon: const Icon(Icons.event_note_rounded, size: 18),
+                    label: const Text('Configurar lembretes na Agenda'),
                   ),
                 ],
               ),

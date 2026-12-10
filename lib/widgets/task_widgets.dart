@@ -9,11 +9,25 @@ import 'common.dart';
 // Cartão e formulário de uma atividade da agenda.
 
 class PlannerTaskCard extends StatelessWidget {
-  const PlannerTaskCard({super.key, required this.task, required this.onToggle, required this.onEdit, required this.onDelete});
+  const PlannerTaskCard({
+    super.key,
+    required this.task,
+    required this.onToggle,
+    required this.onEdit,
+    required this.onDelete,
+    this.hasReminder = false,
+    this.onReminder,
+  });
   final PlannerTask task;
   final ValueChanged<bool> onToggle;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+
+  /// Verdadeiro quando a atividade tem pelo menos um lembrete ativo.
+  final bool hasReminder;
+
+  /// Abre a configuração de lembretes da atividade; null esconde o sino.
+  final VoidCallback? onReminder;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +73,13 @@ class PlannerTaskCard extends StatelessWidget {
             )),
             const SizedBox(width: 4),
             Column(children: [
+              if (onReminder != null)
+                IconButton(
+                  tooltip: hasReminder ? 'Lembretes ativos' : 'Configurar lembretes',
+                  onPressed: onReminder,
+                  icon: Icon(hasReminder ? Icons.notifications_rounded : Icons.notifications_outlined, size: 19),
+                  color: hasReminder ? orange : muted,
+                ),
               IconButton(tooltip: 'Editar atividade', onPressed: onEdit, icon: const Icon(Icons.edit_outlined, size: 19), color: navy),
               IconButton(tooltip: 'Excluir atividade', onPressed: onDelete, icon: const Icon(Icons.delete_outline_rounded, size: 19), color: muted),
             ]),
@@ -70,8 +91,12 @@ class PlannerTaskCard extends StatelessWidget {
 }
 
 class PlannerTaskDialog extends StatefulWidget {
-  const PlannerTaskDialog({super.key, this.task});
+  const PlannerTaskDialog({super.key, this.task, this.units = secondProfileUnits});
   final PlannerTask? task;
+
+  /// Disciplinas disponíveis para associação; vazio quando o catálogo
+  /// do curso escolhido não está carregado.
+  final List<CourseUnit> units;
   @override
   State<PlannerTaskDialog> createState() => _PlannerTaskDialogState();
 }
@@ -94,7 +119,7 @@ class _PlannerTaskDialogState extends State<PlannerTaskDialog> {
     dueAt = widget.task?.dueAt ?? DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 18);
     category = categories.contains(widget.task?.category) ? widget.task!.category : categories.first;
     final existingCode = widget.task?.courseCode ?? '';
-    courseCode = secondProfileUnits.any((unit) => unit.code == existingCode) ? existingCode : '';
+    courseCode = widget.units.any((unit) => unit.code == existingCode) ? existingCode : '';
   }
 
   @override
@@ -162,7 +187,7 @@ class _PlannerTaskDialogState extends State<PlannerTaskDialog> {
                 decoration: const InputDecoration(labelText: 'Disciplina (opcional)'),
                 items: [
                   const DropdownMenuItem(value: '', child: Text('Sem disciplina')),
-                  ...secondProfileUnits.map((unit) => DropdownMenuItem(
+                  ...widget.units.map((unit) => DropdownMenuItem(
                     value: unit.code,
                     child: Text(unit.code + ' • ' + unit.name, overflow: TextOverflow.ellipsis),
                   )),

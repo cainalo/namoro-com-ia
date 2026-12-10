@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ufscar_vida_academica/curriculum.dart';
 import 'package:ufscar_vida_academica/planner_data.dart';
 import 'package:ufscar_vida_academica/planner_entries.dart';
 import 'package:ufscar_vida_academica/services/backup.dart';
+import 'package:ufscar_vida_academica/services/reminders.dart';
 
 void main() {
   final task = PlannerTask(
@@ -59,6 +61,41 @@ void main() {
     expect(restored.tasks, isEmpty);
     expect(restored.schedule, isEmpty);
     expect(restored.grades, isEmpty);
+  });
+
+  test('o backup restaura a configuração do curso e os lembretes', () {
+    const config = AcademicConfig(
+      campus: 'Campus Sorocaba',
+      course: 'Engenharia de Produção',
+      degree: 'Bacharelado',
+      profile: '2º perfil',
+    );
+    const rules = [ReminderRule(taskId: 'task-1', kind: 'dayBefore', hour: 18, minute: 30)];
+    final json = PlannerBackup.exportToJson(
+      studentName: 'Maria Silva',
+      studentRa: '123456',
+      tasks: [task],
+      schedule: [schedule],
+      grades: [grade],
+      academicConfig: config,
+      reminderRules: rules,
+      remindersEnabled: false,
+    );
+    final restored = PlannerBackup.importFromJson(json);
+    expect(restored.academicConfig, config);
+    expect(restored.reminderRules.length, 1);
+    expect(restored.reminderRules.first.kind, 'dayBefore');
+    expect(restored.reminderRules.first.hour, 18);
+    expect(restored.remindersEnabled, isFalse);
+  });
+
+  test('um backup antigo sem curso e lembretes usa os padrões', () {
+    final restored = PlannerBackup.importFromJson(
+      '{"app": "ufscar-planner", "version": 1, "tasks": [], "schedule": [], "grades": []}',
+    );
+    expect(restored.academicConfig, defaultAcademicConfig);
+    expect(restored.reminderRules, isEmpty);
+    expect(restored.remindersEnabled, isTrue);
   });
 
   test('conteúdo que não é um backup é rejeitado', () {

@@ -1,7 +1,9 @@
 import 'dart:convert';
 
+import '../curriculum.dart';
 import '../planner_data.dart';
 import '../planner_entries.dart';
+import 'reminders.dart';
 
 // Backup dos dados pessoais do aplicativo em JSON.
 //
@@ -16,6 +18,9 @@ class PlannerBackupData {
     this.tasks = const [],
     this.schedule = const [],
     this.grades = const [],
+    this.academicConfig = defaultAcademicConfig,
+    this.reminderRules = const [],
+    this.remindersEnabled = true,
   });
 
   final String studentName;
@@ -23,6 +28,9 @@ class PlannerBackupData {
   final List<PlannerTask> tasks;
   final List<PersonalScheduleEntry> schedule;
   final List<PersonalGradeEntry> grades;
+  final AcademicConfig academicConfig;
+  final List<ReminderRule> reminderRules;
+  final bool remindersEnabled;
 }
 
 class PlannerBackup {
@@ -34,6 +42,9 @@ class PlannerBackup {
     required List<PlannerTask> tasks,
     required List<PersonalScheduleEntry> schedule,
     required List<PersonalGradeEntry> grades,
+    AcademicConfig academicConfig = defaultAcademicConfig,
+    List<ReminderRule> reminderRules = const [],
+    bool remindersEnabled = true,
   }) {
     final data = <String, dynamic>{
       'app': 'ufscar-planner',
@@ -43,6 +54,9 @@ class PlannerBackup {
       'tasks': tasks.map((task) => task.toJson()).toList(),
       'schedule': schedule.map((entry) => entry.toJson()).toList(),
       'grades': grades.map((entry) => entry.toJson()).toList(),
+      'config': academicConfig.toJson(),
+      'reminders': reminderRules.map((rule) => rule.toJson()).toList(),
+      'remindersEnabled': remindersEnabled,
     };
     return const JsonEncoder.withIndent('  ').convert(data);
   }
@@ -65,12 +79,21 @@ class PlannerBackup {
     }
     final profile = decoded['profile'];
     final profileMap = profile is Map<String, dynamic> ? profile : <String, dynamic>{};
+    final config = decoded['config'];
+    final configMap = config is Map<String, dynamic>
+        ? config
+        : config is Map
+            ? Map<String, dynamic>.from(config)
+            : <String, dynamic>{};
     return PlannerBackupData(
       studentName: profileMap['name']?.toString() ?? '',
       studentRa: profileMap['ra']?.toString() ?? '',
       tasks: decodePlannerTasks(jsonEncode(decoded['tasks'] ?? [])),
       schedule: decodeScheduleEntries(jsonEncode(decoded['schedule'] ?? [])),
       grades: decodeGradeEntries(jsonEncode(decoded['grades'] ?? [])),
+      academicConfig: configMap.isEmpty ? defaultAcademicConfig : AcademicConfig.fromJson(configMap),
+      reminderRules: decodeReminderRules(jsonEncode(decoded['reminders'] ?? [])),
+      remindersEnabled: decoded['remindersEnabled'] as bool? ?? true,
     );
   }
 }

@@ -8,8 +8,12 @@ import '../theme.dart';
 // Formulários e cartões da grade semanal e das avaliações.
 
 class ScheduleEntryDialog extends StatefulWidget {
-  const ScheduleEntryDialog({super.key, this.entry});
+  const ScheduleEntryDialog({super.key, this.entry, this.units = secondProfileUnits});
   final PersonalScheduleEntry? entry;
+
+  /// Disciplinas do catálogo ativo; vazio quando o catálogo do curso
+  /// escolhido não está carregado — nesse caso a disciplina é digitada.
+  final List<CourseUnit> units;
 
   @override
   State<ScheduleEntryDialog> createState() => _ScheduleEntryDialogState();
@@ -19,6 +23,7 @@ class _ScheduleEntryDialogState extends State<ScheduleEntryDialog> {
   static const days = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
   final formKey = GlobalKey<FormState>();
   late final TextEditingController roomController;
+  late final TextEditingController courseController;
   late String courseCode;
   late String day;
   late TimeOfDay startTime;
@@ -28,7 +33,8 @@ class _ScheduleEntryDialogState extends State<ScheduleEntryDialog> {
   void initState() {
     super.initState();
     roomController = TextEditingController(text: widget.entry?.room ?? '');
-    courseCode = widget.entry?.courseCode ?? secondProfileUnits.first.code;
+    courseController = TextEditingController(text: widget.entry?.courseCode ?? '');
+    courseCode = widget.entry?.courseCode ?? (widget.units.isNotEmpty ? widget.units.first.code : '');
     day = days.contains(widget.entry?.day) ? widget.entry!.day : days.first;
     startTime = widget.entry == null
         ? const TimeOfDay(hour: 8, minute: 0)
@@ -41,6 +47,7 @@ class _ScheduleEntryDialogState extends State<ScheduleEntryDialog> {
   @override
   void dispose() {
     roomController.dispose();
+    courseController.dispose();
     super.dispose();
   }
 
@@ -61,6 +68,11 @@ class _ScheduleEntryDialogState extends State<ScheduleEntryDialog> {
 
   void save() {
     if (!formKey.currentState!.validate()) return;
+    final resolvedCode = widget.units.isEmpty ? courseController.text.trim() : courseCode;
+    if (resolvedCode.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Informe a disciplina da aula.')));
+      return;
+    }
     final startMinute = startTime.hour * 60 + startTime.minute;
     final endMinute = endTime.hour * 60 + endTime.minute;
     if (endMinute <= startMinute) {
@@ -69,7 +81,7 @@ class _ScheduleEntryDialogState extends State<ScheduleEntryDialog> {
     }
     Navigator.of(context).pop(PersonalScheduleEntry(
       id: widget.entry?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
-      courseCode: courseCode,
+      courseCode: resolvedCode,
       day: day,
       startMinute: startMinute,
       endMinute: endMinute,
@@ -90,16 +102,24 @@ class _ScheduleEntryDialogState extends State<ScheduleEntryDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                DropdownButtonFormField<String>(
-                  value: courseCode,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Disciplina'),
-                  items: secondProfileUnits.map((unit) => DropdownMenuItem(
-                    value: unit.code,
-                    child: Text(unit.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  )).toList(),
-                  onChanged: (value) { if (value != null) setState(() => courseCode = value); },
-                ),
+                if (widget.units.isEmpty)
+                  TextFormField(
+                    controller: courseController,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: const InputDecoration(labelText: 'Disciplina', hintText: 'Nome ou código da disciplina'),
+                    validator: (value) => value == null || value.trim().isEmpty ? 'Informe a disciplina.' : null,
+                  )
+                else
+                  DropdownButtonFormField<String>(
+                    value: courseCode,
+                    isExpanded: true,
+                    decoration: const InputDecoration(labelText: 'Disciplina'),
+                    items: widget.units.map((unit) => DropdownMenuItem(
+                      value: unit.code,
+                      child: Text(unit.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    )).toList(),
+                    onChanged: (value) { if (value != null) setState(() => courseCode = value); },
+                  ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   value: day,
@@ -147,7 +167,11 @@ class _ScheduleEntryDialogState extends State<ScheduleEntryDialog> {
 }
 
 class GradeEntryDialog extends StatefulWidget {
-  const GradeEntryDialog({super.key});
+  const GradeEntryDialog({super.key, this.units = secondProfileUnits});
+
+  /// Disciplinas do catálogo ativo; vazio quando o catálogo do curso
+  /// escolhido não está carregado — nesse caso a disciplina é digitada.
+  final List<CourseUnit> units;
 
   @override
   State<GradeEntryDialog> createState() => _GradeEntryDialogState();
@@ -157,17 +181,30 @@ class _GradeEntryDialogState extends State<GradeEntryDialog> {
   final formKey = GlobalKey<FormState>();
   final titleController = TextEditingController();
   final scoreController = TextEditingController();
-  String courseCode = secondProfileUnits.first.code;
+  final courseController = TextEditingController();
+  String courseCode = '';
+
+  @override
+  void initState() {
+    super.initState();
+    courseCode = widget.units.isNotEmpty ? widget.units.first.code : '';
+  }
 
   @override
   void dispose() {
     titleController.dispose();
     scoreController.dispose();
+    courseController.dispose();
     super.dispose();
   }
 
   void save() {
     if (!formKey.currentState!.validate()) return;
+    final resolvedCode = widget.units.isEmpty ? courseController.text.trim() : courseCode;
+    if (resolvedCode.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Informe a disciplina da avaliação.')));
+      return;
+    }
     final score = double.tryParse(scoreController.text.trim().replaceAll(',', '.'));
     if (score == null || score < 0 || score > 10) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Informe uma nota entre 0 e 10.')));
@@ -175,7 +212,7 @@ class _GradeEntryDialogState extends State<GradeEntryDialog> {
     }
     Navigator.of(context).pop(PersonalGradeEntry(
       id: DateTime.now().microsecondsSinceEpoch.toString(),
-      courseCode: courseCode,
+      courseCode: resolvedCode,
       title: titleController.text.trim(),
       score: score,
     ));
@@ -192,16 +229,24 @@ class _GradeEntryDialogState extends State<GradeEntryDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              DropdownButtonFormField<String>(
-                value: courseCode,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Disciplina'),
-                items: secondProfileUnits.map((unit) => DropdownMenuItem(
-                  value: unit.code,
-                  child: Text(unit.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                )).toList(),
-                onChanged: (value) { if (value != null) setState(() => courseCode = value); },
-              ),
+              if (widget.units.isEmpty)
+                TextFormField(
+                  controller: courseController,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: const InputDecoration(labelText: 'Disciplina', hintText: 'Nome ou código da disciplina'),
+                  validator: (value) => value == null || value.trim().isEmpty ? 'Informe a disciplina.' : null,
+                )
+              else
+                DropdownButtonFormField<String>(
+                  value: courseCode,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Disciplina'),
+                  items: widget.units.map((unit) => DropdownMenuItem(
+                    value: unit.code,
+                    child: Text(unit.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  )).toList(),
+                  onChanged: (value) { if (value != null) setState(() => courseCode = value); },
+                ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: titleController,

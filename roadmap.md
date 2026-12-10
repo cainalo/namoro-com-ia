@@ -17,12 +17,15 @@
 - [x] Código organizado em módulos (tema, telas, widgets e serviços).
 - [x] Calendário mensal com as atividades da agenda.
 - [x] Exportação e importação dos dados pessoais em JSON (backup).
+- [x] Painel de progresso por disciplina e semestre.
+- [x] Lembretes locais de provas, trabalhos e prazos.
+- [x] Escolha de campus, curso, grau e perfil curricular.
 
 ## Próximas etapas do produto
 
-- [ ] Permitir escolher campus, curso, grau e perfil curricular.
-- [ ] Criar lembretes e notificações locais.
-- [ ] Incluir painel de progresso por disciplina e semestre.
+- [x] Permitir escolher campus, curso, grau e perfil curricular.
+- [x] Criar lembretes e notificações locais.
+- [x] Incluir painel de progresso por disciplina e semestre.
 
 ## Integração institucional — depende de autorização
 
