@@ -5,6 +5,7 @@ import '../format.dart';
 import '../planner_data.dart';
 import '../planner_entries.dart';
 import '../progress.dart';
+import '../subject_details.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 
@@ -13,6 +14,11 @@ import '../widgets/common.dart';
 // Tudo é calculado a partir dos dados locais: médias das avaliações
 // registradas, tarefas concluídas e aulas da grade. Disciplinas sem
 // avaliação registrada mostram o estado vazio, sem inventar nota.
+//
+// Exceção explícita: as notas simuladas parciais (inventadas a pedido do
+// estudante, porque o semestre 2026/2 vai até 19/12/2026) entram no
+// cálculo quando a disciplina não tem avaliação registrada, sempre com o
+// selo "Simulada — edite com suas notas reais".
 
 class ProgressScreen extends StatelessWidget {
   const ProgressScreen({
@@ -25,6 +31,7 @@ class ProgressScreen extends StatelessWidget {
     required this.onOpenSchedule,
     required this.onOpenTasks,
     required this.onOpenProfile,
+    this.simulatedGrades = const [],
   });
 
   final List<CourseUnit> units;
@@ -35,11 +42,12 @@ class ProgressScreen extends StatelessWidget {
   final VoidCallback onOpenSchedule;
   final VoidCallback onOpenTasks;
   final VoidCallback onOpenProfile;
+  final List<SimulatedGrades> simulatedGrades;
 
   @override
   Widget build(BuildContext context) {
-    final semester = computeSemesterProgress(units: units, grades: grades, tasks: tasks);
-    final perCourse = computeCourseProgress(units: units, grades: grades, tasks: tasks, schedule: schedule);
+    final semester = computeSemesterProgress(units: units, grades: grades, tasks: tasks, simulatedGrades: simulatedGrades);
+    final perCourse = computeCourseProgress(units: units, grades: grades, tasks: tasks, schedule: schedule, simulatedGrades: simulatedGrades);
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(18, 22, 18, 30),
       child: Center(
@@ -65,6 +73,27 @@ class ProgressScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 22),
+              if (semester.averageSimulated)
+                Container(
+                  padding: const EdgeInsets.all(15),
+                  decoration: BoxDecoration(
+                    color: ufscarOrangeSoft,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: ufscarOrange.withValues(alpha: 0.35)),
+                  ),
+                  child: const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SimulatedBadge(),
+                      SizedBox(height: 8),
+                      Text(
+                        semesterEndNote,
+                        style: TextStyle(color: ink, fontSize: 12, height: 1.45),
+                      ),
+                    ],
+                  ),
+                ),
+              if (semester.averageSimulated) const SizedBox(height: 16),
               OverviewPanel(
                 title: 'Resumo do semestre',
                 icon: Icons.trending_up_rounded,
@@ -91,7 +120,11 @@ class ProgressScreen extends StatelessWidget {
                           child: _SummaryItem(
                             label: 'Média geral',
                             value: formatScore(semester.overallAverage),
-                            detail: grades.isEmpty ? 'Sem notas registradas' : grades.length.toString() + ' avaliações',
+                            detail: semester.averageSimulated
+                                ? 'Parcial simulada'
+                                : grades.isEmpty
+                                    ? 'Sem notas registradas'
+                                    : grades.length.toString() + ' avaliações',
                           ),
                         ),
                       ],
@@ -241,9 +274,11 @@ class _CourseProgressCard extends StatelessWidget {
                   child: _SummaryItem(
                     label: 'Média',
                     value: formatScore(progress.average),
-                    detail: progress.gradeCount == 0
-                        ? 'Sem avaliações registradas'
-                        : progress.gradeCount.toString() + (progress.gradeCount == 1 ? ' avaliação' : ' avaliações'),
+                    detail: progress.averageSimulated
+                        ? 'Parcial simulada'
+                        : progress.gradeCount == 0
+                            ? 'Sem avaliações registradas'
+                            : progress.gradeCount.toString() + (progress.gradeCount == 1 ? ' avaliação' : ' avaliações'),
                   ),
                 ),
                 Expanded(
@@ -283,6 +318,9 @@ class _CourseProgressCard extends StatelessWidget {
                   TextButton(onPressed: onOpenGrades, child: const Text('Registrar')),
                 ],
               ),
+            ] else if (progress.averageSimulated) ...[
+              const SizedBox(height: 12),
+              const Align(alignment: Alignment.centerLeft, child: SimulatedBadge()),
             ],
           ],
         ),
