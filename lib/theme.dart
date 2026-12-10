@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 // Identidade visual do UFSCar Planner.
@@ -24,6 +25,13 @@ const ufscarRed = Color(0xFFC4183C);
 const ufscarGreen = Color(0xFF2E7653);
 const ufscarGreenSoft = Color(0xFFEAF3EE);
 
+// Gradiente principal do app: azul-petróleo para azul UFSCar.
+const ufscarGradient = LinearGradient(
+  colors: [ufscarDeep, ufscarBlue],
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+);
+
 // Nomes usados pelo restante do aplicativo, agora com os valores da UFSCar.
 const navy = ufscarDeep;
 const navyDeep = ufscarDeepDark;
@@ -48,6 +56,15 @@ class AppTheme {
         error: ufscarRed,
       ),
       scaffoldBackgroundColor: cream,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
+        },
+      ),
       appBarTheme: const AppBarTheme(
         backgroundColor: surface,
         foregroundColor: ink,
