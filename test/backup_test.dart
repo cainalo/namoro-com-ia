@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ufscar_vida_academica/attendance.dart';
 import 'package:ufscar_vida_academica/curriculum.dart';
 import 'package:ufscar_vida_academica/planner_data.dart';
 import 'package:ufscar_vida_academica/planner_entries.dart';
@@ -115,5 +116,33 @@ void main() {
     expect(decodePlannerTasks('não é json'), isEmpty);
     expect(decodePlannerTasks('{"a": 1}'), isEmpty);
     expect(decodePlannerTasks('[{"id": "x", "title": "  ", "dueAt": "2026-12-20T18:00:00.000"}]'), isEmpty);
+  });
+
+  test('backup v4 exporta e importa as faltas', () {
+    final attendance = [
+      AttendanceRecord(id: 'f1', courseCode: '07.121-8', date: DateTime(2026, 9, 1), minutes: 120),
+      AttendanceRecord(id: 'f2', courseCode: '08.920-6', date: DateTime(2026, 9, 2), minutes: 240),
+    ];
+    final json = PlannerBackup.exportToJson(
+      studentName: 'Maria Silva',
+      studentRa: '123456',
+      tasks: [task],
+      schedule: [schedule],
+      grades: [grade],
+      attendance: attendance,
+    );
+    final restored = PlannerBackup.importFromJson(json);
+    expect(restored.attendance.length, 2);
+    expect(restored.attendance.first.courseCode, '07.121-8');
+    expect(restored.attendance.first.minutes, 120);
+    expect(restored.attendance.last.minutes, 240);
+  });
+
+  test('backup v3 sem faltas importa com lista de faltas vazia', () {
+    final restored = PlannerBackup.importFromJson(
+      '{"app": "ufscar-planner", "version": 3, "tasks": [], "schedule": [], "grades": []}',
+    );
+    expect(restored.attendance, isEmpty);
+    expect(restored.tasks, isEmpty);
   });
 }
