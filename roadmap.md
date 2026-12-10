@@ -26,6 +26,26 @@
 - [x] Permitir escolher campus, curso, grau e perfil curricular.
 - [x] Criar lembretes e notificações locais.
 - [x] Incluir painel de progresso por disciplina e semestre.
+- [x] Modo imersivo (barras do Android recolhem com gesto).
+- [x] Materiais reais de estudo por disciplina (textos, exercícios, vídeo-aulas).
+- [x] Controle de faltas por disciplina com o limite de 25% da UFSCar e alerta de risco.
+- [x] Grade semanal visual com blocos por disciplina e marcador do horário atual.
+- [x] Próxima aula com contagem regressiva na visão geral.
+- [x] Simulador de média final (quanto falta para 6,0, com cenários).
+- [x] Resumo do semestre em texto para copiar e compartilhar.
+
+## Backlog — próximas fases
+
+Ordenado por valor para o estudante, sem depender de integração institucional:
+
+- [ ] Exportar o relatório do semestre em PDF (médias, faltas, tarefas e grade).
+- [ ] Modo escuro: exige refatorar as cores fixas dos widgets para cores do tema antes de ativar, para não quebrar o visual.
+- [ ] Calendário do semestre com os marcos oficiais (início/fim do período, consolidação de notas) e provas marcadas na agenda.
+- [ ] Estatísticas de estudo: tempo e sequência de dias estudando por disciplina.
+- [ ] Catálogo de outros cursos, campi e perfis da UFSCar (hoje só o 2º perfil de Bacharelado em Química, São Carlos, tem o catálogo carregado).
+- [ ] Lembrete de aula: aviso antes da próxima aula com sala e local.
+- [ ] Busca global no aplicativo (disciplinas, materiais, tarefas e vídeos).
+- [ ] Widget de atalho na tela inicial do Android (próxima aula e próximos prazos).
 
 ## Integração institucional — depende de autorização
 
