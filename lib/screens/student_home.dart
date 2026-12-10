@@ -5,12 +5,15 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../academic_data.dart';
+import '../attendance.dart';
 import '../curriculum.dart';
 import '../default_schedule.dart';
 import '../format.dart';
+import '../next_class.dart';
 import '../planner_data.dart';
 import '../planner_entries.dart';
 import '../progress.dart';
+import '../services/attendance_store.dart';
 import '../services/backup.dart';
 import '../services/reminders.dart';
 import '../services/study_progress_store.dart';
@@ -21,9 +24,11 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/curriculum_widgets.dart';
 import '../widgets/floating_nav.dart';
+import '../widgets/grade_simulator.dart';
 import '../widgets/reminder_widgets.dart';
 import '../widgets/schedule_widgets.dart';
 import '../widgets/task_widgets.dart';
+import '../widgets/timetable.dart';
 import '../widgets/ufscar_icons.dart';
 import 'calendar_screen.dart';
 import 'progress_screen.dart';
@@ -58,6 +63,7 @@ class _StudentHomeState extends State<StudentHome> {
   List<SimulatedGrades> simulatedGrades = [];
   Map<String, List<StudyMaterial>> studyMaterials = {};
   Map<String, StudyProgress> studyProgress = {};
+  List<AttendanceRecord> attendance = [];
   AcademicConfig academicConfig = defaultAcademicConfig;
   bool remindersEnabled = true;
   String plannerFilter = 'Pendentes';
@@ -102,6 +108,7 @@ class _StudentHomeState extends State<StudentHome> {
         simulatedGrades = SubjectDetailsStore.decodeGrades(prefs.getString(SubjectDetailsStore.gradesKey));
         studyMaterials = SubjectDetailsStore.decodeMaterials(prefs.getString(SubjectDetailsStore.materialsKey));
         studyProgress = StudyProgressStore.decode(prefs.getString(StudyProgressStore.progressKey));
+        attendance = AttendanceStore.decode(prefs.getString(AttendanceStore.attendanceKey));
         nameController.text = studentName;
         raController.text = studentRa;
         profileSaved = prefs.getBool('student_profile_saved') ?? false;
@@ -266,6 +273,27 @@ class _StudentHomeState extends State<StudentHome> {
     }
   }
 
+  Future<void> persistAttendance() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(AttendanceStore.attendanceKey, AttendanceStore.encode(attendance));
+    } catch (_) {
+      showMessage('Não foi possível salvar suas faltas.');
+    }
+  }
+
+  Future<void> addAttendance(AttendanceRecord record) async {
+    setState(() => attendance.add(record));
+    await persistAttendance();
+    showMessage('Falta registrada.');
+  }
+
+  Future<void> removeAttendance(AttendanceRecord record) async {
+    setState(() => attendance.removeWhere((item) => item.id == record.id));
+    await persistAttendance();
+    showMessage('Falta removida.');
+  }
+
   Future<void> openSubjectDetail(CourseUnit unit) async {
     final syllabi = seedSyllabi();
     await Navigator.of(context).push(
@@ -278,6 +306,9 @@ class _StudentHomeState extends State<StudentHome> {
           grades: simulatedGrades.where((item) => item.courseCode == unit.code).toList().firstOrNull,
           studyContent: seedStudyContent()[unit.code],
           studyProgress: studyProgress[unit.code] ?? const StudyProgress(),
+          attendance: attendance.where((item) => item.courseCode == unit.code).toList(),
+          onAttendanceAdded: addAttendance,
+          onAttendanceRemoved: removeAttendance,
           onStudyProgressChanged: (next) {
             setState(() => studyProgress[unit.code] = next);
             persistStudyProgress();
@@ -451,6 +482,7 @@ class _StudentHomeState extends State<StudentHome> {
       simulatedGrades: simulatedGrades,
       materials: studyMaterials,
       studyProgress: studyProgress,
+      attendance: attendance,
     );
     await showDialog<void>(
       context: context,
@@ -539,6 +571,7 @@ class _StudentHomeState extends State<StudentHome> {
         simulatedGrades = restored.simulatedGrades;
         studyMaterials = restored.materials;
         studyProgress = restored.studyProgress;
+        attendance = restored.attendance;
       });
       await persistAcademicConfig();
       await persistReminderRules();
@@ -550,6 +583,7 @@ class _StudentHomeState extends State<StudentHome> {
       await persistSimulatedGrades();
       await persistStudyMaterials();
       await persistStudyProgress();
+      await persistAttendance();
       await ReminderService.instance.rescheduleAll(plannerTasks, reminderRules, globalEnabled: remindersEnabled);
       showMessage('Backup importado com sucesso.');
     } catch (_) {
@@ -577,6 +611,23 @@ class _StudentHomeState extends State<StudentHome> {
   Future<void> removeScheduleEntry(PersonalScheduleEntry entry) async {
     setState(() => scheduleEntries.removeWhere((item) => item.id == entry.id));
     await persistScheduleEntries(successMessage: 'Aula removida da grade.');
+  }
+
+  Future<void> openGradeSimulator({
+    required String courseName,
+    required List<double> scores,
+    required double? average,
+    bool isSimulated = false,
+  }) async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => GradeSimulatorDialog(
+        courseName: courseName,
+        currentScores: scores,
+        currentAverage: average,
+        isSimulated: isSimulated,
+      ),
+    );
   }
 
   Future<void> openGradeForm() async {
@@ -841,6 +892,7 @@ class _StudentHomeState extends State<StudentHome> {
       tasks: plannerTasks,
       schedule: scheduleEntries,
       simulatedGrades: simulatedGrades,
+      attendance: attendance,
       onOpenGrades: () => setState(() => selectedIndex = 4),
       onOpenSchedule: () => setState(() => selectedIndex = 3),
       onOpenTasks: () => setState(() => selectedIndex = 1),
@@ -900,6 +952,58 @@ class _StudentHomeState extends State<StudentHome> {
           children: children,
         );
       },
+    );
+  }
+
+  Widget buildNextClassCard() {
+    final next = findNextClass(scheduleEntries, DateTime.now());
+    if (next == null) return const SizedBox.shrink();
+    final name = plannerCourseName(next.entry.courseCode);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 15),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => setState(() => selectedIndex = 3),
+        child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(color: ufscarSkyPale, borderRadius: BorderRadius.circular(13)),
+                child: const Center(child: UfscarIcon(kind: UfscarIconKind.clock, size: 23, color: navy)),
+              ),
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('PRÓXIMA AULA', style: TextStyle(color: muted, fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 3),
+                    Text(name, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: navy, fontSize: 15, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 2),
+                    Text(
+                      next.entry.day + ' • ' + formatMinutes(next.entry.startMinute) + '–' + formatMinutes(next.entry.endMinute) +
+                          (next.entry.room.isEmpty ? '' : ' • ' + next.entry.room),
+                      style: const TextStyle(color: muted, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                formatCountdown(next, DateTime.now()),
+                textAlign: TextAlign.right,
+                style: const TextStyle(color: orange, fontSize: 13, fontWeight: FontWeight.w900),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
     );
   }
 
@@ -1023,6 +1127,7 @@ class _StudentHomeState extends State<StudentHome> {
       ),
     ),
           const SizedBox(height: 15),
+          buildNextClassCard(),
           responsiveGrid([
             MetricCard(icon: Icons.menu_book_rounded, value: activeUnits.length.toString(), label: 'Disciplinas', detail: 'Perfil curricular'),
             MetricCard(icon: Icons.school_rounded, value: activeUnits.fold<int>(0, (sum, unit) => sum + unit.credits).toString(), label: 'Créditos', detail: 'Carga curricular'),
@@ -1368,6 +1473,18 @@ class _StudentHomeState extends State<StudentHome> {
             ],
           ),
           const SizedBox(height: 14),
+          if (sorted.isNotEmpty) ...[
+            WeeklyTimetable(
+              entries: sorted,
+              units: activeUnits,
+              now: DateTime.now(),
+              onEntryTap: (entry) {
+                final unit = activeUnits.where((item) => item.code == entry.courseCode).toList().firstOrNull;
+                if (unit != null) openSubjectDetail(unit);
+              },
+            ),
+            const SizedBox(height: 16),
+          ],
           if (sorted.isEmpty)
             EmptyAcademicState(
               icon: Icons.calendar_month_rounded,
@@ -1502,10 +1619,25 @@ class _StudentHomeState extends State<StudentHome> {
                         const SizedBox(height: 6),
                         Align(
                           alignment: Alignment.centerLeft,
-                          child: TextButton.icon(
-                            onPressed: () => openSubjectDetail(unit),
-                            icon: const Icon(Icons.edit_outlined, size: 16),
-                            label: const Text('Editar notas simuladas'),
+                          child: Wrap(
+                            spacing: 4,
+                            children: [
+                              TextButton.icon(
+                                onPressed: () => openSubjectDetail(unit),
+                                icon: const Icon(Icons.edit_outlined, size: 16),
+                                label: const Text('Editar notas simuladas'),
+                              ),
+                              TextButton.icon(
+                                onPressed: () => openGradeSimulator(
+                                  courseName: unit.name,
+                                  scores: simulated.assessments.map((item) => item.score).toList(),
+                                  average: simulated.partialAverage,
+                                  isSimulated: true,
+                                ),
+                                icon: const Icon(Icons.calculate_outlined, size: 16),
+                                label: const Text('Simular média final'),
+                              ),
+                            ],
                           ),
                         ),
                       ],
@@ -1550,6 +1682,18 @@ class _StudentHomeState extends State<StudentHome> {
                         entry: record,
                         onDelete: () => removeGradeEntry(record),
                       )),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: () => openGradeSimulator(
+                            courseName: plannerCourseName(code),
+                            scores: records.map((record) => record.score).toList(),
+                            average: courseAverage,
+                          ),
+                          icon: const Icon(Icons.calculate_outlined, size: 16),
+                          label: const Text('Simular média final'),
+                        ),
+                      ),
                     ],
                   ),
                 ),
