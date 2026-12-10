@@ -24,8 +24,16 @@ class FloatingNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+    // SafeArea na parte inferior: quando as barras do sistema reaparecem
+    // temporariamente (gesto de arrastar), a barra flutuante sobe acima
+    // delas em vez de ficar tampada pela barra de gestos do Android. Com
+    // o modo imersivo ativo as barras ficam recolhidas e o SafeArea não
+    // acrescenta nada, mantendo só a margem de 18 px.
+    return SafeArea(
+      top: false,
+      bottom: true,
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(18, 0, 18, 18),
       height: 68,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
@@ -82,6 +90,7 @@ class FloatingNavBar extends StatelessWidget {
             ),
           );
         }),
+      ),
       ),
     );
   }

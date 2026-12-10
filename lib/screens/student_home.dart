@@ -13,7 +13,9 @@ import '../planner_entries.dart';
 import '../progress.dart';
 import '../services/backup.dart';
 import '../services/reminders.dart';
+import '../services/study_progress_store.dart';
 import '../services/subject_details_store.dart';
+import '../study_content.dart';
 import '../subject_details.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -55,6 +57,7 @@ class _StudentHomeState extends State<StudentHome> {
   Map<String, SubjectLocation> locations = {};
   List<SimulatedGrades> simulatedGrades = [];
   Map<String, List<StudyMaterial>> studyMaterials = {};
+  Map<String, StudyProgress> studyProgress = {};
   AcademicConfig academicConfig = defaultAcademicConfig;
   bool remindersEnabled = true;
   String plannerFilter = 'Pendentes';
@@ -98,6 +101,7 @@ class _StudentHomeState extends State<StudentHome> {
         locations = SubjectDetailsStore.decodeLocations(prefs.getString(SubjectDetailsStore.locationsKey));
         simulatedGrades = SubjectDetailsStore.decodeGrades(prefs.getString(SubjectDetailsStore.gradesKey));
         studyMaterials = SubjectDetailsStore.decodeMaterials(prefs.getString(SubjectDetailsStore.materialsKey));
+        studyProgress = StudyProgressStore.decode(prefs.getString(StudyProgressStore.progressKey));
         nameController.text = studentName;
         raController.text = studentRa;
         profileSaved = prefs.getBool('student_profile_saved') ?? false;
@@ -253,6 +257,15 @@ class _StudentHomeState extends State<StudentHome> {
     }
   }
 
+  Future<void> persistStudyProgress() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(StudyProgressStore.progressKey, StudyProgressStore.encode(studyProgress));
+    } catch (_) {
+      showMessage('Não foi possível salvar seu progresso de estudo.');
+    }
+  }
+
   Future<void> openSubjectDetail(CourseUnit unit) async {
     final syllabi = seedSyllabi();
     await Navigator.of(context).push(
@@ -263,6 +276,12 @@ class _StudentHomeState extends State<StudentHome> {
           syllabus: syllabi[unit.code] ?? const Syllabus(text: '', source: syllabusSource),
           materials: studyMaterials[unit.code] ?? seedMaterials()[unit.code] ?? const [],
           grades: simulatedGrades.where((item) => item.courseCode == unit.code).toList().firstOrNull,
+          studyContent: seedStudyContent()[unit.code],
+          studyProgress: studyProgress[unit.code] ?? const StudyProgress(),
+          onStudyProgressChanged: (next) {
+            setState(() => studyProgress[unit.code] = next);
+            persistStudyProgress();
+          },
           onLocationChanged: (next) {
             setState(() => locations[unit.code] = next);
             persistLocations();
@@ -431,6 +450,7 @@ class _StudentHomeState extends State<StudentHome> {
       locations: locations,
       simulatedGrades: simulatedGrades,
       materials: studyMaterials,
+      studyProgress: studyProgress,
     );
     await showDialog<void>(
       context: context,
@@ -518,6 +538,7 @@ class _StudentHomeState extends State<StudentHome> {
         locations = restored.locations;
         simulatedGrades = restored.simulatedGrades;
         studyMaterials = restored.materials;
+        studyProgress = restored.studyProgress;
       });
       await persistAcademicConfig();
       await persistReminderRules();
@@ -528,6 +549,7 @@ class _StudentHomeState extends State<StudentHome> {
       await persistLocations();
       await persistSimulatedGrades();
       await persistStudyMaterials();
+      await persistStudyProgress();
       await ReminderService.instance.rescheduleAll(plannerTasks, reminderRules, globalEnabled: remindersEnabled);
       showMessage('Backup importado com sucesso.');
     } catch (_) {

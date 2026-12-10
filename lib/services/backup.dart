@@ -5,6 +5,7 @@ import '../planner_data.dart';
 import '../planner_entries.dart';
 import '../subject_details.dart';
 import 'reminders.dart';
+import 'study_progress_store.dart';
 import 'subject_details_store.dart';
 
 // Backup dos dados pessoais do aplicativo em JSON.
@@ -26,6 +27,7 @@ class PlannerBackupData {
     this.locations = const {},
     this.simulatedGrades = const [],
     this.materials = const {},
+    this.studyProgress = const {},
   });
 
   final String studentName;
@@ -39,10 +41,11 @@ class PlannerBackupData {
   final Map<String, SubjectLocation> locations;
   final List<SimulatedGrades> simulatedGrades;
   final Map<String, List<StudyMaterial>> materials;
+  final Map<String, StudyProgress> studyProgress;
 }
 
 class PlannerBackup {
-  static const int currentVersion = 2;
+  static const int currentVersion = 3;
 
   static String exportToJson({
     required String studentName,
@@ -56,6 +59,7 @@ class PlannerBackup {
     Map<String, SubjectLocation> locations = const {},
     List<SimulatedGrades> simulatedGrades = const [],
     Map<String, List<StudyMaterial>> materials = const {},
+    Map<String, StudyProgress> studyProgress = const {},
   }) {
     final data = <String, dynamic>{
       'app': 'ufscar-planner',
@@ -71,6 +75,7 @@ class PlannerBackup {
       'locations': locations.map((key, value) => MapEntry(key, value.toJson())),
       'simulatedGrades': simulatedGrades.map((item) => item.toJson()).toList(),
       'materials': materials.map((key, value) => MapEntry(key, value.map((item) => item.toJson()).toList())),
+      'studyProgress': jsonDecode(StudyProgressStore.encode(studyProgress)),
     };
     return const JsonEncoder.withIndent('  ').convert(data);
   }
@@ -119,6 +124,11 @@ class PlannerBackup {
       materials: decoded.containsKey('materials')
           ? SubjectDetailsStore.decodeMaterials(jsonEncode(decoded['materials']))
           : seedMaterials(),
+      // Backups da versão 2 não trazem o progresso de estudo: nesse caso
+      // ele começa vazio, sem apagar nenhum outro dado.
+      studyProgress: decoded.containsKey('studyProgress')
+          ? StudyProgressStore.decode(jsonEncode(decoded['studyProgress']))
+          : <String, StudyProgress>{},
     );
   }
 }

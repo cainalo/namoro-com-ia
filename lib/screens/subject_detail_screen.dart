@@ -3,10 +3,13 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../academic_data.dart';
 import '../progress.dart';
+import '../services/study_progress_store.dart';
+import '../study_content.dart';
 import '../subject_details.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/ufscar_icons.dart';
+import 'study_screen.dart';
 
 // Detalhe de uma disciplina: local de aula com mapa, ementa oficial,
 // materiais de estudo e notas simuladas parciais.
@@ -23,6 +26,9 @@ class SubjectDetailScreen extends StatefulWidget {
     required this.syllabus,
     required this.materials,
     required this.grades,
+    required this.studyContent,
+    required this.studyProgress,
+    required this.onStudyProgressChanged,
     required this.onLocationChanged,
     required this.onMaterialToggled,
     required this.onMaterialAdded,
@@ -38,6 +44,9 @@ class SubjectDetailScreen extends StatefulWidget {
   final Syllabus syllabus;
   final List<StudyMaterial> materials;
   final SimulatedGrades? grades;
+  final SubjectStudyContent? studyContent;
+  final StudyProgress studyProgress;
+  final void Function(StudyProgress progress) onStudyProgressChanged;
   final void Function(SubjectLocation location) onLocationChanged;
   final void Function(StudyMaterial material) onMaterialToggled;
   final void Function(StudyMaterial material) onMaterialAdded;
@@ -55,6 +64,7 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
   late SubjectLocation location;
   late List<StudyMaterial> materials;
   late SimulatedGrades? grades;
+  late StudyProgress studyProgress;
 
   @override
   void initState() {
@@ -62,6 +72,25 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
     location = widget.location;
     materials = List<StudyMaterial>.of(widget.materials);
     grades = widget.grades;
+    studyProgress = widget.studyProgress;
+  }
+
+  Future<void> _openStudy() async {
+    final content = widget.studyContent;
+    if (content == null) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (routeContext) => StudyScreen(
+          unit: widget.unit,
+          content: content,
+          progress: studyProgress,
+          onProgressChanged: (next) {
+            setState(() => studyProgress = next);
+            widget.onStudyProgressChanged(next);
+          },
+        ),
+      ),
+    );
   }
 
   Future<void> _openMaps(String url) async {
@@ -394,6 +423,36 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
                         ),
                 ),
                 const SizedBox(height: 14),
+                if (widget.studyContent != null)
+                  _SectionCard(
+                    title: 'Estudar de verdade',
+                    iconKind: UfscarIconKind.flask,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${widget.studyContent!.topics.length} textos de estudo • ${widget.studyContent!.exercises.length} exercícios com resolução • ${widget.studyContent!.videos.length} vídeo-aulas.',
+                          style: const TextStyle(height: 1.5),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          '${studyProgress.readTopics.length} textos lidos • ${studyProgress.solvedExercises.length} exercícios resolvidos',
+                          style: const TextStyle(color: muted, fontSize: 12, height: 1.4),
+                        ),
+                        const SizedBox(height: 14),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            style: FilledButton.styleFrom(backgroundColor: navy, foregroundColor: Colors.white),
+                            onPressed: _openStudy,
+                            icon: const UfscarIcon(kind: UfscarIconKind.book, size: 18, color: Colors.white),
+                            label: const Text('Abrir material de estudo'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                if (widget.studyContent != null) const SizedBox(height: 14),
                 _SectionCard(
                   title: 'Notas parciais',
                   iconKind: UfscarIconKind.chart,
