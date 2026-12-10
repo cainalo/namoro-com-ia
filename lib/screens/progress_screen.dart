@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../academic_data.dart';
+import '../attendance.dart';
 import '../format.dart';
 import '../planner_data.dart';
 import '../planner_entries.dart';
 import '../progress.dart';
 import '../subject_details.dart';
 import '../theme.dart';
+import '../widgets/attendance_widgets.dart';
 import '../widgets/common.dart';
 
 // Painel de progresso do semestre.
@@ -32,6 +35,7 @@ class ProgressScreen extends StatelessWidget {
     required this.onOpenTasks,
     required this.onOpenProfile,
     this.simulatedGrades = const [],
+    this.attendance = const [],
   });
 
   final List<CourseUnit> units;
@@ -43,11 +47,14 @@ class ProgressScreen extends StatelessWidget {
   final VoidCallback onOpenTasks;
   final VoidCallback onOpenProfile;
   final List<SimulatedGrades> simulatedGrades;
+  final List<AttendanceRecord> attendance;
 
   @override
   Widget build(BuildContext context) {
     final semester = computeSemesterProgress(units: units, grades: grades, tasks: tasks, simulatedGrades: simulatedGrades);
     final perCourse = computeCourseProgress(units: units, grades: grades, tasks: tasks, schedule: schedule, simulatedGrades: simulatedGrades);
+    final attendanceSummaries = computeAttendance(units: units, records: attendance);
+    final attendanceByCode = {for (final item in attendanceSummaries) item.unit.code: item};
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(18, 22, 18, 30),
       child: Center(
@@ -190,7 +197,11 @@ class ProgressScreen extends StatelessWidget {
               else
                 ...perCourse.map((item) => Padding(
                       padding: const EdgeInsets.only(bottom: 11),
-                      child: _CourseProgressCard(progress: item, onOpenGrades: onOpenGrades),
+                      child: _CourseProgressCard(
+                        progress: item,
+                        attendance: attendanceByCode[item.unit.code],
+                        onOpenGrades: onOpenGrades,
+                      ),
                     )),
               const SizedBox(height: 4),
               Row(
@@ -211,6 +222,26 @@ class ProgressScreen extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(backgroundColor: navy, foregroundColor: Colors.white),
+                  onPressed: () {
+                    final text = semesterSummaryText(
+                      semester: semester,
+                      perCourse: perCourse,
+                      attendance: attendanceSummaries,
+                    );
+                    Clipboard.setData(ClipboardData(text: text));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Resumo do semestre copiado.')),
+                    );
+                  },
+                  icon: const Icon(Icons.share_rounded, size: 18),
+                  label: const Text('Copiar resumo do semestre'),
+                ),
               ),
             ],
           ),
@@ -241,9 +272,10 @@ class _SummaryItem extends StatelessWidget {
 }
 
 class _CourseProgressCard extends StatelessWidget {
-  const _CourseProgressCard({required this.progress, required this.onOpenGrades});
+  const _CourseProgressCard({required this.progress, required this.onOpenGrades, this.attendance});
   final CourseProgress progress;
   final VoidCallback onOpenGrades;
+  final AttendanceSummary? attendance;
 
   @override
   Widget build(BuildContext context) {
@@ -307,6 +339,23 @@ class _CourseProgressCard extends StatelessWidget {
                 valueColor: const AlwaysStoppedAnimation<Color>(ufscarBlue),
               ),
             ),
+            if (attendance != null) ...[
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  const Icon(Icons.event_busy_rounded, size: 17, color: muted),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Faltas: ${attendance!.missedHoursLabel} de ${attendance!.limitHoursLabel} '
+                      '(${attendance!.missedPercent.toStringAsFixed(0)}%)',
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  AttendanceStatusChip(status: attendance!.status),
+                ],
+              ),
+            ],
             if (progress.average == null) ...[
               const SizedBox(height: 12),
               Row(

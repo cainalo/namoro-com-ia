@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../academic_data.dart';
+import '../attendance.dart';
+import '../format.dart';
 import '../progress.dart';
 import '../services/study_progress_store.dart';
 import '../study_content.dart';
 import '../subject_details.dart';
 import '../theme.dart';
+import '../widgets/attendance_widgets.dart';
 import '../widgets/common.dart';
 import '../widgets/ufscar_icons.dart';
 import 'study_screen.dart';
@@ -28,6 +31,9 @@ class SubjectDetailScreen extends StatefulWidget {
     required this.grades,
     required this.studyContent,
     required this.studyProgress,
+    required this.attendance,
+    required this.onAttendanceAdded,
+    required this.onAttendanceRemoved,
     required this.onStudyProgressChanged,
     required this.onLocationChanged,
     required this.onMaterialToggled,
@@ -46,6 +52,9 @@ class SubjectDetailScreen extends StatefulWidget {
   final SimulatedGrades? grades;
   final SubjectStudyContent? studyContent;
   final StudyProgress studyProgress;
+  final List<AttendanceRecord> attendance;
+  final void Function(AttendanceRecord record) onAttendanceAdded;
+  final void Function(AttendanceRecord record) onAttendanceRemoved;
   final void Function(StudyProgress progress) onStudyProgressChanged;
   final void Function(SubjectLocation location) onLocationChanged;
   final void Function(StudyMaterial material) onMaterialToggled;
@@ -65,6 +74,7 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
   late List<StudyMaterial> materials;
   late SimulatedGrades? grades;
   late StudyProgress studyProgress;
+  late List<AttendanceRecord> attendance;
 
   @override
   void initState() {
@@ -73,6 +83,22 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
     materials = List<StudyMaterial>.of(widget.materials);
     grades = widget.grades;
     studyProgress = widget.studyProgress;
+    attendance = List<AttendanceRecord>.of(widget.attendance);
+  }
+
+  Future<void> _addAbsence() async {
+    final result = await showDialog<AttendanceRecord>(
+      context: context,
+      builder: (dialogContext) => AbsenceDialog(courseCode: widget.unit.code),
+    );
+    if (result == null) return;
+    setState(() => attendance.add(result));
+    widget.onAttendanceAdded(result);
+  }
+
+  void _removeAbsence(AttendanceRecord record) {
+    setState(() => attendance.removeWhere((item) => item.id == record.id));
+    widget.onAttendanceRemoved(record);
   }
 
   Future<void> _openStudy() async {
@@ -265,6 +291,7 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final unit = widget.unit;
+    final attendanceSummary = computeAttendance(units: [unit], records: attendance).first;
     return Scaffold(
       appBar: AppBar(
         title: const UFSCarWordmark(),
@@ -524,6 +551,89 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
                           style: TextButton.styleFrom(foregroundColor: ufscarRed),
                         ),
                       ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                _SectionCard(
+                  title: 'Frequência',
+                  iconKind: UfscarIconKind.clock,
+                  trailing: IconButton(
+                    tooltip: 'Registrar falta',
+                    onPressed: _addAbsence,
+                    icon: const Icon(Icons.add_circle_outline_rounded, color: orange),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '${attendanceSummary.missedHoursLabel} de faltas • limite de ${attendanceSummary.limitHoursLabel} (${attendanceSummary.missedPercent.toStringAsFixed(0)}%)',
+                              style: const TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                          AttendanceStatusChip(status: attendanceSummary.status),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: LinearProgressIndicator(
+                          value: (attendanceSummary.missedPercent / 100).clamp(0, 1),
+                          minHeight: 9,
+                          backgroundColor: ufscarSkyPale,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            attendanceSummary.status == AttendanceStatus.ok
+                                ? ufscarGreen
+                                : attendanceSummary.status == AttendanceStatus.failed
+                                    ? ufscarRed
+                                    : ufscarOrange,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        attendanceSummary.status == AttendanceStatus.failed
+                            ? 'Limite de 25% de faltas atingido: frequência abaixo do mínimo de 75% exigido pela UFSCar.'
+                            : 'Você ainda pode faltar ${formatAttendanceHours(attendanceSummary.remainingMinutes)} '
+                                '(${attendanceSummary.remainingClasses.toStringAsFixed(1).replaceAll('.', ',')} aulas de 2 h) antes do limite de 25%.',
+                        style: const TextStyle(color: muted, fontSize: 12, height: 1.45),
+                      ),
+                      const SizedBox(height: 12),
+                      if (attendance.isEmpty)
+                        const Text('Nenhuma falta registrada nesta disciplina.', style: TextStyle(color: muted))
+                      else
+                        ...attendance.map((record) => Padding(
+                              padding: const EdgeInsets.only(bottom: 6),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.event_busy_rounded, size: 17, color: muted),
+                                  const SizedBox(width: 9),
+                                  Expanded(
+                                    child: Text(
+                                      formatPlannerDate(record.date) + ' • ' + formatAttendanceHours(record.minutes),
+                                      style: const TextStyle(fontWeight: FontWeight.w700),
+                                    ),
+                                  ),
+                                  IconButton(
+                                    tooltip: 'Remover falta',
+                                    onPressed: () => _removeAbsence(record),
+                                    icon: const Icon(Icons.delete_outline_rounded, color: muted, size: 20),
+                                  ),
+                                ],
+                              ),
+                            )),
+                      const SizedBox(height: 6),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: _addAbsence,
+                          icon: const Icon(Icons.add_rounded, size: 18),
+                          label: const Text('Registrar falta'),
+                        ),
+                      ),
                     ],
                   ),
                 ),
