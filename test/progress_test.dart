@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ufscar_vida_academica/academic_data.dart';
+import 'package:ufscar_vida_academica/attendance.dart';
 import 'package:ufscar_vida_academica/planner_data.dart';
 import 'package:ufscar_vida_academica/planner_entries.dart';
 import 'package:ufscar_vida_academica/progress.dart';
@@ -71,5 +72,22 @@ void main() {
     expect(result.upcoming, isEmpty);
     expect(formatScore(null), '—');
     expect(formatScore(7.5), '7,5');
+  });
+
+  test('resumo do semestre em texto traz médias, faltas e prazos', () {
+    final semester = computeSemesterProgress(units: secondProfileUnits, grades: grades, tasks: tasks);
+    final perCourse = computeCourseProgress(units: secondProfileUnits, grades: grades, tasks: tasks, schedule: []);
+    final attendance = computeAttendance(
+      units: secondProfileUnits,
+      records: [
+        AttendanceRecord(id: 'f1', courseCode: '07.121-8', date: DateTime(2026, 9, 1), minutes: 120),
+      ],
+    );
+    final text = semesterSummaryText(semester: semester, perCourse: perCourse, attendance: attendance);
+    expect(text, contains('UFSCar Planner — Resumo do semestre'));
+    expect(text, contains('Créditos: 24'));
+    expect(text, contains('Química Inorgânica dos Elementos'));
+    expect(text, contains('faltas 2 h de 15 h (Dentro do limite)'));
+    expect(text, contains('Próximos prazos:'));
   });
 }
