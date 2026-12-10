@@ -3,7 +3,9 @@ import 'dart:convert';
 import '../curriculum.dart';
 import '../planner_data.dart';
 import '../planner_entries.dart';
+import '../subject_details.dart';
 import 'reminders.dart';
+import 'subject_details_store.dart';
 
 // Backup dos dados pessoais do aplicativo em JSON.
 //
@@ -21,6 +23,9 @@ class PlannerBackupData {
     this.academicConfig = defaultAcademicConfig,
     this.reminderRules = const [],
     this.remindersEnabled = true,
+    this.locations = const {},
+    this.simulatedGrades = const [],
+    this.materials = const {},
   });
 
   final String studentName;
@@ -31,10 +36,13 @@ class PlannerBackupData {
   final AcademicConfig academicConfig;
   final List<ReminderRule> reminderRules;
   final bool remindersEnabled;
+  final Map<String, SubjectLocation> locations;
+  final List<SimulatedGrades> simulatedGrades;
+  final Map<String, List<StudyMaterial>> materials;
 }
 
 class PlannerBackup {
-  static const int currentVersion = 1;
+  static const int currentVersion = 2;
 
   static String exportToJson({
     required String studentName,
@@ -45,6 +53,9 @@ class PlannerBackup {
     AcademicConfig academicConfig = defaultAcademicConfig,
     List<ReminderRule> reminderRules = const [],
     bool remindersEnabled = true,
+    Map<String, SubjectLocation> locations = const {},
+    List<SimulatedGrades> simulatedGrades = const [],
+    Map<String, List<StudyMaterial>> materials = const {},
   }) {
     final data = <String, dynamic>{
       'app': 'ufscar-planner',
@@ -57,6 +68,9 @@ class PlannerBackup {
       'config': academicConfig.toJson(),
       'reminders': reminderRules.map((rule) => rule.toJson()).toList(),
       'remindersEnabled': remindersEnabled,
+      'locations': locations.map((key, value) => MapEntry(key, value.toJson())),
+      'simulatedGrades': simulatedGrades.map((item) => item.toJson()).toList(),
+      'materials': materials.map((key, value) => MapEntry(key, value.map((item) => item.toJson()).toList())),
     };
     return const JsonEncoder.withIndent('  ').convert(data);
   }
@@ -94,6 +108,17 @@ class PlannerBackup {
       academicConfig: configMap.isEmpty ? defaultAcademicConfig : AcademicConfig.fromJson(configMap),
       reminderRules: decodeReminderRules(jsonEncode(decoded['reminders'] ?? [])),
       remindersEnabled: decoded['remindersEnabled'] as bool? ?? true,
+      // Backups da versão 1 não trazem os detalhes por disciplina: nesse
+      // caso valem os dados-semente, como na primeira instalação.
+      locations: decoded.containsKey('locations')
+          ? SubjectDetailsStore.decodeLocations(jsonEncode(decoded['locations']))
+          : seedLocations(),
+      simulatedGrades: decoded.containsKey('simulatedGrades')
+          ? SubjectDetailsStore.decodeGrades(jsonEncode(decoded['simulatedGrades']))
+          : seedSimulatedGrades(),
+      materials: decoded.containsKey('materials')
+          ? SubjectDetailsStore.decodeMaterials(jsonEncode(decoded['materials']))
+          : seedMaterials(),
     );
   }
 }
